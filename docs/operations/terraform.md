@@ -1,0 +1,59 @@
+# Terraform
+
+Two projects live in `terraform/`: `healthchecks` (the Healthchecks checks the
+DAGs ping) and `cloudflare` (DNS and redirects). State is in Cloudflare R2.
+
+## Always through `tf`, on zangetsu
+
+Never run `terraform` directly. Run the `tf` shell function from
+`scripts/shell/homelab-functions.sh`, which `~/.bashrc` sources on every host:
+
+```bash
+ssh keydrop@192.168.15.214          # zangetsu
+tf healthchecks plan
+tf healthchecks apply
+tf healthchecks output -json ping_urls
+```
+
+`tf <project> <args>` runs `hashicorp/terraform` in a throwaway container and:
+
+- reads the secrets from the host's `.env` (`$HOMELAB_ENV`), and passes each
+  project only its own credential (`HEALTHCHECKS_API_KEY` or `CF_API_TOKEN`);
+- builds the R2 backend endpoint from `CF_ACCOUNT_ID`, so the account id stays
+  out of git, and passes the R2 keys;
+- joins `cloudflare-net`, so the provider reaches services that are only on
+  the Docker network (Healthchecks at `healthchecks:8000`).
+
+zangetsu is the host where this is known to work, because Healthchecks runs
+there.
+
+## Plan first, apply only what you meant
+
+Read the plan before every apply. Apply only when the plan contains exactly the
+intended change; anything else (an unexpected update, a replacement, a destroy)
+stops the work until someone looks at it. A check renamed in place keeps its
+id and history; a replaced check gets a new id and breaks every DAG that pings
+the old one.
+
+## Running it without a terminal (agents, scripts)
+
+- `tf` is a function, so it only exists in an interactive bash:
+  `bash -ic "tf healthchecks plan"`.
+- It runs `docker run -it`, which needs a TTY: use `ssh -t`.
+- `apply` asks for `yes`. Non-interactive runs use `apply -auto-approve`, and
+  only after a `plan` whose output was checked in the same session.
+
+```bash
+ssh -t keydrop@192.168.15.214 'bash -ic "tf healthchecks plan"'
+```
+
+## Wiring a new Healthchecks check
+
+1. Add the `healthchecksio_check` resource and its line in the `ping_urls`
+   output in `terraform/healthchecks/checks.tf`.
+2. `tf healthchecks plan`, then `apply`: the check id only exists after this.
+3. Read the id with `tf healthchecks output -json ping_urls`.
+4. Put it in the DAG's ping URL (`http://healthchecks:8000/ping/<id>` on
+   zangetsu, `http://192.168.15.214:8000/ping/<id>` from urahara), then commit.
+   Push the DAG only after the apply, or its first run pings an id that does
+   not exist.

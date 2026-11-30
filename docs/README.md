@@ -53,6 +53,7 @@ agent:
 ## Operations
 
 - [Backup: databases and multi-host Restic](operations/backup.md)
+- [Terraform: always through `tf`](operations/terraform.md)
 
 ## Not yet moved
 

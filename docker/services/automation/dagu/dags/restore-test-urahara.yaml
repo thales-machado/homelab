@@ -27,4 +27,4 @@ steps:
         -v /mnt/backup/urahara:/repo
         --network cloudflare-net
         postgres:17-alpine
-        sh -c "envf=/opt/homelab/docker/hosts/urahara/.env; export RESTIC_PASSWORD=\$(grep \"^RESTIC_PASSWORD=\" \$envf | cut -d= -f2-); apk add --no-cache --quiet restic sqlite && sh /opt/homelab/scripts/backup/restore-test.sh urahara && wget -q -O /dev/null http://192.168.15.214:8000/ping/__RESTORE_TEST_URAHARA_ID__ || { wget -q -O /dev/null http://192.168.15.214:8000/ping/__RESTORE_TEST_URAHARA_ID__/fail; exit 1; }"
+        sh -c "envf=/opt/homelab/docker/hosts/urahara/.env; export RESTIC_PASSWORD=\$(grep \"^RESTIC_PASSWORD=\" \$envf | cut -d= -f2-); apk add --no-cache --quiet restic sqlite && sh /opt/homelab/scripts/backup/restore-test.sh urahara && wget -q -O /dev/null http://192.168.15.214:8000/ping/8ac7a213-8218-4740-b990-fb21a192b7e6 || { wget -q -O /dev/null http://192.168.15.214:8000/ping/8ac7a213-8218-4740-b990-fb21a192b7e6/fail; exit 1; }"
