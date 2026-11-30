@@ -14,7 +14,7 @@
      of a known "target refresh rate" oscillation bug in games that switch
      video mode often (confirmed in the logs, also reported in
      portare-ch/portareos#463, same core, another distribution). See
-     docs/wolf/wolf-setup.md. An unofficial AppImage
+     docs/services/wolf/README.md. An unofficial AppImage
      (pkgforge-dev/Dolphin-emu-AppImage, no FUSE needed) is downloaded by
      hand to ~/dolphin-emu.AppImage, outside ~/bin, and runs through the
      ~/dolphin-launch.sh wrapper. -->

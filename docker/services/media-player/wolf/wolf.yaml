@@ -19,7 +19,7 @@ services:
       - WOLF_RENDER_NODE=/dev/dri/renderD128
       # Zero-copy off: on this AMD iGPU the DMABuf path freezes the whole
       # session. Costs one buffer copy per frame, which this host can afford.
-      # Symptom, evidence and upstream issues: docs/wolf/wolf-setup.md.
+      # Symptom, evidence and upstream issues: docs/services/wolf/README.md.
       - WOLF_USE_ZERO_COPY=FALSE
     volumes:
       - /opt/apps/wolf:/etc/wolf:rw

@@ -121,7 +121,7 @@ def make_patch_json(spec):
         host["MemorySwap"] = spec["memory"]
         # Docker's default seccomp profile allows kcmp only with
         # CAP_SYS_PTRACE; without it Mesa cannot compare DRM fds. Narrower
-        # than seccomp=unconfined. See docs/wolf/wolf-setup.md.
+        # than seccomp=unconfined. See docs/services/wolf/README.md.
         if spec.get("sys_ptrace"):
             caps = host.setdefault("CapAdd", [])
             if "SYS_PTRACE" not in caps:

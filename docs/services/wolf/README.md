@@ -1,3 +1,15 @@
+---
+service: wolf
+host: urahara
+compose: docker/services/media-player/wolf/
+backup: restic urahara 02:45 (RetroArch saves, states and configs only; see scripts/backup/restic-excludes.txt)
+agent:
+  restart: approval   # ends an open game session
+  update: approval
+  config: approval
+  data: never
+---
+
 # Wolf (retro streaming, urahara)
 
 Retro emulation streamed over Moonlight (Games on Whales): `docker/services/media-player/wolf/wolf.yaml`, urahara only. Clients are Moonlight on a Windows desktop and on the TV (Google TV), connecting straight to `192.168.15.215`. No DockFlare (streaming is UDP and the tunnel only carries HTTP) and no Tailscale (remote access is out of scope). One session at a time.
