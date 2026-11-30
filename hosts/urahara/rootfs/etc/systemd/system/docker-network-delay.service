@@ -1,0 +1,18 @@
+[Unit]
+Description=Wait for the 2.5GbE link to reach the gateway before Docker starts
+After=network-online.target
+Wants=network-online.target
+Before=docker.service
+
+[Service]
+Type=oneshot
+# network-online.target is reached before the RTL8125B link has negotiated, and
+# Docker then starts containers with no network attached (incident 2026-10-27).
+# Wait until the default gateway answers, up to 120 s, then let Docker start
+# either way: a slow link must not keep the host down.
+ExecStart=/bin/sh -c 'gw=$$(ip -4 route show default | cut -d" " -f3); gw=$${gw:-192.168.15.250}; i=0; while [ $$i -lt 60 ]; do ping -c1 -W1 "$$gw" >/dev/null 2>&1 && exit 0; i=$$((i+1)); sleep 2; done; echo "gateway $$gw unreachable after 120s, starting Docker anyway"'
+TimeoutStartSec=150
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

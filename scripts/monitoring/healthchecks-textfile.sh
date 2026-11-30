@@ -16,7 +16,7 @@
 # value forever.
 #
 # Run by a systemd timer, not a Dagu DAG, so it survives Dagu being the thing
-# that broke. See scripts/systemd/healthchecks-textfile.timer.
+# that broke. See hosts/zangetsu/rootfs/etc/systemd/system/healthchecks-textfile.timer.
 set -eu
 
 OUT_DIR=/var/lib/node-exporter/textfile

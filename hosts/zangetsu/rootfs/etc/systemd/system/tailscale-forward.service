@@ -1,0 +1,14 @@
+[Unit]
+Description=Allow forwarding from tailscale0 in the DOCKER-USER chain
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/scripts/networking/tailscale-forward-rules.sh
+
+[Install]
+# Wanted by docker.service, not multi-user.target: every Docker start or restart
+# rebuilds the chains, so the rules are reapplied at exactly that moment. The
+# 5-minute timer is only a safety net; the script is idempotent.
+WantedBy=docker.service

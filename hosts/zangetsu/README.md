@@ -1,0 +1,24 @@
+# zangetsu
+
+Raspberry Pi 5, Debian 13 (Raspberry Pi kernel). Platform core: Traefik,
+Komodo Core, primary Pi-hole, observability.
+
+| File | Why it exists | How it takes effect |
+|---|---|---|
+| `etc/environment` | `HOMELAB_ENV` points shared scripts and units to this host's `.env` | next login or unit start |
+| `etc/docker/daemon.json` | Docker engine metrics on `:9323`, scraped by VictoriaMetrics | Docker restart |
+| `etc/sysctl.d/90-tailscale.conf` | IP forwarding for the Tailscale subnet router, independent of Docker | `sysctl --system` |
+| `etc/sysctl.d/99-inotify.conf` | inotify limits for containers that watch many files | `sysctl --system` |
+| `etc/systemd/system/mnt-backup-zangetsu.mount` | Restic repository on the NAS (CIFS) | `scripts/setup/setup-nas-mounts.sh` |
+| `etc/systemd/system/notify-backup-zangetsu-mount-failure.service` | `OnFailure=` of the mount above, alerts through n8n | on mount failure |
+| `etc/systemd/system/docker.service.d/nas-mounts.conf` | Docker waits for the mount (`RequiresMountsFor=`) | next Docker restart |
+| `etc/systemd/system/healthchecks-textfile.{service,timer}` | Publishes Healthchecks states as node-exporter textfile metrics | timer, every 5 min |
+| `etc/systemd/system/tailscale-forward.{service,timer}` | Reapplies the `DOCKER-USER` rules for `tailscale0` on every Docker start, timer as a safety net | Docker start, every 5 min |
+| `boot/firmware/cmdline.txt` | cgroup flags required by Docker resource limits | reboot, copied by hand |
+
+## Outside the repo
+
+- `/etc/.nas-credentials`: CIFS credentials, generated from `QNAP_USER` and
+  `QNAP_PASSWORD` in the `.env` by `scripts/setup/setup-nas-mounts.sh` (mode 600).
+- Wi-Fi (`wlan0`, netplan via NetworkManager): kept as a backup way into the
+  host when Ethernet fails. The password stays only on the host.

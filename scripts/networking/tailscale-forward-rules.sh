@@ -11,7 +11,7 @@
 # DOCKER-USER is the chain Docker officially recommends for custom rules
 # (never overwritten by normal daemon reloads), but it IS recreated empty on
 # every docker.service restart/reboot. That is why this script runs as a
-# systemd oneshot (scripts/systemd/tailscale-forward.service) after
+# systemd oneshot (hosts/<host>/rootfs/etc/systemd/system/tailscale-forward.service) after
 # docker.service, not just once by hand.
 # Idempotent: checks with `iptables -C` before inserting; safe to run any
 # number of times (boot, service restart, manual run).

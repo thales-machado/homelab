@@ -1,0 +1,5 @@
+[Match]
+MACAddress=84:47:09:31:f2:fe
+
+[Link]
+Name=eth0

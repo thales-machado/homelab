@@ -79,7 +79,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: shellcheck
         run: |
-          find scripts docker -name '*.sh' -print0 | xargs -0 shellcheck -S warning
+          find scripts docker hosts -name '*.sh' -print0 | xargs -0 shellcheck -S warning
           shellcheck -S warning docker/services/media-player/sync/rclone/xdg-open
 
   python:

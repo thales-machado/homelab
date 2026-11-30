@@ -1,5 +1,5 @@
 [Unit]
-Description=Reaplica periodicamente as regras de forward da interface tailscale0 na chain DOCKER-USER
+Description=Periodically reapply the tailscale0 forward rules in DOCKER-USER
 
 [Timer]
 OnBootSec=2min
