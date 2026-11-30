@@ -12,6 +12,7 @@ services:
     pids_limit: 128
     volumes:
       - /opt/apps/home-assistant/config:/config
+      - /run/dbus:/run/dbus:ro
     environment:
       - TZ=${TZ}
     healthcheck:
