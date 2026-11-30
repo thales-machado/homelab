@@ -76,8 +76,12 @@ for f in "${changed[@]}"; do
       systemctl reenable "$(basename "$f")" && systemctl restart "$(basename "$f")"
       notes+=("$f: installed, enabled and started") ;;
     /etc/systemd/system/*)
-      if grep -q '^\[Install\]' "$f"; then systemctl reenable "$(basename "$f")"; fi
-      notes+=("$f: installed and enabled, not (re)started") ;;
+      if grep -q '^\[Install\]' "$f"; then
+        systemctl reenable "$(basename "$f")"
+        notes+=("$f: installed and enabled, not (re)started")
+      else
+        notes+=("$f: installed (no [Install] section), not (re)started")
+      fi ;;
     /etc/sysctl.d/*) sysctl --system >/dev/null; notes+=("$f: applied with sysctl --system") ;;
     /etc/systemd/network/*|/etc/modules-load.d/*|/etc/network/*) notes+=("$f: takes effect on next reboot") ;;
     /etc/docker/*) notes+=("$f: takes effect on next Docker restart") ;;
