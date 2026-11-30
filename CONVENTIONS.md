@@ -760,6 +760,7 @@ Full details: `docs/backup.md`.
 - `scripts/backup/restic-excludes.txt` excludes the live database files (`*.sqlite`/`*.db` + `-wal`/`-shm` directly under `/opt/apps/<app>/`, and `/opt/apps/<app>/db/`). Its patterns are non-recursive so `db-backup/` is never excluded. Edit it only for a database outside those patterns.
 - Filesystem backup is Restic (`/opt` + `/etc`), one repository per host on a fixed NAS mount (`/mnt/backup/<host>`), each with its own backup + prune DAG pair. Never a central repository for several hosts.
 - urahara's DAGs run from zangetsu's Dagu via `action: ssh.run`. A `command:` with `$`/`$()` must escape `\$` **and** set `shell: /bin/sh`, or the variable arrives empty.
+- `ssh.run`'s `known_host_file` (`/opt/apps/dagu/ssh/known_hosts` on zangetsu, generated outside the repo via `ssh-keyscan`) needs one entry **per host-key algorithm the target sshd offers**, not just one. With only the `ssh-ed25519` entry present, Go's `knownhosts` client returned `key mismatch` (not `unknown host`) every time it negotiated `ecdsa-sha2-nistp256` or `ssh-rsa` instead, breaking all of urahara's `ssh.run` DAGs for days (2026-11-28/30) while looking like a Dagu version regression. Regenerate with `ssh-keyscan <host> | sort -u > known_hosts` (no `-t` flag, so it captures every algorithm) whenever a target's SSH setup changes.
 - n8n workflows are not exported as JSON to the repo; `database.sqlite` is already backed up.
 
 ## n8n
