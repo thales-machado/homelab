@@ -14,7 +14,7 @@
 # Stack); homelab-zangetsu leaves the field empty and falls back to the Core's
 # global KOMODO_WEBHOOK_SECRET, so each GitHub secret below must match
 # whichever the Stack actually uses. Both stacks use webhook_force_deploy:
-# true (see docs/komodo.md for the DeployStackIfChanged bug). "Force" there
+# true (see docs/services/komodo/README.md for the DeployStackIfChanged bug). "Force" there
 # means deploying without diffing first, not docker compose --force-recreate.
 #
 # No path filter and no per-host matching. A deploy makes Periphery pull into

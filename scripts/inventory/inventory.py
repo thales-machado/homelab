@@ -6,7 +6,7 @@ what runs on that host (CONVENTIONS.md). A fragment with no include: line is
 legacy and is deliberately absent from the inventory, not reported as a gap.
 
 Entry points are the host compose.yaml plus its komodo-*.yaml, which are
-separate Compose projects on purpose (docs/komodo.md) and would otherwise be
+separate Compose projects on purpose (docs/services/komodo/README.md) and would otherwise be
 missing from an inventory of what is actually running.
 
 Kubernetes workloads are read from k8s/apps/<category>/<app>/ once that tree

@@ -3,7 +3,7 @@ name: traefik
 description: Use when creating or editing a private *.lan.thalespm.me route, a Traefik label, a Let's Encrypt certificate, the CrowdSec middleware, cross-host.yml, or anything involving DockFlare (public tunnel/ingress) and its relationship with Traefik.
 ---
 
-Read all of `docs/traefik-dockflare.md` before acting.
+Read all of `docs/architecture/ingress.md` before acting.
 
 Things that must not be forgotten:
 - A label change needs `docker compose up -d --force-recreate <service>`. A change to the file provider (`config/dynamic/`) hot-reloads, but that directory is **not** bind-mounted from the repo: after `git pull`, run `scripts/setup/setup-traefik-config.sh` on zangetsu so the hot-reload sees it.

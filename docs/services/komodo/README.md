@@ -1,3 +1,15 @@
+---
+service: komodo
+host: zangetsu (Core); Periphery on every host
+compose: docker/services/platform/management/komodo/
+backup: postgres dump zangetsu 02:35 + restic zangetsu 02:40
+agent:
+  restart: never      # recreating Core or Periphery kills the deploy that is running
+  update: never       # manual only, outside Komodo (see below)
+  config: approval
+  data: never
+---
+
 # Komodo (multi-host Docker management)
 
 Core runs only on zangetsu (`docker/services/platform/management/komodo/komodo.yaml`: postgres + ferretdb + core). Periphery is host-agnostic, one agent per host (`docker/services/platform/management/komodo/periphery.yaml`). Deploys come from GitHub Actions (`.github/workflows/ci.yaml`, after the validation jobs pass), which calls the `/listener/github/stack/<id>/deploy` webhook for both hosts on every push to `main`. There is no path filter: a deploy makes Periphery pull into `/opt/homelab` and run `docker compose up -d`, and Compose recreates only the services whose config hash changed, so a push touching only `scripts/` or documentation recreates nothing. Filtering by each host's `include:` was tried and removed on 2026-11-19: it left `/opt/homelab` at whatever commit last happened to match that host, and the only manual fix is a `git pull` on the host, which fails because Periphery writes as root (see below). Routing those pushes to `/refresh` instead does not work either: `RefreshStackCache` updates Komodo's own clone, never the host's.

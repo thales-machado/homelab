@@ -157,7 +157,7 @@ arriving and authenticating for both stacks all day. Periphery was pinned at
 without an error anywhere. Raised to 1024 (Core to 512) and recreated by hand
 on both hosts. The lesson is in CONVENTIONS.
 
-Recovery used on zangetsu, straight from `docs/komodo.md`: `sudo chown -R
+Recovery used on zangetsu, straight from `docs/services/komodo/README.md`: `sudo chown -R
 keydrop:keydrop /opt/homelab`, then `git fetch && git reset --hard
 origin/main`. Periphery writes as root, so the ownership drifts back on the
 next deploy; that is expected, not a fix to repeat preemptively.
@@ -177,3 +177,27 @@ the script waiting on it. The next step is one look at the Network tab while
 reloading, to see which request hangs. The container also logs
 `crond: Operation not permitted` under the dropped capabilities, which looks
 unrelated but has not been ruled out.
+
+## Nothing watches the cluster's addon versions (2026-11-25)
+
+`renovate.json` sets `"enabledManagers": ["docker-compose"]` with a file pattern
+restricted to `docker/services/`, so Renovate never looks at `k8s/`. Watchtower
+only covers containers on the two hosts. The result is that Docker images are
+watched twice and the cluster by nothing.
+
+Four charts are pinned in `k8s/argocd/applications/` with no trigger at all:
+cert-manager `v1.21.3`, cfgate `1.10.0`, Gateway API CRDs `v1.6.3` and
+kube-state-metrics `9.1.0`. cert-manager is the one that issues the certificates.
+
+Renovate's built-in `argocd` manager reads `targetRevision` in Application
+manifests and checks `repoURL` for newer chart versions, covering the helm,
+docker and git-tags datasources, which takes all four of the above. The trap:
+that manager has no default file patterns, because there is no common filename
+convention for Argo CD YAML, so enabling it without setting
+`managerFilePatterns` silently does nothing. The `kubernetes` manager covers the
+image tags under `k8s/apps/`.
+
+Outside any trigger as well: Cilium, Argo CD itself, the CoreDNS configmap and
+kubeadm are applied by hand. That is correct for bootstrap, since the CNI has to
+exist before Argo can run, but it means those four only move when somebody
+remembers. They belong in a runbook with the version written down.

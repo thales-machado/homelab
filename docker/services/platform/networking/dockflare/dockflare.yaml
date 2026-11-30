@@ -44,7 +44,7 @@ services:
     restart: "no"
     # Does NOT run on a plain `docker compose up -d` - chowns
     # /opt/apps/dockflare to UID 65532, run by hand first. Details in
-    # docs/traefik-dockflare.md.
+    # docs/architecture/ingress.md.
     profiles:
       - init
     labels:
@@ -88,7 +88,7 @@ services:
       - CLOUDFLARED_NETWORK_NAME=cloudflare-net
       # External mode: DockFlare only reads labels, never touches the
       # cloudflared container - managed mode recreating it outside compose
-      # caused "container name already in use" (docs/traefik-dockflare.md).
+      # caused "container name already in use" (docs/architecture/ingress.md).
       - USE_EXTERNAL_CLOUDFLARED=true
       - EXTERNAL_TUNNEL_ID=${CF_TUNNEL_ID}
       - MAX_CONCURRENT_DNS_OPS=3

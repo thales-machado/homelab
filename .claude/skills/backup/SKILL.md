@@ -3,7 +3,7 @@ name: backup
 description: Use when adding backup for a new database (SQLite/Postgres), investigating a backup failure, or working with Restic (repository, DAGs, prune, restore) on zangetsu/urahara.
 ---
 
-Read all of `docs/backup.md` before acting.
+Read all of `docs/operations/backup.md` before acting.
 
 Things that must not be forgotten:
 - A database is never covered by Restic's hot copy: always take a consistent snapshot through Dagu (SQLite `.backup`, Postgres `pg_dump`) before Restic runs.

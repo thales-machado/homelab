@@ -3,7 +3,7 @@ name: komodo
 description: Use when dealing with a Komodo deploy (Stack, webhook, DeployStackIfChanged), managing komodo-core/komodo-periphery, or any "git dubious ownership" error, stack stuck in DOWN, or webhook failing in GitHub Actions.
 ---
 
-Read all of `docs/komodo.md` before acting.
+Read all of `docs/services/komodo/README.md` before acting.
 
 Non-negotiable rule: `komodo-core` and `komodo-periphery` **never** go in the `include:` of any host's main `compose.yaml`, because that takes down the very deploy that manages them. Deploying or updating those two is always manual:
 

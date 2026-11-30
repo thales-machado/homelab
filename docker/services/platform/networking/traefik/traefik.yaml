@@ -2,7 +2,7 @@
 # zangetsu services route by Docker label, urahara services through the file
 # provider (config/dynamic/), since the Docker provider only sees local
 # containers. Certificates: Let's Encrypt DNS-01 via Cloudflare.
-# See docs/traefik-dockflare.md.
+# See docs/architecture/ingress.md.
 services:
   traefik:
     image: traefik:v3.7
@@ -27,7 +27,7 @@ services:
       # CF_DNS_API_TOKEN would isolate the scope.
       - CLOUDFLARE_DNS_API_TOKEN=${CF_API_TOKEN}
       # lego's default 120s is not enough for the first wildcard issuance
-      # (shared TXT name, cached by public resolvers). docs/traefik-dockflare.md.
+      # (shared TXT name, cached by public resolvers). docs/architecture/ingress.md.
       - CLOUDFLARE_PROPAGATION_TIMEOUT=300
       - CLOUDFLARE_POLLING_INTERVAL=5
     networks:

@@ -1,7 +1,7 @@
 # Komodo Core, zangetsu only. Backend is Postgres+FerretDB (Mongo wire
 # protocol over Postgres) rather than MongoDB, so the existing
 # postgres-exporter and backup-postgres.sh cover it. Agents: periphery.yaml.
-# Deploy is manual, never through Komodo itself - see docs/komodo.md.
+# Deploy is manual, never through Komodo itself - see docs/services/komodo/README.md.
 services:
   komodo-postgres:
     # 🚨 Explicit version pin: updates can break the DocumentDB extension.
@@ -68,13 +68,13 @@ services:
     depends_on:
       - komodo-ferretdb
     # No depends_on: dockflare - cross-project depends_on does not work, and
-    # this is a separate Compose project (docs/komodo.md).
+    # this is a separate Compose project (docs/services/komodo/README.md).
     # Published on the LAN so the Periphery on urahara can reach Core.
     ports:
       - "192.168.15.214:9120:9120"
     # Both Stacks use webhook_force_deploy: true because DeployStackIfChanged
     # hangs on include:-heavy stacks. Do not revert without a reproducible
-    # test - full story in docs/komodo.md.
+    # test - full story in docs/services/komodo/README.md.
     volumes:
       - /opt/apps/komodo/keys:/config/keys
       - /opt/apps/komodo/backups:/backups

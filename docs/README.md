@@ -43,7 +43,16 @@ agent:
 
 ## Services
 
+- [komodo](services/komodo/README.md)
 - [wolf](services/wolf/README.md)
+
+## Architecture
+
+- [Ingress: Traefik and DockFlare](architecture/ingress.md)
+
+## Operations
+
+- [Backup: databases and multi-host Restic](operations/backup.md)
 
 ## Not yet moved
 
@@ -51,7 +60,4 @@ These files predate this layout and will move as the conventions are split:
 
 | File | Target |
 |---|---|
-| `backup.md` | `operations/backup.md` |
-| `komodo.md` | `services/komodo/README.md` |
 | `kubernetes-platform.md` | `architecture/` and `operations/` |
-| `traefik-dockflare.md` | `services/traefik/README.md` |

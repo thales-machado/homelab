@@ -1,6 +1,6 @@
 # Its own Compose project on purpose: komodo-core must never share the
 # "homelab" project with the Stack that Komodo itself deploys, or it kills
-# itself midway through the deploy. Full incident in docs/komodo.md.
+# itself midway through the deploy. Full incident in docs/services/komodo/README.md.
 # Deploy by hand only, never through Komodo, and never with -f alongside
 # compose.yaml:
 #   cd docker/hosts/zangetsu && docker compose -f komodo-core.yaml up -d

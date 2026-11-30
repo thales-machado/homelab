@@ -1,6 +1,6 @@
 # Komodo Periphery: one agent per managed host, included on both zangetsu and
 # urahara. PERIPHERY_CORE_ADDRESS/PERIPHERY_CONNECT_AS differ per host, so they
-# come from each host's .env. See docs/komodo.md for why the passkey,
+# come from each host's .env. See docs/services/komodo/README.md for why the passkey,
 # SERVER_ENABLED and HOMELAB_ENV below are all mandatory (each one fails
 # silently when missing).
 services:
@@ -11,7 +11,7 @@ services:
     cpus: 0.50
     mem_limit: 512m
     # Scales with the host: at 128 it sat at 127 on a 37-container host and
-    # every new thread failed silently - see docs/komodo.md.
+    # every new thread failed silently - see docs/services/komodo/README.md.
     pids_limit: 1024
     env_file:
       - ${HOMELAB_ENV}

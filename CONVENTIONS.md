@@ -36,7 +36,7 @@ Router DHCP hands out `192.168.15.248` as DNS 1, `192.168.15.215` (the replica, 
 
 ## Network: dual-path
 
-- **LAN (`*.lan.thalespm.me`)**: Pi-hole resolves `*.lan.thalespm.me` to the host IP (split-horizon, no public A record). Traefik terminates HTTPS with a public Let's Encrypt wildcard certificate (DNS-01 via Cloudflare). Details: `docs/traefik-dockflare.md`.
+- **LAN (`*.lan.thalespm.me`)**: Pi-hole resolves `*.lan.thalespm.me` to the host IP (split-horizon, no public A record). Traefik terminates HTTPS with a public Let's Encrypt wildcard certificate (DNS-01 via Cloudflare). Details: `docs/architecture/ingress.md`.
 - **Internet (`*.thalespm.me`)**: DockFlare turns Docker labels into Cloudflare Tunnel routes. The Cloudflare Access group `homelab-admin` (GitHub login + MFA) protects sensitive services; `public-default-bypass` is used only for webhook paths.
 
 Every network is declared **only** in the host's `compose.yaml` (`name`, `subnet`, `gateway`, `driver`). A service fragment only references the network by name.
@@ -462,7 +462,7 @@ Metrics: VictoriaMetrics (Prometheus-compatible, viewed through Grafana). Logs: 
    The script reads the monitor list from SQLite because the `uptime-kuma-api` monitor-list event hangs indefinitely; mutations still go through the API, with one exception found on 2026-11-19: `delete_monitor()` validates the id by calling `get_monitors()` itself, so it inherits the hang and times out without deleting anything. The script replaces `api.get_monitors` with the SQLite listing before pruning, which makes the library's own check pass while the delete emit works normally.
 2. `docker/services/observability/metrics/victoriametrics/prometheus.yml`: add the scrape job if the service exposes metrics (Postgres: multi-target pattern above).
 3. `docker/services/observability/metrics/grafana/provisioning/alerting/rules.yaml`: grep for the old container name before removing a service and fix any rule that depends on it.
-4. Critical scheduled jobs (backup, sync) get a Healthchecks check (`terraform/healthchecks/`, see `docs/backup.md`). The check is declared there and nowhere else: a job pings a URL it is handed, it never creates or updates its own check over the API. `check-wolf-image-updates.sh` did exactly that (`unique=["name"]`), so every monthly run silently reverted the schedule and tags Terraform had applied. The `slug` is the one field Terraform cannot manage: the provider reports it as computed, and it does not follow a rename, so `n8n-backup-urahara` kept the slug `vaultwarden-backup` from two names ago. Fix it with a single `POST /api/v3/checks/<uuid>` carrying `{"slug": "..."}`; recreating the check would reset its ping history.
+4. Critical scheduled jobs (backup, sync) get a Healthchecks check (`terraform/healthchecks/`, see `docs/operations/backup.md`). The check is declared there and nowhere else: a job pings a URL it is handed, it never creates or updates its own check over the API. `check-wolf-image-updates.sh` did exactly that (`unique=["name"]`), so every monthly run silently reverted the schedule and tags Terraform had applied. The `slug` is the one field Terraform cannot manage: the provider reports it as computed, and it does not follow a rename, so `n8n-backup-urahara` kept the slug `vaultwarden-backup` from two names ago. Fix it with a single `POST /api/v3/checks/<uuid>` carrying `{"slug": "..."}`; recreating the check would reset its ping history.
 5. Rerun the whole checklist after any large migration (reverse proxy, Docker manager, etc.); those are what historically left the gaps.
 
 An alert summary never contains a double quote. The WhatsApp contact point
@@ -733,7 +733,7 @@ A new service gets the socket directly only with a reason of the same kind, writ
 
 ## Komodo deployment
 
-Komodo Core runs only on zangetsu (`docker/services/platform/management/komodo/komodo.yaml`); Periphery runs on every host (`periphery.yaml`). GitHub Actions calls each host's Stack webhook only when the push touches that host's `include:`. Full details: `docs/komodo.md`.
+Komodo Core runs only on zangetsu (`docker/services/platform/management/komodo/komodo.yaml`); Periphery runs on every host (`periphery.yaml`). GitHub Actions calls each host's Stack webhook only when the push touches that host's `include:`. Full details: `docs/services/komodo/README.md`.
 
 - A deploy that recreates Core or Periphery kills the process running the deploy (containers left in `Created`, Stack stuck in `DOWN`). Removing them from `include:` is not enough, because Komodo works at the Compose **project** level. So `docker/hosts/<host>/komodo-periphery.yaml` and `docker/hosts/zangetsu/komodo-core.yaml` are **separate Compose projects** (`name: komodo-periphery` / `name: komodo-core`, `cloudflare-net` as `external: true`), always deployed manually:
 
@@ -749,7 +749,7 @@ Komodo Core runs only on zangetsu (`docker/services/platform/management/komodo/k
 
 ## Database backup
 
-Full details: `docs/backup.md`.
+Full details: `docs/operations/backup.md`.
 
 - Every database (SQLite, Postgres) is backed up by a **consistent snapshot** taken by a Dagu DAG before Restic runs. Restic's copy of a live database file is never trusted.
   - SQLite: `scripts/backup/backup-sqlite.sh` (`.backup`), DAG `sqlite-backup`; n8n on urahara uses `scripts/backup/backup-n8n-sqlite.sh`, DAG `n8n-backup-urahara`.
