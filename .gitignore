@@ -37,6 +37,9 @@ tfplan
 # Local Claude Code config with secrets (MCP plugin tokens etc.): never commit
 .claude/settings.local.json
 
+# Hookify rules: local to this checkout
+.claude/*.local.md
+
 # IDE
 .idea/
 .vscode/
@@ -48,3 +51,6 @@ tfplan
 # Python bytecode, created by any local run or py_compile of scripts/
 __pycache__/
 *.pyc
+
+# Local improvement plans (pt-br, not versioned)
+_plan/
