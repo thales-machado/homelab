@@ -5,6 +5,9 @@ not by search: a service named `NAME` has its Compose fragment in
 `docker/services/CATEGORY/NAME/`, its runbook in `docs/services/NAME/README.md`
 and an Uptime Kuma monitor with the same name.
 
+Agents start at [`AGENTS.md`](../AGENTS.md): the rules that never bend, the
+per-service permissions and the engineering principles.
+
 Docs describe what something is and how to change it. Live state ("is it up?")
 comes from metrics and Uptime Kuma, never from a document.
 

@@ -1,6 +1,6 @@
 # Conventions
 
-This file holds the conventions this repository follows and the reasons behind them. It is the single source of the rules for people and for AI coding assistants (`CLAUDE.md` points here), so it is written as a set of rules; most of them were learned from real production incidents, which are kept as short notes where they explain a rule.
+This file holds the conventions this repository follows and the reasons behind them. It is the single source of the rules for people and for AI coding assistants (`AGENTS.md` points here), so it is written as a set of rules; most of them were learned from real production incidents, which are kept as short notes where they explain a rule.
 
 ## Hosts and roles
 
