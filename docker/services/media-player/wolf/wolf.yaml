@@ -11,7 +11,7 @@ services:
     # pids_limit counts threads (GStreamer + embedded PulseAudio), hence
     # above the repo's usual 64.
     pids_limit: 1024
-    # Network exception (CONVENTIONS.md, "Network exceptions"): Wolf publishes fixed ports
+    # Network exception (docs/conventions/exceptions.md): Wolf publishes fixed ports
     # (47984/47989/48010 TCP, 47999/48100/48200 UDP) and announces mDNS on the LAN.
     network_mode: host
     environment:
@@ -26,7 +26,7 @@ services:
       # Wolf expects this host path and passes it to the app containers
       # (Wayland/PulseAudio sockets); without the bind the image creates an anonymous volume.
       - /opt/apps/wolf/run:/run/user/wolf:rw
-      # Exception (CONVENTIONS.md, "Docker socket exceptions"): Wolf creates/removes app containers
+      # Exception (docs/conventions/exceptions.md, Docker socket): Wolf creates/removes app containers
       # per session and only talks to a unix socket (WOLF_DOCKER_SOCKET does
       # not support tcp), so docker-socket-proxy cannot be used.
       - /var/run/docker.sock:/var/run/docker.sock:rw

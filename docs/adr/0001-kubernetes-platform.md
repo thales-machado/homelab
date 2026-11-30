@@ -1,4 +1,4 @@
-# Kubernetes platform: plan and decisions
+# ADR 0001: Kubernetes platform, plan and decisions
 
 Status: planning, 2026-11-18. Nothing in this document is built yet.
 

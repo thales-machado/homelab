@@ -24,7 +24,7 @@ services:
       com.centurylinklabs.watchtower.enable: "true"
       # Two zones, same tunnel: dockflare.zonename overrides CF_ZONE_ID only
       # for rule .0 (thalesmachado.net). No access.group on purpose -
-      # personal portfolio, must work without MFA (CONVENTIONS.md exception).
+      # personal portfolio, must work without MFA (docs/conventions/exceptions.md).
       dockflare.enable: "true"
       dockflare.hostname: "thalespm.me"
       dockflare.service: "http://thalesmachado-net:8080"

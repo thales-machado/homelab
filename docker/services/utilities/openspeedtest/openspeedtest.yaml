@@ -13,8 +13,8 @@ services:
     networks:
       - cloudflare-net
     labels:
-      # Digest watching (not tag/semver comparison); see CONVENTIONS.md
-      # "Docker image policy".
+      # Digest watching (not tag/semver comparison); see
+      # docs/conventions/images.md.
       com.centurylinklabs.watchtower.enable: "true"
       traefik.enable: "true"
       traefik.http.routers.speedtest.rule: "Host(`speedtest.lan.thalespm.me`)"

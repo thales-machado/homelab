@@ -44,3 +44,21 @@ Without it, `dockflare` / `dockflare-agent` fails on permissions at first start,
 **A host-agnostic fragment that needs a port on one host only**: never put `ports:` in the `docker/services/` fragment, which would publish on the host that should not, or point at a LAN IP that does not exist there. Add a small override in `docker/hosts/<hostname>/`, included *after* the original fragment in `include:`, with only that host's `ports:` (see `docker/hosts/urahara/komodo-periphery-port.yaml` and `docker/hosts/urahara/observability-ports.yaml`). If two hosts run the same host-agnostic service and both need their own `*.lan.thalespm.me` hostname, suffix the non-zangetsu one (`<service>-urahara.lan.thalespm.me`).
 
 **An `include:` override does not merge a nested field inside `networks:`.** Lists such as `ports:` and `environment:` merge correctly between the base fragment and the override (tested), but `networks: <net>: ipv4_address:` (a map inside a map) **does not**: the base fragment's value always wins, even with the override listed later in `include:`. For a static IP that has to vary per host, don't use a file override for that field; use `${VAR:-default}` in the base fragment and set the variable only in the `.env` of the host that needs a different value (see `PIHOLE_STATIC_IP` in `pi-hole.yaml`).
+
+## Cloudflare edge config (Terraform)
+
+**Cloudflare edge config lives in `terraform/cloudflare/`.** Redirect rules
+have no other owner: DockFlare writes from Docker labels, cfgate from
+HTTPRoutes, and neither can express one. The rule is one writer per hostname,
+not one writer per system, so that module also owns the DNS record of a
+hostname the cluster does not serve - `www` is Terraform's end to end, record
+and rule together, and it is absent from the site's HTTPRoute for exactly that
+reason. A hostname the cluster serves never gets a record here. Applied by
+hand (`terraform fmt` is all CI checks), so drift is possible and invisible;
+a `plan` job would be the fix if that ever matters.
+
+A redirect needs its hostname proxied, and a redirect-only hostname has no
+origin, hence the `192.0.2.1` placeholder: the edge answers and never connects
+to it. That also sets the failure mode - if the rule stops matching, Cloudflare
+proxies to that address and the visitor gets an origin error instead of the
+wrong content.

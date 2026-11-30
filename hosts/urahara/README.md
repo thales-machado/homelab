@@ -23,3 +23,7 @@ Pi-hole, and the `seireitei` Kubernetes node.
 - `/etc/sysctl.d/99-zzz-override_cilium.conf`: written by Cilium itself
   (`rp_filter=0`); managed by the cluster, not by this repo.
 - Wi-Fi (`wlp3s0`): kept as a backup way into the host. Not configured in the repo.
+
+## Boot network delay
+
+- **Boot network delay (urahara)**: the original cause was a pair of systemd `.link` files (`hosts/urahara/rootfs/etc/systemd/network/10-eth0.link`/`10-eth1.link`) with the two RTL8125B MACs swapped, so udev failed to rename `eth0`↔`eth1` at boot. Even after fixing them, `network-online.target` was reached before the 2.5GbE link was physically up, and Docker started 31 containers with no network attached. `docker-network-delay.service` (oneshot, `Before=docker.service`, waits until the default gateway answers, at most 120 s, then lets Docker start anyway) plus the `docker.service.d/network-delay-urahara.conf` drop-in, both in `hosts/urahara/rootfs/`, delay Docker until the link has negotiated. Recovery lesson: `docker restart` does not reattach a container to its network or redo its port publish; only `docker compose up -d --force-recreate <service>` does.

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Creates the seireitei Secrets from the host's .env. The values never enter
 # Git, only this procedure does. Bridge until the .env migration picks one tool
-# for both runtimes; see "Secrets" in docs/kubernetes-platform.md.
+# for both runtimes; see "Secrets" in docs/adr/0001-kubernetes-platform.md.
 # Idempotent: rerun after rotating a value in .env.
 set -euo pipefail
 

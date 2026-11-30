@@ -123,7 +123,7 @@ no certificate warnings on any device.
 straight from Docker labels, so publishing a service is a label rather than a
 firewall rule. No port is open on the router. Cloudflare Access with MFA
 guards the sensitive ones; the handful of exceptions are listed, each with
-its reason, in [`CONVENTIONS.md`](CONVENTIONS.md).
+its reason, in [`docs/conventions/exceptions.md`](docs/conventions/exceptions.md).
 
 ## Staying alive
 
@@ -172,14 +172,14 @@ goes on serving the previous content with no error anywhere. Those services
 are recreated, never restarted, and the ones affected are listed.
 
 The rest, with the symptom each produced, is in
-[`CONVENTIONS.md`](CONVENTIONS.md) and the runbooks in [`docs/`](docs/).
+the docs, starting at [`docs/README.md`](docs/README.md).
 
 ## Where this is going
 
 The top level is split by runtime. `docker/` is everything that runs today.
 `k8s/` will hold a permanent cluster: **it is not built yet**, and nothing
 depends on it. The plan and the decisions already taken are in
-[`docs/kubernetes-platform.md`](docs/kubernetes-platform.md).
+[`docs/adr/0001-kubernetes-platform.md`](docs/adr/0001-kubernetes-platform.md).
 
 One rule decides what will ever move there: *what you use to repair cannot
 depend on what broke*. Tailscale is how the house is reached from outside,

@@ -101,7 +101,7 @@ services:
       com.centurylinklabs.watchtower.enable: "true"
     networks:
       - cloudflare-net
-    # Cross-host service (CONVENTIONS.md): bound to urahara's LAN IP so
+    # Cross-host service (docs/conventions/cross-host.md): bound to urahara's LAN IP so
     # Traefik and VictoriaMetrics on zangetsu can reach it.
     ports:
       - "192.168.15.215:8094:8080"

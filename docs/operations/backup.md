@@ -54,3 +54,17 @@ major as or newer than the `pg_dump` that wrote the dumps: bump both together.
 | `lemon-drive` (Immich and Paperless media, personal files) | NAS + OneDrive sync | A sync propagates deletions, overwrites and ransomware encryption. The only protection against those is OneDrive's own version history and recycle bin, which keep changes for a limited time. |
 | `/mnt/games-4tb` (local disk on urahara) | None | Deliberately without backup. |
 | `/mnt/downloads/*`, `/mnt/remote/` | Excluded from Restic on purpose | Re-downloadable or someone else's copy. |
+
+## Rules
+
+- Every database (SQLite, Postgres) is backed up by a **consistent snapshot** taken by a Dagu DAG before Restic runs. Restic's copy of a live database file is never trusted.
+  - SQLite: `scripts/backup/backup-sqlite.sh` (`.backup`), DAG `sqlite-backup`; n8n on urahara uses `scripts/backup/backup-n8n-sqlite.sh`, DAG `n8n-backup-urahara`.
+  - Postgres: `scripts/backup/backup-postgres.sh` (`pg_dump`), DAG `postgres-backup`. The runner image must be the same Postgres major as or newer than the newest server in the stack; `pg_dump` refuses newer servers.
+  - Snapshots go to `/opt/apps/<app>/db-backup/`.
+- A new service with its own database is added to the existing script; never a new DAG.
+- The script and the DAG that runs it are one unit: a database added to a backup script must get, in the same commit, its app directory in the DAG's volumes and any credential the script reads in the DAG's exports. Two silent week-long failures came from exactly this (calnode missing from the volumes, `EVOLUTION_DB*` missing from the exports): the script dies on that entry, the DAG exits non-zero, and every other database in the same run still gets backed up, so only the Healthchecks alert shows it.
+- `scripts/backup/restic-excludes.txt` excludes the live database files (`*.sqlite`/`*.db` + `-wal`/`-shm` directly under `/opt/apps/<app>/`, and `/opt/apps/<app>/db/`). Its patterns are non-recursive so `db-backup/` is never excluded. Edit it only for a database outside those patterns.
+- Filesystem backup is Restic (`/opt` + `/etc`), one repository per host on a fixed NAS mount (`/mnt/backup/<host>`), each with its own backup + prune DAG pair. Never a central repository for several hosts.
+- urahara's DAGs run from zangetsu's Dagu via `action: ssh.run`. A `command:` with `$`/`$()` must escape `\$` **and** set `shell: /bin/sh`, or the variable arrives empty.
+- `ssh.run`'s `known_host_file` (`/opt/apps/dagu/ssh/known_hosts` on zangetsu, generated outside the repo via `ssh-keyscan`) needs one entry **per host-key algorithm the target sshd offers**, not just one. With only one, Go's `knownhosts` client returns `key mismatch`, not `unknown host` ([incident 2026-11-28](../incidents/2026-11-28-dagu-ssh-known-hosts-mismatch.md)). Regenerate with `ssh-keyscan <host> | sort -u > known_hosts` (no `-t` flag, so it captures every algorithm) whenever a target's SSH setup changes.
+- n8n workflows are not exported as JSON to the repo; `database.sqlite` is already backed up.

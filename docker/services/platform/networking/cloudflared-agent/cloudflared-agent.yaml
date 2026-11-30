@@ -1,7 +1,7 @@
 services:
   cloudflared-agent:
     # Pinned, no Watchtower label: this is the whole public network's
-    # tunnel, and an auto-update once took it down (CONVENTIONS.md).
+    # tunnel, and an auto-update once took it down (docs/conventions/images.md).
     image: cloudflare/cloudflared:2026.8.2
     container_name: cloudflared-agent-lemonpi-5-tunel
     restart: unless-stopped

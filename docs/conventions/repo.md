@@ -1,0 +1,53 @@
+# Repository conventions
+
+## Local and CI checks
+
+`pre-commit` (`.pre-commit-config.yaml`) runs gitleaks, yamllint (`.yamllint.yml`), shellcheck, JSON validation and whitespace fixes on every commit; `pre-commit install` once per clone. CI mirrors it: `.github/workflows/ci.yaml` adds `docker compose config` for every host entry point against its `.env.example`, `python -m py_compile` and `terraform fmt -check`, and `.github/workflows/secrets.yml` runs gitleaks over the full history plus a weekly scheduled scan. The deploy lives in that same workflow and `needs:` the checks that decide what runs on a host (`yaml`, `compose`, `shell`, `python`), so broken YAML cannot reach the hosts while the checks are still running, which is what happened while the two were separate workflows racing the same push. `inventory` and `terraform fmt` do not gate it: a stale README table must not block an urgent fix.
+
+`yamllint` is deliberately set to catch only real errors (syntax, duplicate keys, bad anchors), never formatting.
+
+## File and folder naming
+
+Lowercase kebab-case for every file and folder in the repo (`.yaml`, `.sh`, `.md`, ...): `sqlite-backup.yaml`, `notify-mount-failure.sh`. Never CamelCase, snake_case or UPPERCASE in a file name, even when the document's internal title uses other casing. Only names imposed by an external tool are exempt (e.g. `Dockerfile`, `README.md`, `LICENSE`).
+
+## Comments
+
+Comments in YAML, scripts and Terraform are short: one or two lines, three at
+the most. They say **why**, never what the line already says, and they are
+written for someone who has the file open and needs to not break it.
+
+The narrative belongs in `docs/`: the incident, the alternatives
+weighed, the measurements, the history. A comment that needs a paragraph is a
+comment pointing at the wrong place, so it becomes one line plus a reference
+("see X in docs/..."). Docs can be long; the config files are not.
+
+What earns a comment in the file itself is the thing that bites at the keyboard
+and has no other warning: a value that looks arbitrary and is not
+(`pids_limit: 64`), a field whose format changed between versions, a trap that
+silently produces the wrong result (the missing leading `---` in the kubeadm
+config). What does not: restating the key below it, describing what the service
+is, or explaining a decision that `docs/` already explains.
+
+Applies to docs too: a file that grows past what an operator reads at the
+keyboard is split by topic, leaving a link.
+
+## scripts/ layout
+
+No script lives directly in `scripts/`. Each goes in a subfolder by **function**, not by app:
+
+```
+scripts/
+├── backup/       # consistent snapshots (SQLite/Postgres) and Restic, plus restic-excludes.txt
+├── setup/        # config provisioning/rendering, run manually once or when the config changes
+├── networking/   # DNS sync, VPN forwarding rules, mount failure notification
+├── immich/       # Immich-specific utilities
+├── inventory/    # the service inventory that CI checks against README.md
+├── monitoring/   # checks for things no Prometheus exporter covers
+└── shell/        # interactive helpers sourced from ~/.bashrc on the hosts
+```
+
+systemd units, sysctl and other host files are not scripts: they live in `hosts/<host>/rootfs/` (see `hosts/README.md`).
+
+**A script started by a systemd unit must be committed executable.** The units use `ExecStart=/opt/homelab/scripts/<folder>/<script>`, and systemd cannot exec a file without the bit: it fails with `status=203/EXEC`. Found on 2026-11-18 with `tailscale-forward.service`, which had been failing every five minutes since the zangetsu reboot of 2026-11-16, leaving the `DOCKER-USER` ACCEPT rules unapplied and the subnet router silently dropping traffic to other LAN hosts. The six `notify-*-mount-failure.service` units had the same defect, which would have silenced exactly the alert they exist to send.
+
+A backup script for a new app goes in `backup/`, not a new folder. Create a subfolder only for genuinely distinct functionality. When a script moves, update every reference to it, including `command:` in Dagu DAGs (`docker/services/automation/dagu/dags/`) and `ExecStart=` in the units under `hosts/<host>/rootfs/etc/systemd/system/`, which use absolute paths (`/opt/homelab/scripts/<folder>/<script>`).

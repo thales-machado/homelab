@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Rules for any agent (Claude Code, Codex, the operations bot) working in this
-repository. Keep this file short: details live in `docs/` and `CONVENTIONS.md`.
+repository. Keep this file short: details live in `docs/` (start at `docs/README.md`).
 
 ## Where things live
 
@@ -14,7 +14,9 @@ repository. Keep this file short: details live in `docs/` and `CONVENTIONS.md`.
   `docs/operations/terraform.md`).
 - `docs/README.md`: documentation index. A service `NAME` has its runbook in
   `docs/services/NAME/README.md`.
-- `CONVENTIONS.md`: every convention, until it is split into `docs/conventions/`.
+- `docs/conventions/`: the rules, one file per topic. Read the topic of the task.
+- `docker/README.md`, `k8s/README.md`, `hosts/HOST/README.md`: how each place
+  (runtime, cluster, host) is operated.
 
 ## Rules that never bend
 
@@ -35,7 +37,7 @@ repository. Keep this file short: details live in `docs/` and `CONVENTIONS.md`.
   written to `docs/`, never only in a chat.
 - When a rule is missing, ask. Do not infer a convention from old code.
 - Never guess a service's internal port or a public service's
-  `dockflare.access.group`: find the port as `CONVENTIONS.md` says, ask for the
+  `dockflare.access.group`: find the port as `docs/conventions/compose.md` says, ask for the
   group (no answer means no label).
 
 ## Agent permissions per service

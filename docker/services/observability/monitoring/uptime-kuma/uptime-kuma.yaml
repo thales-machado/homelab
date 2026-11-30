@@ -4,7 +4,7 @@ services:
     container_name: uptime-kuma
     restart: unless-stopped
     # 1.x computes uptime from the raw heartbeat table, so a big database
-    # stalls every monitor-list emit. See CONVENTIONS.md, Observability.
+    # stalls every monitor-list emit. See docs/conventions/observability.md.
     cpus: 1.00
     mem_limit: 512m
     pids_limit: 64

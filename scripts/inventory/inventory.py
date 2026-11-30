@@ -2,7 +2,7 @@
 """Generate the service inventory table in README.md, or check it is current.
 
 The include: list of each host entry point is the single source of truth for
-what runs on that host (CONVENTIONS.md). A fragment with no include: line is
+what runs on that host (docs/conventions/compose.md). A fragment with no include: line is
 legacy and is deliberately absent from the inventory, not reported as a gap.
 
 Entry points are the host compose.yaml plus its komodo-*.yaml, which are

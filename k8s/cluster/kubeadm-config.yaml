@@ -1,4 +1,4 @@
-# seireitei: single control-plane node on urahara. See docs/kubernetes-platform.md.
+# seireitei: single control-plane node on urahara. See docs/adr/0001-kubernetes-platform.md.
 # Apply with: sudo kubeadm init --config k8s/cluster/kubeadm-config.yaml
 # No leading '---': kubeadm splits on the separator and a comment-only first
 # document fails with "kind and apiVersion is mandatory".

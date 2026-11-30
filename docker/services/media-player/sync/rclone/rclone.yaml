@@ -21,7 +21,7 @@ services:
       - SYS_ADMIN
     security_opt:
       - apparmor:unconfined
-    # Cross-host (CONVENTIONS.md): Traefik/metrics reach the rc API by IP:port.
+    # Cross-host (docs/conventions/cross-host.md): Traefik/metrics reach the rc API by IP:port.
     # No --rc-web-gui (crashes on 1.76.0); GUI is served via --rc-files
     # (scripts/setup/setup-rclone-gui.sh).
     ports:

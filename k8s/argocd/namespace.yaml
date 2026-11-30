@@ -1,4 +1,4 @@
-# The argocd namespace, hardened to the standard in CONVENTIONS.md. Applied by
+# The argocd namespace, hardened to the standard in k8s/README.md. Applied by
 # hand, never by Argo: a policy that breaks Argo cannot be fixed by Argo.
 # Apply: kubectl apply -f k8s/argocd/namespace.yaml
 # Rollback: kubectl -n argocd delete cnp argocd

@@ -1,4 +1,4 @@
-# Restic exclude file (see CONVENTIONS.md, "Database backup"). Excludes
+# Restic exclude file (see docs/operations/backup.md). Excludes
 # any "hot" SQLite/Postgres file under
 # /opt/apps, outside the db-backup/ folders (which hold the consistent
 # snapshots written by scripts/backup/backup-sqlite.sh and scripts/backup/backup-postgres.sh).

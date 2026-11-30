@@ -13,28 +13,36 @@ comes from metrics and Uptime Kuma, never from a document.
 
 ## Layout
 
-| Folder | What goes there |
+A **place** (a host, the cluster, the Docker runtime) keeps its doc next to its
+config. A **service** keeps its doc in `docs/services/`, because a service moves
+between hosts and runtimes and its doc should not move with it.
+
+| Path | What goes there |
 |---|---|
-| `architecture/` | Overview, network, DNS, storage, diagrams |
-| `conventions/` | Rules by topic (`compose.md`, `naming.md`, `observability.md`, ...) |
-| `hosts/` | One inventory file per host: hardware, OS, NICs, storage, access |
-| `services/NAME/README.md` | One runbook per service, always a folder |
-| `operations/` | Cross-cutting procedures: deploy, backup and restore, host updates |
-| `incidents/` | `YYYY-MM-DD-slug.md`: summary, root cause, fix, open items |
+| `hosts/HOST/README.md` | One per host: hardware, files in `rootfs/`, what lives outside the repo |
+| `docker/README.md` | Docker runtime: `docker/services/` layout, entry points, host operations |
+| `k8s/README.md` | The `seireitei` cluster: how it is built and operated |
+| `architecture/` | Overview, network, DNS, storage, ingress |
+| `conventions/` | Rules by topic; read only the topic of the task |
+| `services/NAME/README.md` | One runbook per service, always a folder, no split by runtime |
+| `operations/` | Cross-cutting procedures: backup and restore, Terraform |
+| `incidents/` | `YYYY-MM-DD-slug.md`: summary, root cause, fix, the rule it produced |
 | `adr/` | `NNNN-slug.md`: decisions that had a real alternative |
 | `agent/` | Design of the operations agent |
 | `backlog.md` | Open operational work |
 
 ## Service runbook header
 
-Every `docs/services/NAME/README.md` starts with YAML frontmatter. The `agent`
-block is the per-service permission policy for automation:
+Every `docs/services/NAME/README.md` starts with YAML frontmatter. `runtime`
+says which tool operates it; the `agent` block is the per-service permission
+policy for automation:
 
 ```yaml
 ---
 service: immich
+runtime: docker       # docker | k8s
 host: urahara
-compose: docker/services/media/immich/
+compose: docker/services/media/immich/   # k8s: manifests: k8s/...
 backup: restic urahara 02:45
 agent:
   restart: free       # free | approval | never
@@ -44,13 +52,33 @@ agent:
 ---
 ```
 
+## Conventions
+
+| File | Read it when |
+|---|---|
+| [compose.md](conventions/compose.md) | Writing or changing any Compose fragment (critical restrictions first) |
+| [env.md](conventions/env.md) | Adding a secret or a `.env` variable |
+| [new-service.md](conventions/new-service.md) | Adding a service (templates; `/new-service` has the full skeletons) |
+| [exceptions.md](conventions/exceptions.md) | A service breaks a rule on purpose (access group, network, Docker socket) |
+| [cross-host.md](conventions/cross-host.md) | Something on one host must reach a service on the other |
+| [dns.md](conventions/dns.md) | Editing `pihole-dns.yaml` |
+| [images.md](conventions/images.md) | Choosing a tag, Watchtower labels |
+| [observability.md](conventions/observability.md) | Adding or removing a service (monitoring checklist), alert rules |
+| [repo.md](conventions/repo.md) | CI checks, file naming, comments, `scripts/` layout |
+
 ## Services
 
+- [cfgate](services/cfgate/README.md)
+- [homepage](services/homepage/README.md)
 - [komodo](services/komodo/README.md)
+- [n8n](services/n8n/README.md)
 - [wolf](services/wolf/README.md)
 
 ## Architecture
 
+- [Overview: hosts and roles](architecture/overview.md)
+- [Network: edge, LAN addressing, DNS, Pi-hole HA, Tailscale](architecture/network.md)
+- [Storage: NAS, mounts, rclone, local disks](architecture/storage.md)
 - [Ingress: Traefik and DockFlare](architecture/ingress.md)
 
 ## Operations
@@ -58,10 +86,17 @@ agent:
 - [Backup: databases and multi-host Restic](operations/backup.md)
 - [Terraform: always through `tf`](operations/terraform.md)
 
-## Not yet moved
+## Decisions
 
-These files predate this layout and will move as the conventions are split:
+- [0001 Kubernetes platform](adr/0001-kubernetes-platform.md)
 
-| File | Target |
-|---|---|
-| `kubernetes-platform.md` | `architecture/` and `operations/` |
+## Incidents
+
+- [2026-11-19 `.env` edit recreated every container on both hosts](incidents/2026-11-19-env-edit-recreated-every-container.md)
+- [2026-11-19 Mount-failure alert could never fire](incidents/2026-11-19-mount-failure-alert-could-not-fire.md)
+- [2026-11-19 Watchtower notifications silently dropped](incidents/2026-11-19-watchtower-notifications-dropped.md)
+- [2026-11-22 ISP resolver answered REFUSED to everything](incidents/2026-11-22-isp-dns-refused.md)
+- [2026-11-23 Alloy replayed the full log history on every update](incidents/2026-11-23-alloy-replayed-log-history.md)
+- [2026-11-23 Deploys silently lost: Komodo Periphery at its `pids_limit`](incidents/2026-11-23-komodo-deploys-lost-pids-limit.md)
+- [2026-11-24 cfgate stopped reconciling after a dashboard save](incidents/2026-11-24-cfgate-quoted-txt-ownership.md)
+- [2026-11-28 urahara DAGs failed with SSH `key mismatch`](incidents/2026-11-28-dagu-ssh-known-hosts-mismatch.md)

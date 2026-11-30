@@ -6,7 +6,7 @@ services:
     cpus: 0.30
     mem_limit: 128m
     pids_limit: 64
-    # Cross-host (CONVENTIONS.md): Traefik on zangetsu reaches it by IP:port -
+    # Cross-host (docs/conventions/cross-host.md): Traefik on zangetsu reaches it by IP:port -
     # a container name like "it-tools:80" only resolves same-host (the old
     # Caddy setup always 502'd on this).
     ports:

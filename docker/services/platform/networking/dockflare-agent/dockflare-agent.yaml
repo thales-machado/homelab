@@ -48,7 +48,7 @@ services:
     restart: "no"
     # profiles: init - only runs via `docker compose --profile init up -d
     # dockflare-agent-init`, to chown /opt/apps/dockflare-agent to UID 65532
-    # before first start. See CONVENTIONS.md for why not depends_on.
+    # before first start. See docs/conventions/new-service.md for why not depends_on.
     profiles:
       - init
     labels:

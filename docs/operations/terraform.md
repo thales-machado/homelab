@@ -57,3 +57,9 @@ ssh -t keydrop@192.168.15.214 'bash -ic "tf healthchecks plan"'
    zangetsu, `http://192.168.15.214:8000/ping/<id>` from urahara), then commit.
    Push the DAG only after the apply, or its first run pings an id that does
    not exist.
+
+## File layout
+
+**Every Terraform `data` block lives in `data.tf`, every `locals` in
+`locals.tf`**, one per module, whatever else the module has. Resources are
+grouped by subject in their own files.

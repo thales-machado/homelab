@@ -831,7 +831,7 @@ groups:
           execErrState: Error
           for: 10m
           annotations:
-            summary: 'cfgate lost control of a DNS record at the cluster edge and will not recover on its own. Traffic keeps working, so nothing else shows it. Which hostname: kubectl -n cfgate-edge get cloudflaredns seireitei -o json, read status.records[]. Usual cause in CONVENTIONS.md.'
+            summary: 'cfgate lost control of a DNS record at the cluster edge and will not recover on its own. Traffic keeps working, so nothing else shows it. Which hostname: kubectl -n cfgate-edge get cloudflaredns seireitei -o json, read status.records[]. Usual cause in docs/services/cfgate/README.md.'
           labels:
             severity: critical
             shortname: CFGATE

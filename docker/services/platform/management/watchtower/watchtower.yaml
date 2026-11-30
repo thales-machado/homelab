@@ -22,7 +22,7 @@ services:
       - REPO_PASS=${DOCKERHUB_PAT}
       - WATCHTOWER_CLEANUP=true
       # 03:30 BRT default, between backups and n8n's early jobs. Overridable
-      # per host - see WATCHTOWER_SCHEDULE in CONVENTIONS.md.
+      # per host - see WATCHTOWER_SCHEDULE in docs/conventions/images.md.
       - "WATCHTOWER_SCHEDULE=${WATCHTOWER_SCHEDULE:-0 30 3 * * *}"
       - WATCHTOWER_NOTIFICATIONS=shoutrrr
       - WATCHTOWER_NOTIFICATION_URL=${WATCHTOWER_NOTIFICATION_URL}

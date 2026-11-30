@@ -1,5 +1,6 @@
 ---
 service: wolf
+runtime: docker
 host: urahara
 compose: docker/services/media-player/wolf/
 backup: restic urahara 02:45 (RetroArch saves, states and configs only; see scripts/backup/restic-excludes.txt)

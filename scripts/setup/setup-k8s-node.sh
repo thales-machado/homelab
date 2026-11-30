@@ -5,7 +5,7 @@
 #   setup-k8s-node.sh 1.37.4-1.1     -> also installs and holds that exact version
 # The CRI is the host's existing containerd, shared with Docker: the CRI plugin
 # is already enabled and SystemdCgroup is already true, so nothing is changed
-# there. See "Kubernetes node" in CONVENTIONS.md.
+# there. See k8s/README.md.
 # Rerun with a new version argument to move the pin; it unholds first.
 set -euo pipefail
 

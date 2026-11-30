@@ -42,7 +42,7 @@ services:
       - FTLCONF_dns_rateLimit_interval=60
       - FTLCONF_webserver_api_password=${ADMIN_PASSWORD}
       # Wildcards need a raw dnsmasq line; Local DNS records cannot do them.
-      # Must be repeated in the replica override (see CONVENTIONS.md).
+      # Must be repeated in the replica override (see docs/architecture/network.md).
     networks:
       cloudflare-net:
         ipv4_address: ${PIHOLE_STATIC_IP:-172.22.0.240}

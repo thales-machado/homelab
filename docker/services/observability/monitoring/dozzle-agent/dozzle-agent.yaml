@@ -13,7 +13,7 @@ services:
       - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
-    # Cross-host (CONVENTIONS.md): Dozzle master on zangetsu connects by
+    # Cross-host (docs/conventions/cross-host.md): Dozzle master on zangetsu connects by
     # IP:port. Agent mode replaces docker-socket-proxy here - Dozzle's docs
     # say agent and proxy don't combine.
     ports:

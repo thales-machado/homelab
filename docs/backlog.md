@@ -83,7 +83,7 @@ That makes every reboot produce a mount-failure alert that is not real, which
 is the fastest way to teach yourself to ignore the one that is. Worth finding
 out what ordering they need (`After=network-online.target` is the obvious
 suspect, and the host already proved that target unreliable, see the Docker
-network delay in CONVENTIONS) and what retries them today.
+network delay in hosts/urahara/README.md) and what retries them today.
 
 ## Commit f284b56 has a placeholder subject
 
@@ -155,7 +155,7 @@ Root cause, found the same evening: not the webhook at all. Core logs show it
 arriving and authenticating for both stacks all day. Periphery was pinned at
 127 of its 128 `pids_limit` and could not spawn a thread, so every deploy died
 without an error anywhere. Raised to 1024 (Core to 512) and recreated by hand
-on both hosts. The lesson is in CONVENTIONS.
+on both hosts. The lesson is in docs/services/komodo/README.md.
 
 Recovery used on zangetsu, straight from `docs/services/komodo/README.md`: `sudo chown -R
 keydrop:keydrop /opt/homelab`, then `git fetch && git reset --hard

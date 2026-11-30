@@ -3,7 +3,7 @@ services:
     image: ghcr.io/home-assistant/home-assistant:stable
     container_name: home-assistant
     restart: unless-stopped
-    # Network exception (CONVENTIONS.md): mDNS/SSDP device discovery
+    # Network exception (docs/conventions/exceptions.md): mDNS/SSDP device discovery
     # (HomeKit/Chromecast) needs multicast on the physical interface, which
     # the cloudflare-net bridge doesn't expose.
     network_mode: host

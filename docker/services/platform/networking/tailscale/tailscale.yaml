@@ -25,13 +25,13 @@ services:
       - TS_EXTRA_ARGS=--advertise-routes=192.168.15.0/24 --accept-dns=false
       - TS_USERSPACE=false
       # zangetsu only (RPi kernel has no legacy ip_tables). Empty elsewhere,
-      # which means auto-detect. See the Tailscale entry in CONVENTIONS.md.
+      # which means auto-detect. See Tailscale in docs/architecture/network.md.
       - TS_DEBUG_FIREWALL_MODE=${TAILSCALE_FIREWALL_MODE:-}
     volumes:
       - /opt/apps/tailscale/state:/var/lib/tailscale
       - /dev/net/tun:/dev/net/tun
       # Needed on the RPi or tailscaled configures no netfilter at all,
-      # SNAT included (CONVENTIONS.md). Harmless on x86, so it stays shared.
+      # SNAT included (docs/architecture/network.md). Harmless on x86, so it stays shared.
       - /lib/modules:/lib/modules:ro
     healthcheck:
       # BackendState, not Online: a bare "Online" also matches a peer. Mind

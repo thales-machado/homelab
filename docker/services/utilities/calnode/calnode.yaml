@@ -2,7 +2,7 @@ services:
   calnode:
     # Single Go binary, embedded SQLite - no Postgres/Redis. DB picked up by
     # backup-sqlite-urahara.sh. Public, no access group on purpose
-    # (CONVENTIONS.md exception list): a stranger must be able to open it.
+    # (docs/conventions/exceptions.md): a stranger must be able to open it.
     image: ghcr.io/calnode/calnode:latest
     container_name: calnode
     restart: unless-stopped

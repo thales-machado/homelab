@@ -10,7 +10,7 @@ spec:
     - cidr: 192.168.15.240/29
   # skips .240 and .247, so the pool hands out .241-.246. Six is more than
   # enough with Gateway API in front, and it keeps .240 free while the TV
-  # still holds it. See "LAN addressing" in CONVENTIONS.md.
+  # still holds it. See docs/architecture/network.md.
   allowFirstLastIPs: "No"
 ---
 apiVersion: cilium.io/v2alpha1

@@ -11,10 +11,10 @@ Examples:
 
 Format: `<service-name> <host> <private|public|both|export> <active|standby> [host-port:<port>]`
 
-Follow CONVENTIONS.md strictly: the rules for the internal port, `pihole-dns.yaml` ordering, `dockflare.access.group` and the mandatory conventions all apply exactly as written there. This file only holds the YAML skeletons and the steps specific to each variant.
+Follow `docs/conventions/` strictly (`compose.md`, `dns.md`, `exceptions.md`, `images.md`): the rules for the internal port, `pihole-dns.yaml` ordering, `dockflare.access.group` and the mandatory conventions all apply exactly as written there. This file only holds the YAML skeletons and the steps specific to each variant.
 
-1. Identify the official image most used for this service, and **check its latest release for real** before pinning an exact tag (see the Docker image policy in CONVENTIONS.md). Never guess.
-2. Find the internal port as described in CONVENTIONS.md. Never guess.
+1. Identify the official image most used for this service, and **check its latest release for real** before pinning an exact tag (see `docs/conventions/images.md`). Never guess.
+2. Find the internal port as described in `docs/conventions/compose.md`. Never guess.
 3. With `host-port:<port>`, publish it on the host. Otherwise, no `ports:`.
 4. For private or both, when the service does **not** run on zangetsu: a label will not work, because Traefik only discovers containers on its own host. It goes in `docker/services/platform/networking/traefik/config/dynamic/cross-host.yml` instead.
 
@@ -106,7 +106,7 @@ services:
 ```
 
 - Write the fragment to `docker/services/<category>/<name>/<name>.yaml`.
-- Ask which `dockflare.access.group` to use. If the user does not say, omit the label; never assume `homelab-admin` (see the exceptions in CONVENTIONS.md).
+- Ask which `dockflare.access.group` to use. If the user does not say, omit the label; never assume `homelab-admin` (see `docs/conventions/exceptions.md`).
 - If it has a useful UI, add it to `docker/services/utilities/homepage/config/services.yaml` in the right group.
 
 ### BOTH (private and public)

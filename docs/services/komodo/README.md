@@ -1,5 +1,6 @@
 ---
 service: komodo
+runtime: docker
 host: zangetsu (Core); Periphery on every host
 compose: docker/services/platform/management/komodo/
 backup: postgres dump zangetsu 02:35 + restic zangetsu 02:40
@@ -56,3 +57,30 @@ Three settings exist because of a production failure, all silent:
 `GIT_CONFIG_*` does not merge across fragments: a host override that redeclares `environment:` must repeat the whole `safe.directory` trio.
 
 Periphery mounts the Docker socket directly, with no `docker-socket-proxy`, because it needs read-write control (start, stop, deploy).
+
+## Rules summary
+
+Komodo Core runs only on zangetsu (`docker/services/platform/management/komodo/komodo.yaml`); Periphery runs on every host (`periphery.yaml`). GitHub Actions calls each host's Stack webhook only when the push touches that host's `include:`. Full details: `docs/services/komodo/README.md`.
+
+- A deploy that recreates Core or Periphery kills the process running the deploy (containers left in `Created`, Stack stuck in `DOWN`). Removing them from `include:` is not enough, because Komodo works at the Compose **project** level. So `docker/hosts/<host>/komodo-periphery.yaml` and `docker/hosts/zangetsu/komodo-core.yaml` are **separate Compose projects** (`name: komodo-periphery` / `name: komodo-core`, `cloudflare-net` as `external: true`), always deployed manually:
+
+  ```bash
+  cd docker/hosts/<host> && docker compose -f komodo-periphery.yaml up -d
+  cd docker/hosts/zangetsu && docker compose -f komodo-core.yaml up -d
+  ```
+
+  Because Periphery is its own project, Watchtower can recreate it without colliding with a Komodo deploy in progress.
+- Never use `DeployStackIfChanged` (intermittent silent hang on `include:`-heavy stacks, still present in 2.3.3). Both Stacks use `webhook_force_deploy: true`.
+- Keep Core and Periphery on the same version. Upgrade with `pull` before `--force-recreate` (recreate alone does not pull).
+- Each Stack's webhook secret must match the GitHub Actions secret `KOMODO_HOMELAB_<HOST>_WEBHOOK_SECRET`; a mismatch fails only as exit 22 in the Actions run.
+
+## Periphery `pids_limit`
+
+**`pids_limit` on an agent scales with the host, not with the service.**
+Komodo Periphery collects stats from every container every 30 seconds and runs
+`docker compose` over the whole stack on deploy, so its thread use grows as
+containers are added. At the ordinary 128 every deploy was silently lost
+([incident 2026-11-23](../../incidents/2026-11-23-komodo-deploys-lost-pids-limit.md)). The symptom to recognise is `pthread_create failed: Resource
+temporarily unavailable`, and `docker exec` into the container failing with
+`unable to spawn stage-1`. Core was at 127/128 too. Checking is one command:
+`docker stats --no-stream --format '{{.Name}} {{.PIDs}}'`.
