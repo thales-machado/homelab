@@ -103,6 +103,26 @@ resource "healthchecksio_check" "wolf_image_check" {
   channels = [data.healthchecksio_channel.homelab.id]
 }
 
+resource "healthchecksio_check" "restore_test_zangetsu" {
+  name     = "restore-test-zangetsu"
+  desc     = "Monthly: restic check on 1/12 of the data, restore and validation of every db-backup/ (scripts/backup/restore-test.sh)."
+  schedule = "30 5 1 * *"
+  timezone = "America/Sao_Paulo"
+  grace    = 7200
+  tags     = ["dagu", "backup"]
+  channels = [data.healthchecksio_channel.homelab.id]
+}
+
+resource "healthchecksio_check" "restore_test_urahara" {
+  name     = "restore-test-urahara"
+  desc     = "Monthly: restic check on 1/12 of the data, restore and validation of every db-backup/ (scripts/backup/restore-test.sh)."
+  schedule = "45 5 1 * *"
+  timezone = "America/Sao_Paulo"
+  grace    = 7200
+  tags     = ["dagu", "backup"]
+  channels = [data.healthchecksio_channel.homelab.id]
+}
+
 output "ping_urls" {
   value = {
     sqlite_backup_zangetsu = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.sqlite_backup_zangetsu.id}"
@@ -115,5 +135,7 @@ output "ping_urls" {
     restic_prune_zangetsu  = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restic_prune_zangetsu.id}"
     restic_prune_urahara   = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restic_prune_urahara.id}"
     immich_album_naming    = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.immich_album_naming.id}"
+    restore_test_zangetsu  = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restore_test_zangetsu.id}"
+    restore_test_urahara   = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restore_test_urahara.id}"
   }
 }

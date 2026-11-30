@@ -24,3 +24,33 @@ Filesystem backup of `/opt` and `/etc` with **Restic**, run as a throwaway conta
 - **Exclude file**: `scripts/backup/restic-excludes.txt`, non-recursive patterns (`/opt/apps/*/*.sqlite`, not `/opt/apps/**/*.sqlite`), so they match only files directly in an app's folder and never the contents of `db-backup/` one level deeper. The database backups themselves are never excluded by accident.
 - **Restore**: a standalone container with the same repository mount (`/mnt/backup/<host>:/repo`) and `restic restore latest --target <path>`, or `restic snapshots` to pick a specific point.
 - Every host with data to protect needs its own mount and its own pair of DAGs (backup and prune). Never one central repository trying to cover both hosts.
+
+## Restore test
+
+A green backup check only proves the job ran. `scripts/backup/restore-test.sh`
+proves the data comes back, once a month per host (DAGs `restore-test-zangetsu`
+on the 1st at 05:30 and `restore-test-urahara` at 05:45, each with its own
+Healthchecks check):
+
+1. `restic check --read-data-subset=M/12`, M being the month, so the whole
+   repository is read once a year without reading it all over CIFS at once.
+2. `restic restore latest` of every `/opt/apps/*/db-backup/` of that host.
+3. The newest file of each database must be usable: SQLite passes
+   `PRAGMA integrity_check` and has tables; a Postgres dump lists table data
+   with `pg_restore --list`. There is no full restore into a live database.
+4. The newest restored dump must be younger than 26 h, which catches a dump
+   that stopped being refreshed while Restic kept copying the old one.
+
+The last line of the DAG log is the summary (snapshot, subset, how many
+databases passed, age of the newest dump). The runner is `postgres:17-alpine`,
+the same image as `postgres-backup`, because `pg_restore` must be the same
+major as or newer than the `pg_dump` that wrote the dumps: bump both together.
+
+## What is not covered
+
+| Data | Copies | Risk |
+|---|---|---|
+| Restic repositories (`/opt` and `/etc` of both hosts, database dumps) | Live data on the host + one repository on the NAS | The NAS has no RAID and nothing copies `nas-drive/backup/` off-site: a NAS disk failure loses every snapshot, and a house-level loss (fire, theft, surge) loses hosts and backups together. |
+| `lemon-drive` (Immich and Paperless media, personal files) | NAS + OneDrive sync | A sync propagates deletions, overwrites and ransomware encryption. The only protection against those is OneDrive's own version history and recycle bin, which keep changes for a limited time. |
+| `/mnt/games-4tb` (local disk on urahara) | None | Deliberately without backup. |
+| `/mnt/downloads/*`, `/mnt/remote/` | Excluded from Restic on purpose | Re-downloadable or someone else's copy. |
