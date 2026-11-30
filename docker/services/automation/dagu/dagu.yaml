@@ -1,7 +1,6 @@
 services:
   dagu:
-    # Pinned: 2.27.0+ broke the ssh.run known_hosts check (2026-11-28, backup jobs failing).
-    image: ghcr.io/dagucloud/dagu:2.26.0
+    image: ghcr.io/dagucloud/dagu:latest
     container_name: dagu
     restart: unless-stopped
     # user 0:0 + entrypoint without /entrypoint.sh: the default entrypoint
@@ -31,7 +30,7 @@ services:
     networks:
       - cloudflare-net
     labels:
-      com.centurylinklabs.watchtower.enable: "false"
+      com.centurylinklabs.watchtower.enable: "true"
       traefik.enable: "true"
       traefik.http.routers.dagu.rule: "Host(`dagu.lan.thalespm.me`)"
       traefik.http.routers.dagu.entrypoints: "websecure"
