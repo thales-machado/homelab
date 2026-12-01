@@ -8,8 +8,13 @@ services:
     # the cloudflare-net bridge doesn't expose.
     network_mode: host
     cpus: 1.00
-    mem_limit: 512m
+    mem_limit: 1g
     pids_limit: 128
+    # BlueZ adapter management (scan restart, recovery) needs these; without
+    # them habluetooth logs PermissionError and the adapter never recovers.
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
     volumes:
       - /opt/apps/home-assistant/config:/config
       - /run/dbus:/run/dbus:ro
