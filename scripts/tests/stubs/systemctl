@@ -1,2 +1,4 @@
 #!/usr/bin/env bash
 echo "systemctl $*" >> "$STUB_DIR/calls"
+case "$*" in --failed*) printf '%s' "${STUB_FAILED_UNITS-}" ;; esac
+exit 0

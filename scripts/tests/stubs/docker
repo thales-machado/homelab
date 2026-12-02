@@ -1,2 +1,7 @@
 #!/usr/bin/env bash
 echo "docker $*" >> "$STUB_DIR/calls"
+case "$*" in
+  *health=unhealthy*) printf '%s' "${STUB_UNHEALTHY-}" ;;
+  *status=restarting*) printf '%s' "${STUB_RESTARTING-}" ;;
+esac
+exit 0

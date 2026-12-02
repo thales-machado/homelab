@@ -1,0 +1,11 @@
+[Unit]
+Description=Read-only survey of pending OS updates, published to node-exporter
+Documentation=file:///opt/homelab/docs/operations/host-update.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/scripts/monitoring/host-update-survey.sh --refresh --textfile /var/lib/node-exporter/textfile
+Nice=10
+IOSchedulingClass=idle

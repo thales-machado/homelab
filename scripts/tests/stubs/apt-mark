@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "apt-mark $*" >> "$STUB_DIR/calls"
+[ "$1" = showhold ] && printf '%s' "${STUB_HOLD-}"
+exit 0

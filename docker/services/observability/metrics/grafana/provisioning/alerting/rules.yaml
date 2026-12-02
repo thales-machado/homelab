@@ -760,6 +760,155 @@ groups:
             shortname: HEALTHCHECKS
           isPaused: false
 
+        - uid: host-update-security-pending
+          title: Security updates pending on a host
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 3600
+                to: 0
+              datasourceUid: ffssrfrz5yxogd
+              model:
+                expr: (time() - host_update_security_pending_since_timestamp_seconds) / 86400 and host_update_security_packages > 0
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 7
+                        type: gt
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 1h
+          annotations:
+            summary: '[{{ $labels.host }}] - security updates pending for {{ printf "%.0f" $values.A.Value }} days. Run the round in docs/operations/host-update.md without waiting for the monthly one.'
+          labels:
+            severity: warning
+            shortname: HOST-UPDATE
+          isPaused: false
+        - uid: host-update-round-due
+          title: Host update round is due
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 3600
+                to: 0
+              datasourceUid: ffssrfrz5yxogd
+              model:
+                expr: (time() - host_update_last_upgrade_timestamp_seconds) / 86400 and on(host) (sum by (host) (host_update_upgradable_packages{class!="k8s"}) > 0)
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 35
+                        type: gt
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 1h
+          annotations:
+            summary: '[{{ $labels.host }}] - packages pending and the last apt upgrade was {{ printf "%.0f" $values.A.Value }} days ago (or never). Time for a round: docs/operations/host-update.md.'
+          labels:
+            severity: warning
+            shortname: HOST-UPDATE
+          isPaused: false
+        - uid: host-update-not-held
+          title: Kubernetes or Docker engine packages not on hold
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 3600
+                to: 0
+              datasourceUid: ffssrfrz5yxogd
+              model:
+                expr: host_update_hold_ok
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 15m
+          annotations:
+            summary: '[{{ $labels.host }}] - kubeadm, kubelet, kubectl, docker-ce or containerd.io is not on hold. The next apt upgrade would restart Docker or move Kubernetes outside kubeadm. Run the survey to see which, then apt-mark hold it.'
+          labels:
+            severity: critical
+            shortname: HOST-UPDATE
+          isPaused: false
+        - uid: host-update-survey-stale
+          title: Host update survey is stale
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 3600
+                to: 0
+              datasourceUid: ffssrfrz5yxogd
+              model:
+                expr: time() - max by (host) (host_update_survey_timestamp_seconds or on(host) (node_uname_info * 0))
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 172800
+                        type: gt
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: Alerting
+          execErrState: Error
+          for: 1h
+          annotations:
+            summary: '[{{ $labels.host }}] - host-update-survey.timer has not written its metrics for 2 days (daily timer). The update alerts above are blind for this host until it runs again.'
+          labels:
+            severity: warning
+            shortname: HOST-UPDATE
+          isPaused: false
+
         - uid: seireitei-etcd-slow-fsync
           title: etcd WAL fsync is slow (seireitei)
           condition: C

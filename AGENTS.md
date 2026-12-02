@@ -51,7 +51,9 @@ Every `docs/services/NAME/README.md` starts with frontmatter:
       data: never
 
 `free` = do it and report. `approval` = ask first. `never` = a human does it.
-No frontmatter means `approval` for everything.
+No frontmatter means `approval` for everything. A runbook in `docs/operations/`
+can carry the same `agent:` block, keyed by its own steps
+(`docs/operations/host-update.md`).
 
 ## Engineering principles
 
@@ -70,6 +72,6 @@ No frontmatter means `approval` for everything.
 
 ## Claude Code
 
-- Skills in `.claude/skills/` (`backup`, `komodo`, `traefik`, `wolf`): load the
+- Skills in `.claude/skills/` (`backup`, `host-update`, `komodo`, `traefik`, `wolf`): load the
   one that matches the task; each names the runbook to read first.
 - `/new-service` (`.claude/commands/new-service.md`) adds a service.

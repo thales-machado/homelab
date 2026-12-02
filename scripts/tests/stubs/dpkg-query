@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Installed packages are the words of $STUB_INSTALLED.
+pkg="${!#}"
+[[ " ${STUB_INSTALLED-} " == *" $pkg "* ]] || exit 1
+printf 'install ok installed'

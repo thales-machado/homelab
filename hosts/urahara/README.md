@@ -12,12 +12,14 @@ Pi-hole, and the `seireitei` Kubernetes node.
 | `etc/systemd/system/mnt-*.mount` | NAS (CIFS) mounts for Immich, Paperless, Restic and downloads, plus the local 4 TB games disk | `scripts/setup/setup-nas-mounts.sh` |
 | `etc/systemd/system/notify-*-mount-failure.service` | `OnFailure=` of each mount, alerts through n8n | on mount failure |
 | `etc/systemd/system/docker.service.d/nas-mounts.conf` | Docker waits for the mounts (`RequiresMountsFor=`) | next Docker restart |
+| `etc/systemd/system/host-update-survey.{service,timer}` | Read-only survey of pending apt updates, published as node-exporter textfile metrics (`docs/operations/host-update.md`) | timer, daily 06:30 |
 | `etc/systemd/system/tailscale-forward.{service,timer}` | Reapplies the `DOCKER-USER` rules for `tailscale0` on every Docker start, timer as a safety net | Docker start, every 5 min |
 | `etc/sysctl.d/90-kubernetes.conf` + `etc/modules-load.d/kubernetes.conf` | Bridge netfilter and IP forwarding required by kubeadm | `sysctl --system`, reboot for modules |
 | `etc/sysctl.d/99-inotify.conf` | inotify limits for containers that watch many files | `sysctl --system` |
 
 ## Outside the repo
 
+- apt holds: `docker-ce` and `containerd.io`, plus `kubeadm`, `kubelet` and `kubectl` (`apt-mark showhold`). The host-update survey blocks a round and alerts when one is missing.
 - `/etc/.nas-credentials`: CIFS credentials, generated from `QNAP_USER` and
   `QNAP_PASSWORD` in the `.env` by `scripts/setup/setup-nas-mounts.sh` (mode 600).
 - `/etc/sysctl.d/99-zzz-override_cilium.conf`: written by Cilium itself

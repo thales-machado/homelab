@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "apt $*" >> "$STUB_DIR/calls"
+[ "$*" = "list --upgradable" ] && printf '%s' "${STUB_APT_LIST-}"
+exit 0

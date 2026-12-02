@@ -14,8 +14,8 @@ services:
       - /sys:/host/sys:ro
       - /:/rootfs:ro
       # Metrics written by scripts on the host, read on the next scrape.
-      # Today: healthchecks-textfile.sh, which must report even when the
-      # thing it watches is down.
+      # Today: healthchecks-textfile.sh (zangetsu), which must report even when
+      # the thing it watches is down, and host-update-survey.sh (both hosts).
       - /var/lib/node-exporter/textfile:/textfile:ro
     command:
       - --path.procfs=/host/proc

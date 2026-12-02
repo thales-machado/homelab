@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily read-only survey of pending OS updates
+
+[Timer]
+# After the nightly backups (02:30-04:30) and the monthly restore tests (05:30-05:45).
+OnCalendar=*-*-* 06:30
+RandomizedDelaySec=15min
+Persistent=true
+Unit=host-update-survey.service
+
+[Install]
+WantedBy=timers.target

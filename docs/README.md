@@ -25,7 +25,7 @@ between hosts and runtimes and its doc should not move with it.
 | `architecture/` | Overview, network, DNS, storage, ingress |
 | `conventions/` | Rules by topic; read only the topic of the task |
 | `services/NAME/README.md` | One runbook per service, always a folder, no split by runtime |
-| `operations/` | Cross-cutting procedures: backup and restore, Terraform |
+| `operations/` | Cross-cutting procedures: backup and restore, Terraform, host OS update |
 | `incidents/` | `YYYY-MM-DD-slug.md`: summary, root cause, fix, the rule it produced |
 | `adr/` | `NNNN-slug.md`: decisions that had a real alternative |
 | `agent/` | Design of the operations agent |
@@ -85,6 +85,7 @@ agent:
 
 - [Backup: databases and multi-host Restic](operations/backup.md)
 - [Terraform: always through `tf`](operations/terraform.md)
+- [Host OS update: survey, rounds, Docker engine](operations/host-update.md)
 
 ## Decisions
 
