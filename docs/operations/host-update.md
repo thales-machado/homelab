@@ -79,10 +79,12 @@ or restarting containers, root filesystem 90% full, or drift from
    - Survey again: `other` and `reboot` are 0, `blockers 0`.
    - `docker ps --filter health=unhealthy` and `--filter status=restarting` are
      empty, `systemctl --failed` is empty.
-   - `findmnt -t cifs` lists the host's NAS mounts.
+   - `findmnt -t cifs` lists the host's NAS mounts (urahara also
+     `findmnt /mnt/games-4tb`, a local ext4 disk).
    - DNS: `dig +short grafana.lan.thalespm.me @192.168.15.248` and
      `@<host IP>` both answer `192.168.15.214`.
-   - `tailscale status` shows the host online.
+   - `docker exec tailscale tailscale status` shows the host online (Tailscale
+     runs as a container, there is no host binary).
    - urahara: `kubectl get nodes` is `Ready` and
      `kubectl get pods -A | grep -v -E 'Running|Completed'` lists only the
      header.
@@ -118,3 +120,5 @@ Never in this runbook. `kubeadm` upgrades follow `k8s/README.md`.
 
 | Date | Host | Pending before → after | Notable | Reboot | Problems |
 |---|---|---|---|---|---|
+| 2026-12-02 | urahara | 97 → 2 (docker held) + 3 k8s | kernel 6.12.101 → 6.12.118, 41 security (util-linux, xz-utils, zlib1g, vim, zstd) | yes | none. First round; previous upgrade 2026-08-07 |
+| 2026-12-02 | zangetsu | 61 → 2 (docker held) | kernel 6.12 → 6.18.65+rpt-rpi-2712, rpi-eeprom, 10 security; `libcamera0.6` removed (replaced by the newer libcamera) | yes | `NetworkManager-wait-online` failed at boot: Wi-Fi backup could not join `lemon` (802.11r). Moved to `lemon-legacy`, see `hosts/zangetsu/README.md` |

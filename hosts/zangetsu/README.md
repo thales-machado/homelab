@@ -22,5 +22,12 @@ Komodo Core, primary Pi-hole, observability.
 - apt holds: `docker-ce` and `containerd.io` (`apt-mark showhold`). The host-update survey blocks a round and alerts when one is missing.
 - `/etc/.nas-credentials`: CIFS credentials, generated from `QNAP_USER` and
   `QNAP_PASSWORD` in the `.env` by `scripts/setup/setup-nas-mounts.sh` (mode 600).
-- Wi-Fi (`wlan0`, netplan via NetworkManager): kept as a backup way into the
-  host when Ethernet fails. The password stays only on the host.
+- Wi-Fi (`wlan0`, netplan via NetworkManager, profile `netplan-wlan0-lemon`):
+  kept as a backup way into the host when Ethernet fails. The password stays
+  only on the host. It joins `lemon-legacy` (WPA2, MAC filter, this host's MAC
+  allowed in UniFi, reserved at `192.168.15.213`) with
+  `cloned-mac-address permanent`, never `lemon`: that SSID
+  has Fast Roaming (802.11r) and the Pi's `brcmfmac` cannot negotiate FT
+  (`FT: Invalid key management type`, association rejected). While it failed,
+  NetworkManager held startup past 60 s and `NetworkManager-wait-online` failed
+  on every boot (found 2026-12-02, first host-update round).

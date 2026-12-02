@@ -172,27 +172,6 @@
         server: urahara
         container: evolution-api
 
-- AI:
-    - Headroom:
-        icon: /icons/headroom.png
-        href: https://headroom.lan.thalespm.me
-        description: LLM Context Optimizer
-        widget:
-          type: customapi
-          url: http://192.168.15.220:8787/stats
-          refreshInterval: 30000
-          mappings:
-            - field: tokens_saved
-              label: Tokens Saved
-              format: number
-            - field: cost_saved_usd
-              label: Cost Saved
-              format: text
-              prefix: "$"
-            - field: requests_total
-              label: Requests
-              format: number
-
 # =============================================================================
 # ABA: APPS
 # =============================================================================

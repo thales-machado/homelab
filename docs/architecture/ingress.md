@@ -24,9 +24,9 @@ labels:
 
 **CrowdSec does not apply itself to every route.** The Traefik plugin (`maxlerebourg/crowdsec-bouncer-traefik-plugin`) needs the `crowdsec@file` middleware referenced on **each** router: Traefik has no native "apply to every router" at the entrypoint level.
 
-**A private service outside zangetsu** (urahara) **or on an external host** (Headroom, the NAS) cannot be discovered, because Traefik's Docker provider only sees the host it runs on. Those go in the file provider instead, `docker/services/platform/networking/traefik/config/dynamic/cross-host.yml`, one `router` plus `service` per entry pointing at IP:port. zangetsu still publishes no port for this; the documented exception is `dockflare`, which publishes 5000 so the remote DockFlare Agent can reach the master.
+**A private service outside zangetsu** (urahara) **or on an external host** (the NAS) cannot be discovered, because Traefik's Docker provider only sees the host it runs on. Those go in the file provider instead, `docker/services/platform/networking/traefik/config/dynamic/cross-host.yml`, one `router` plus `service` per entry pointing at IP:port. zangetsu still publishes no port for this; the documented exception is `dockflare`, which publishes 5000 so the remote DockFlare Agent can reach the master.
 
-`pihole.lan.thalespm.me` (`/` → `/admin/`) and the `headroom.lan.thalespm.me` redirect use a `redirectRegex` middleware.
+`pihole.lan.thalespm.me` (`/` → `/admin/`) uses a `redirectRegex` middleware.
 
 **Traefik dashboard**: `traefik.lan.thalespm.me` points at the internal `api@internal` service. Homepage's widget reads it on port 8080, which is never published on the host and only reachable inside the Docker network (`api.insecure: true`).
 

@@ -42,8 +42,6 @@ records:
     ip: 192.168.15.214
 
   # --- Network Infrastructure ---
-  - domain: headroom.lan.thalespm.me
-    ip: 192.168.15.214
   - domain: nas.lan.thalespm.me
     ip: 192.168.15.214
   - domain: unifi.lan.thalespm.me

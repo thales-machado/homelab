@@ -22,7 +22,7 @@ be renumbered. The pool is sized once, at 100 addresses, to avoid that.
 | `.20` - `.119` | DHCP pool | 100 dynamic addresses |
 | `.120` - `.199` | DHCP reservation by MAC | TV, desktops, printer, predictable IoT |
 | `.200` - `.209` | Storage | address set on the device: `.200` NAS |
-| `.210` - `.219` | Hosts | address set on the device: `.214` zangetsu, `.215` urahara |
+| `.210` - `.219` | Hosts | a pair per host, cable on the device and Wi-Fi as a reservation by MAC: `.213` zangetsu Wi-Fi, `.214` zangetsu, `.215` urahara, `.216` kept for urahara's second interface |
 | `.220` - `.239` | free | infrastructure growth |
 | `.240` - `.247` | Service addresses | `seireitei` LoadBalancer pool, `192.168.15.240/29` |
 | `.248` | Pi-hole VIP | keepalived |

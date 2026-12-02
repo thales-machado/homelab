@@ -26,10 +26,6 @@ layout:
     tab: Infra
     style: row
     columns: 3
-  AI:
-    tab: Infra
-    style: row
-    columns: 3
   # === ABA: APPS ===
   Finance:
     tab: Apps

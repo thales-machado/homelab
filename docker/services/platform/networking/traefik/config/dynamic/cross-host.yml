@@ -1,6 +1,6 @@
 # Services outside zangetsu. The Docker provider only discovers containers
 # on its own host, so these are declared by IP:port (192.168.15.215 =
-# urahara, 192.168.15.220 = Headroom, 192.168.15.200 = NAS).
+# urahara, 192.168.15.200 = NAS).
 http:
   routers:
     rclone:
@@ -18,12 +18,6 @@ http:
       tls: { certresolver: cloudflare }
       middlewares: ["crowdsec", "security-headers", "rclone-spa-index"]
       service: rclone
-    headroom:
-      rule: "Host(`headroom.lan.thalespm.me`)"
-      entrypoints: ["websecure"]
-      tls: { certresolver: cloudflare }
-      middlewares: ["crowdsec", "headroom-redirect", "security-headers"]
-      service: headroom
     nas:
       rule: "Host(`nas.lan.thalespm.me`)"
       entrypoints: ["websecure"]
@@ -102,21 +96,12 @@ http:
     rclone-spa-index:
       replacePath:
         path: "/"
-    headroom-redirect:
-      redirectRegex:
-        regex: "^https://headroom\\.lan\\.thalespm\\.me/$$"
-        replacement: "https://headroom.lan.thalespm.me/dashboard"
-        permanent: true
 
   services:
     rclone:
       loadBalancer:
         servers:
           - url: "http://192.168.15.215:5572"
-    headroom:
-      loadBalancer:
-        servers:
-          - url: "http://192.168.15.220:8787"
     nas:
       loadBalancer:
         serversTransport: nas-insecure
