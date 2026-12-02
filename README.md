@@ -33,7 +33,7 @@ whose failure makes every other failure invisible is DNS.
 commit -> push -> GitHub Actions -> Komodo webhook -> docker compose up -d
 ```
 
-`docker/hosts/<host>/compose.yaml` and its `include:` list are the single
+`hosts/<host>/compose.yaml` and its `include:` list are the single
 source of truth for what runs on a host. The workflow reads those lists and
 triggers a host only when a changed file falls inside a fragment that host
 actually uses, so editing a service that only exists on one machine does not
@@ -191,7 +191,7 @@ is bootstrap order, not caution.
 ## The repository
 
 ```text
-docker/hosts/<host>/compose.yaml       entry point per host: include: list and overrides
+hosts/<host>/compose.yaml       entry point per host: include: list and overrides
 docker/services/<category>/<service>/  one self-contained Compose fragment per service
 k8s/cluster/                           kubeadm, Cilium and CoreDNS: applied by hand, pre-GitOps
 k8s/argocd/                            Argo CD itself, the root Application and one per component

@@ -23,7 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 README = REPO / "README.md"
-HOSTS_DIR = REPO / "docker" / "hosts"
+HOSTS_DIR = REPO / "hosts"
 K8S_APPS = REPO / "k8s" / "apps"
 # the single cluster;named here so the table says where, like the Docker hosts do
 CLUSTER = "seireitei"
@@ -33,7 +33,7 @@ END = "<!-- inventory:end -->"
 
 # "  - ../../services/platform/networking/pi-hole/pi-hole.yaml", ignoring a
 # commented line and anything after a trailing comment.
-INCLUDE_RE = re.compile(r"^\s*-\s*(\.\./\.\./services/\S+\.ya?ml)\s*(?:#.*)?$")
+INCLUDE_RE = re.compile(r"^\s*-\s*(\.\./\.\./docker/services/\S+\.ya?ml)\s*(?:#.*)?$")
 
 
 def docker_services():
@@ -51,8 +51,8 @@ def docker_services():
                 if not m:
                     continue
                 parts = m.group(1).split("/")
-                # ../ ../ services <category> ... <service> <file>.yaml
-                category, service = parts[3], parts[-2]
+                # ../ ../ docker services <category> ... <service> <file>.yaml
+                category, service = parts[4], parts[-2]
                 found.setdefault((category, service), set()).add(host)
     return {k: ("docker", v) for k, v in found.items()}
 
@@ -92,7 +92,7 @@ def main():
     rows = docker_services()
     rows.update(k8s_services())
     if not rows:
-        sys.exit("no services found: is docker/hosts/ in place?")
+        sys.exit("no services found: is hosts/ in place?")
 
     current = README.read_text(encoding="utf-8")
     wanted = splice(current, render(rows))

@@ -19,4 +19,4 @@ sudo chmod 0600 "$DEST"
 # stat under sudo, not `wc -c <file`: the calling shell opens a `<` redirect
 # itself and cannot read a root-only file.
 echo "ok  $DEST ($(sudo stat -c %s "$DEST") bytes)"
-echo "now: cd /opt/homelab/docker/hosts/zangetsu && docker compose restart victoriametrics"
+echo "now: cd /opt/homelab/hosts/zangetsu && docker compose restart victoriametrics"

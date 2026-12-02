@@ -4,7 +4,7 @@
 # project. Full incident in docs/services/komodo/README.md.
 # Deploy by hand only, never through Komodo, and never with -f alongside
 # compose.yaml:
-#   cd docker/hosts/<host> && docker compose -f komodo-periphery.yaml up -d
+#   cd hosts/<host> && docker compose -f komodo-periphery.yaml up -d
 name: komodo-periphery
 
 networks:
@@ -12,4 +12,4 @@ networks:
     external: true
 
 include:
-  - ../../services/platform/management/komodo/periphery.yaml
+  - ../../docker/services/platform/management/komodo/periphery.yaml

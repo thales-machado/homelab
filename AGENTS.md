@@ -5,7 +5,7 @@ repository. Keep this file short: details live in `docs/` (start at `docs/README
 
 ## Where things live
 
-- `docker/hosts/HOST/compose.yaml`: what runs on each host. Its `include:` list
+- `hosts/HOST/compose.yaml`: what runs on each host. Its `include:` list
   is the only source of truth; a fragment outside every `include:` is legacy.
 - `docker/services/CATEGORY/NAME/`: Compose fragments (catalog).
 - `hosts/HOST/rootfs/`: host config outside Docker, installed by

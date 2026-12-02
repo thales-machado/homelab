@@ -10,8 +10,8 @@ Each fragment `docker/services/<category>/<service>/<service>.yaml` is self-cont
 
 ## Host entry points
 
-- Each host's entry point is `docker/hosts/<host>/compose.yaml`, whose `include:` list points to fragments in `docker/services/`. Run Compose commands from inside `docker/hosts/<host>/`.
-- The repo is checked out at `/opt/homelab` on each host. Each host's real `.env` lives at `/opt/homelab/docker/hosts/<host>/.env` and is never committed (see `docker/hosts/<host>/.env.example`).
+- Each host's entry point is `hosts/<host>/compose.yaml`, whose `include:` list points to fragments in `docker/services/`. Run Compose commands from inside `hosts/<host>/`.
+- The repo is checked out at `/opt/homelab` on each host. Each host's real `.env` lives at `/opt/homelab/hosts/<host>/.env` and is never committed (see `hosts/<host>/.env.example`).
 
 ## Host operations
 

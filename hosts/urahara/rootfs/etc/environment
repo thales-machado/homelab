@@ -1,1 +1,1 @@
-HOMELAB_ENV=/opt/homelab/docker/hosts/urahara/.env
+HOMELAB_ENV=/opt/homelab/hosts/urahara/.env

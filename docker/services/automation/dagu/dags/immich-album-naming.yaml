@@ -22,7 +22,7 @@ steps:
       command: >-
         docker run --rm
         -v /opt/homelab/scripts:/opt/homelab/scripts:ro
-        -v /opt/homelab/docker/hosts/urahara/.env:/opt/homelab/docker/hosts/urahara/.env:ro
+        -v /opt/homelab/hosts/urahara/.env:/opt/homelab/hosts/urahara/.env:ro
         -v /mnt/media/immich/external:/mnt/immich-external
         --network cloudflare-net
         python:3-alpine

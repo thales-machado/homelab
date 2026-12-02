@@ -8,7 +8,7 @@ HOMELAB_ROOT="${HOMELAB_ROOT:-/opt/homelab}"
 # docker compose for this host's own stack, from anywhere.
 hlab() {
   local dir
-  dir="$HOMELAB_ROOT/docker/hosts/$(hostname -s)"
+  dir="$HOMELAB_ROOT/hosts/$(hostname -s)"
   local sub="$1"
   if [ "$sub" = "up" ] || [ "$sub" = "down" ]; then
     shift
@@ -23,7 +23,7 @@ if command -v docker >/dev/null 2>&1; then
 
   _hlab_completion() {
     local file
-    file="$HOMELAB_ROOT/docker/hosts/$(hostname -s)/compose.yaml"
+    file="$HOMELAB_ROOT/hosts/$(hostname -s)/compose.yaml"
     local prefix="docker compose -f $file "
     local rest="${COMP_LINE:5}"
     COMP_POINT=$(( COMP_POINT - 5 + ${#prefix} ))

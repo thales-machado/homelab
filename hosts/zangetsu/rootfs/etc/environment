@@ -1,1 +1,1 @@
-HOMELAB_ENV=/opt/homelab/docker/hosts/zangetsu/.env
+HOMELAB_ENV=/opt/homelab/hosts/zangetsu/.env

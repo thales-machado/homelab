@@ -33,10 +33,10 @@ steps:
         docker run --rm
         --device-read-bps /dev/nvme0n1:100mb
         -v /opt/homelab/scripts:/opt/homelab/scripts:ro
-        -v /opt/homelab/docker/hosts/urahara/.env:/opt/homelab/docker/hosts/urahara/.env:ro
+        -v /opt/homelab/hosts/urahara/.env:/opt/homelab/hosts/urahara/.env:ro
         -v /opt:/source/opt:ro
         -v /etc:/source/etc:ro
         -v /mnt/backup/urahara:/repo
         --network cloudflare-net
         alpine:3
-        sh -c "envf=/opt/homelab/docker/hosts/urahara/.env; export RESTIC_PASSWORD=\$(grep \"^RESTIC_PASSWORD=\" \$envf | cut -d= -f2-); apk add --no-cache --quiet restic && sh /opt/homelab/scripts/backup/backup-restic.sh urahara && wget -q -O /dev/null http://192.168.15.214:8000/ping/b12ec69a-b294-47fb-a137-03eb45ff6a12 || { wget -q -O /dev/null http://192.168.15.214:8000/ping/b12ec69a-b294-47fb-a137-03eb45ff6a12/fail; exit 1; }"
+        sh -c "envf=/opt/homelab/hosts/urahara/.env; export RESTIC_PASSWORD=\$(grep \"^RESTIC_PASSWORD=\" \$envf | cut -d= -f2-); apk add --no-cache --quiet restic && sh /opt/homelab/scripts/backup/backup-restic.sh urahara && wget -q -O /dev/null http://192.168.15.214:8000/ping/b12ec69a-b294-47fb-a137-03eb45ff6a12 || { wget -q -O /dev/null http://192.168.15.214:8000/ping/b12ec69a-b294-47fb-a137-03eb45ff6a12/fail; exit 1; }"

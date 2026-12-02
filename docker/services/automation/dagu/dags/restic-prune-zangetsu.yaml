@@ -17,6 +17,6 @@ steps:
         EndpointsConfig:
           cloudflare-net: {}
       volumes:
-        - /opt/homelab/docker/hosts/zangetsu/.env:/opt/homelab/docker/hosts/zangetsu/.env:ro
+        - /opt/homelab/hosts/zangetsu/.env:/opt/homelab/hosts/zangetsu/.env:ro
         - /mnt/backup/zangetsu:/repo
-      command: sh -c "envf=/opt/homelab/docker/hosts/zangetsu/.env; export RESTIC_PASSWORD=$(grep '^RESTIC_PASSWORD=' $envf | cut -d= -f2-); export RESTIC_REPOSITORY=/repo; apk add --no-cache --quiet restic && restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune && wget -q -O /dev/null http://healthchecks:8000/ping/f6af36c9-0fa6-44e2-be13-89624d002c9e || { wget -q -O /dev/null http://healthchecks:8000/ping/f6af36c9-0fa6-44e2-be13-89624d002c9e/fail; exit 1; }"
+      command: sh -c "envf=/opt/homelab/hosts/zangetsu/.env; export RESTIC_PASSWORD=$(grep '^RESTIC_PASSWORD=' $envf | cut -d= -f2-); export RESTIC_REPOSITORY=/repo; apk add --no-cache --quiet restic && restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune && wget -q -O /dev/null http://healthchecks:8000/ping/f6af36c9-0fa6-44e2-be13-89624d002c9e || { wget -q -O /dev/null http://healthchecks:8000/ping/f6af36c9-0fa6-44e2-be13-89624d002c9e/fail; exit 1; }"

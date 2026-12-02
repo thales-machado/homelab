@@ -1,7 +1,15 @@
 # hosts/
 
-Configuration of each machine outside Docker: systemd units and drop-ins,
-sysctl, kernel modules, NIC naming, network and Docker daemon settings.
+Everything about one machine lives in `hosts/<host>/`:
+
+- `compose.yaml`: the Docker entry point. Its `include:` list is what runs on
+  the host; the other `*.yaml` files are host-only overrides and the separate
+  Komodo projects (`komodo-periphery.yaml`, `komodo-core.yaml`).
+- `.env.example`: variable names only. The real `.env` sits next to it on the
+  host (`/opt/homelab/hosts/<host>/.env`) and is never committed.
+- `rootfs/`: configuration outside Docker (systemd units and drop-ins, sysctl,
+  kernel modules, NIC naming, network and Docker daemon settings).
+- `README.md`: the host inventory.
 
 The path inside `hosts/<host>/rootfs/` is the real path on that host. The repo
 is the source of truth: change the file here, then install it on the host.

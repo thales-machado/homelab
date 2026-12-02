@@ -1,0 +1,45 @@
+name: homelab
+
+networks:
+  cloudflare-net:
+    driver: bridge
+    name: cloudflare-net
+    ipam:
+      config:
+        - subnet: 172.22.0.0/24
+          gateway: 172.22.0.1
+  dockflare-internal:
+    name: dockflare-internal
+    driver: bridge
+
+include:
+  - ../../docker/services/automation/dagu/dagu.yaml
+  - ../../docker/services/finance/firefly-iii-data-importer/fidi.yaml
+  - ../../docker/services/finance/firefly-iii/firefly-iii.yaml
+  - ../../docker/services/observability/logs/grafana-alloy/grafana-alloy.yaml
+  - ../../docker/services/observability/logs/loki/loki.yaml
+  - ../../docker/services/observability/metrics/exporters/blackbox-exporter/blackbox-exporter.yaml
+  - ../../docker/services/observability/metrics/exporters/cadvisor/cadvisor.yaml
+  - ../../docker/services/observability/metrics/exporters/node-exporter/node-exporter.yaml
+  - ../../docker/services/observability/metrics/exporters/postgres-exporter/postgres-exporter.yaml
+  - ../../docker/services/observability/metrics/exporters/redis-exporter/redis-exporter.yaml
+  - ../../docker/services/observability/metrics/exporters/smartctl-exporter/smartctl-exporter.yaml
+  - ../../docker/services/observability/metrics/grafana/grafana.yaml
+  - ../../docker/services/observability/metrics/unpoller/unpoller.yaml
+  - ../../docker/services/observability/metrics/victoriametrics/victoriametrics.yaml
+  - ../../docker/services/observability/monitoring/dozzle/dozzle.yaml
+  - ../../docker/services/observability/monitoring/uptime-kuma/uptime-kuma.yaml
+  - ../../docker/services/observability/scrutiny/scrutiny.yaml
+  - ../../docker/services/platform/management/autoheal/autoheal.yaml
+  - ../../docker/services/platform/management/watchtower/watchtower.yaml
+  - ../../docker/services/platform/monitoring/healthchecks/healthchecks.yaml
+  - ../../docker/services/platform/networking/cloudflared-agent/cloudflared-agent.yaml
+  - ../../docker/services/platform/networking/dockflare/dockflare.yaml
+  - ../../docker/services/platform/networking/keepalived/keepalived.yaml
+  - ../../docker/services/platform/networking/nebula-sync/nebula-sync.yaml
+  - ../../docker/services/platform/networking/pi-hole/pi-hole.yaml
+  - ../../docker/services/platform/networking/tailscale/tailscale.yaml
+  - ../../docker/services/platform/networking/traefik/traefik.yaml
+  - ../../docker/services/platform/security/vaultwarden/vaultwarden.yaml
+  - ../../docker/services/utilities/homepage/homepage.yaml
+  - watchtower-hostname.yaml

@@ -41,4 +41,4 @@ repos:
         entry: python scripts/inventory/inventory.py --check
         language: python
         pass_filenames: false
-        files: ^(docker/hosts/.*\.ya?ml|k8s/apps/.*|scripts/inventory/.*\.py|README\.md)$
+        files: ^(hosts/.*\.ya?ml|k8s/apps/.*|scripts/inventory/.*\.py|README\.md)$

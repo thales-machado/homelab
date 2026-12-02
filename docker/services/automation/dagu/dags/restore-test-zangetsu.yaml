@@ -22,6 +22,6 @@ steps:
           cloudflare-net: {}
       volumes:
         - /opt/homelab/scripts:/opt/homelab/scripts:ro
-        - /opt/homelab/docker/hosts/zangetsu/.env:/opt/homelab/docker/hosts/zangetsu/.env:ro
+        - /opt/homelab/hosts/zangetsu/.env:/opt/homelab/hosts/zangetsu/.env:ro
         - /mnt/backup/zangetsu:/repo
-      command: sh -c "envf=/opt/homelab/docker/hosts/zangetsu/.env; export RESTIC_PASSWORD=$(grep '^RESTIC_PASSWORD=' $envf | cut -d= -f2-); apk add --no-cache --quiet restic sqlite && sh /opt/homelab/scripts/backup/restore-test.sh zangetsu && wget -q -O /dev/null http://healthchecks:8000/ping/57277a86-8e6b-472c-8ebe-58f14be07795 || { wget -q -O /dev/null http://healthchecks:8000/ping/57277a86-8e6b-472c-8ebe-58f14be07795/fail; exit 1; }"
+      command: sh -c "envf=/opt/homelab/hosts/zangetsu/.env; export RESTIC_PASSWORD=$(grep '^RESTIC_PASSWORD=' $envf | cut -d= -f2-); apk add --no-cache --quiet restic sqlite && sh /opt/homelab/scripts/backup/restore-test.sh zangetsu && wget -q -O /dev/null http://healthchecks:8000/ping/57277a86-8e6b-472c-8ebe-58f14be07795 || { wget -q -O /dev/null http://healthchecks:8000/ping/57277a86-8e6b-472c-8ebe-58f14be07795/fail; exit 1; }"

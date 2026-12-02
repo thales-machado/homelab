@@ -139,7 +139,7 @@ labels:
 
 ## Activation
 
-With `active`, add the line to `include:` in `docker/hosts/<host>/compose.yaml` as usual.
+With `active`, add the line to `include:` in `hosts/<host>/compose.yaml` as usual.
 
 With `standby`, build the whole structure as if it were active (the service fragment with its Traefik labels, `pihole-dns.yaml`, Homepage) but comment out only the matching line in `include:`, so the container does not start until someone uncomments it. There is no separate step to "switch off" the routing: the Traefik labels live inside the service's own fragment, so they only take effect once the container is up.
 

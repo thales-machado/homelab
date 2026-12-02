@@ -3,7 +3,7 @@
 # itself midway through the deploy. Full incident in docs/services/komodo/README.md.
 # Deploy by hand only, never through Komodo, and never with -f alongside
 # compose.yaml:
-#   cd docker/hosts/zangetsu && docker compose -f komodo-core.yaml up -d
+#   cd hosts/zangetsu && docker compose -f komodo-core.yaml up -d
 name: komodo-core
 
 networks:
@@ -11,4 +11,4 @@ networks:
     external: true
 
 include:
-  - ../../services/platform/management/komodo/komodo.yaml
+  - ../../docker/services/platform/management/komodo/komodo.yaml

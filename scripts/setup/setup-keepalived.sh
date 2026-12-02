@@ -22,7 +22,7 @@ fi
 : "${ENV_FILE:?HOMELAB_ENV is not set and not present in /etc/environment}"
 # the OS hostname can differ from the name used in the repo (e.g. zangetsu
 # is "lemon-pi5" in the OS), so derive it from the HOMELAB_ENV path
-# (docker/hosts/<name>/.env, the real source of truth) instead of `hostname -s`
+# (hosts/<name>/.env, the real source of truth) instead of `hostname -s`
 HOSTNAME_SHORT="$(basename "$(dirname "$ENV_FILE")")"
 
 CONF_SRC="$REPO_DIR/scripts/setup/keepalived/keepalived-${HOSTNAME_SHORT}.conf"
