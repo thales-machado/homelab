@@ -16,6 +16,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate records before they reach Pi-hole
+        run: |
+          pip install pyyaml==6.0.2
+          python scripts/checks/check-pihole-dns.py
+
       - name: Trigger n8n webhook
         run: |
           PAYLOAD='{"action":"sync-pihole-dns"}'

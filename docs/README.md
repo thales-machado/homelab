@@ -64,7 +64,7 @@ agent:
 | [dns.md](conventions/dns.md) | Editing `pihole-dns.yaml` |
 | [images.md](conventions/images.md) | Choosing a tag, Watchtower labels |
 | [observability.md](conventions/observability.md) | Adding or removing a service (monitoring checklist), alert rules |
-| [repo.md](conventions/repo.md) | CI checks, file naming, comments, `scripts/` layout |
+| [repo.md](conventions/repo.md) | CI checks, tests of production scripts, file naming, comments, `scripts/` layout |
 
 ## Services
 

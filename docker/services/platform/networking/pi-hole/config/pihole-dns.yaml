@@ -50,25 +50,25 @@ records:
     ip: 192.168.15.250
 
   # --- Hosts ---
-  - domain: zangetsu.lan.thalespm.me
-    ip: 192.168.15.214
   - domain: urahara.lan.thalespm.me
     ip: 192.168.15.215
+  - domain: zangetsu.lan.thalespm.me
+    ip: 192.168.15.214
 
   # --- Observability ---
-  - domain: grafana.lan.thalespm.me
-    ip: 192.168.15.214
-  - domain: victoriametrics.lan.thalespm.me
-    ip: 192.168.15.214
   - domain: dozzle.lan.thalespm.me
     ip: 192.168.15.214
-  - domain: uptime-kuma.lan.thalespm.me
+  - domain: grafana.lan.thalespm.me
+    ip: 192.168.15.214
+  - domain: healthchecks.lan.thalespm.me
     ip: 192.168.15.214
   - domain: loki.lan.thalespm.me
     ip: 192.168.15.214
   - domain: scrutiny.lan.thalespm.me
     ip: 192.168.15.214
-  - domain: healthchecks.lan.thalespm.me
+  - domain: uptime-kuma.lan.thalespm.me
+    ip: 192.168.15.214
+  - domain: victoriametrics.lan.thalespm.me
     ip: 192.168.15.214
 
   # --- Automation ---
@@ -82,9 +82,9 @@ records:
     ip: 192.168.15.214
 
   # --- Finance ---
-  - domain: firefly.lan.thalespm.me
-    ip: 192.168.15.214
   - domain: fidi.lan.thalespm.me
+    ip: 192.168.15.214
+  - domain: firefly.lan.thalespm.me
     ip: 192.168.15.214
 
   # --- Content ---
@@ -104,10 +104,10 @@ records:
     ip: 192.168.15.241
   - domain: qbit.lan.thalespm.me
     ip: 192.168.15.214
-  - domain: trilium.lan.thalespm.me
-    ip: 192.168.15.214
   - domain: speedtest.lan.thalespm.me
     ip: 192.168.15.241
+  - domain: trilium.lan.thalespm.me
+    ip: 192.168.15.214
   - domain: vikunja.lan.thalespm.me
     ip: 192.168.15.214
 

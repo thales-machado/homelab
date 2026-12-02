@@ -1,0 +1,10 @@
+records:
+  # --- Platform ---
+  - domain: a.lan.thalespm.me
+    ip: 192.168.15.214
+  - domain: b.lan.thalespm.me
+    ip: 192.168.15.241
+
+  # --- Hosts ---
+  - domain: urahara.lan.thalespm.me
+    ip: 192.168.15.215

@@ -12,12 +12,15 @@
 # the container does not see the new content until it is recreated).
 set -euo pipefail
 
-REPO_DIR="/opt/homelab"
+# Overridable for scripts/tests/; the defaults are production.
+REPO_DIR="${REPO_DIR:-/opt/homelab}"
+APPS_DIR="${APPS_DIR:-/opt/apps}"
+ETC_ENVIRONMENT="${ETC_ENVIRONMENT:-/etc/environment}"
 # sudo does not inherit /etc/environment (PAM only loads it for login shells),
 # and this script needs root to write /opt/apps, so read it back when unset.
 ENV_FILE="${HOMELAB_ENV:-}"
-if [ -z "$ENV_FILE" ] && [ -r /etc/environment ]; then
-  ENV_FILE=$(grep -E '^HOMELAB_ENV=' /etc/environment | tail -1 | cut -d= -f2- | tr -d '"')
+if [ -z "$ENV_FILE" ] && [ -r "$ETC_ENVIRONMENT" ]; then
+  ENV_FILE=$(grep -E '^HOMELAB_ENV=' "$ETC_ENVIRONMENT" | tail -1 | cut -d= -f2- | tr -d '"')
 fi
 : "${ENV_FILE:?HOMELAB_ENV is not set and not present in /etc/environment}"
 # the OS hostname can differ from the name used in the repo (e.g. zangetsu
@@ -32,9 +35,25 @@ if [ ! -f "$CONF_SRC" ]; then
   exit 1
 fi
 
-VRRP_PASS=$(grep '^KEEPALIVED_VRRP_PASS=' "$ENV_FILE" | cut -d'=' -f2-)
+VRRP_PASS=$(grep -m1 '^KEEPALIVED_VRRP_PASS=' "$ENV_FILE" | cut -d'=' -f2- || true)
 if [ -z "$VRRP_PASS" ]; then
   echo "Error: KEEPALIVED_VRRP_PASS not found in .env (must match on both hosts)"
+  exit 1
+fi
+# VRRP PASS authentication uses only the first 8 characters: keepalived
+# truncates a longer auth_pass itself, so rendering the first 8 keeps the
+# same effective password on both nodes and makes the limit visible.
+if [ "${#VRRP_PASS}" -gt 8 ]; then
+  echo "Warning: KEEPALIVED_VRRP_PASS has ${#VRRP_PASS} characters; VRRP uses only the first 8"
+  VRRP_PASS="${VRRP_PASS:0:8}"
+fi
+# keepalived.conf treats whitespace, '#', '!' and '"' as syntax.
+if ! [[ "$VRRP_PASS" =~ ^[^[:space:]\#\!\"]+$ ]]; then
+  echo "Error: KEEPALIVED_VRRP_PASS must not contain whitespace, '#', '!' or '\"' in its first 8 characters"
+  exit 1
+fi
+if [ "$(grep -c '__VRRP_PASS__' "$CONF_SRC")" -ne 1 ]; then
+  echo "Error: $CONF_SRC must contain __VRRP_PASS__ exactly once"
   exit 1
 fi
 
@@ -44,17 +63,21 @@ if [ ! -f "$CHECK_SRC" ]; then
   exit 1
 fi
 
-mkdir -p /opt/apps/keepalived
-sed "s/__VRRP_PASS__/${VRRP_PASS}/" "$CONF_SRC" > /opt/apps/keepalived/keepalived.conf
-echo "✓ config rendered to /opt/apps/keepalived/keepalived.conf"
+mkdir -p "$APPS_DIR/keepalived"
+# Bash replacement, not sed: '/', '&' and '\' in the password are literal here.
+# The quotes around the replacement keep bash 5.2's patsub_replacement off it.
+conf=$(<"$CONF_SRC")
+(umask 077; printf '%s\n' "${conf//__VRRP_PASS__/"$VRRP_PASS"}" > "$APPS_DIR/keepalived/keepalived.conf")
+chmod 600 "$APPS_DIR/keepalived/keepalived.conf"
+echo "✓ config rendered to $APPS_DIR/keepalived/keepalived.conf"
 
 # Docker creates a directory when a single-file bind mount source is missing,
 # which happens if the container is recreated before this script ever ran.
-if [ -d /opt/apps/keepalived/check-pihole.sh ]; then
-  rm -rf /opt/apps/keepalived/check-pihole.sh
+if [ -d "$APPS_DIR/keepalived/check-pihole.sh" ]; then
+  rm -rf "$APPS_DIR/keepalived/check-pihole.sh"
 fi
-install -m 0755 "$CHECK_SRC" /opt/apps/keepalived/check-pihole.sh
-echo "✓ track script installed to /opt/apps/keepalived/check-pihole.sh"
+install -m 0755 "$CHECK_SRC" "$APPS_DIR/keepalived/check-pihole.sh"
+echo "✓ track script installed to $APPS_DIR/keepalived/check-pihole.sh"
 
 echo "OK - now start/recreate the container:"
 echo "  docker compose up -d --force-recreate keepalived"

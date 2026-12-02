@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Fake Pi-hole API. Records each call under $STUB_DIR: args on line 1, then the
+# body when it comes from stdin (--data @-).
+n=$(find "$STUB_DIR" -name 'curl.*' | wc -l)
+{
+  printf '%s\n' "$*"
+  case " $* " in *" @- "*) cat ;; esac
+} > "$STUB_DIR/curl.$n"
+case "$*" in
+  *"-X POST"*/api/auth*) printf '%s' "${STUB_AUTH_RESPONSE-}" ;;
+  *"-X PATCH"*/api/config*) printf '%s' "${STUB_PATCH_RESPONSE-}" ;;
+esac

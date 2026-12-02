@@ -8,25 +8,28 @@
 # Run hosts/apply.sh --apply first. Rerun whenever the QNAP password changes.
 set -euo pipefail
 
-REPO_DIR="/opt/homelab"
+# Overridable for scripts/tests/; the defaults are production.
+REPO_DIR="${REPO_DIR:-/opt/homelab}"
+CRED_FILE="${CRED_FILE:-/etc/.nas-credentials}"
+SYSTEMD_DIR="${SYSTEMD_DIR:-/etc/systemd/system}"
 ENV_FILE="${HOMELAB_ENV:?HOMELAB_ENV is not set}"
 HOST_NAME="$(basename "$(dirname "$ENV_FILE")")"
 
 # --- 1. CIFS credentials ---
-QNAP_USER=$(grep '^QNAP_USER=' "$ENV_FILE" | cut -d'=' -f2)
-QNAP_PASSWORD=$(grep '^QNAP_PASSWORD=' "$ENV_FILE" | cut -d'=' -f2)
+QNAP_USER=$(grep -m1 '^QNAP_USER=' "$ENV_FILE" | cut -d'=' -f2- || true)
+QNAP_PASSWORD=$(grep -m1 '^QNAP_PASSWORD=' "$ENV_FILE" | cut -d'=' -f2- || true)
 
 if [[ -z "$QNAP_USER" || -z "$QNAP_PASSWORD" ]]; then
   echo "Error: QNAP_USER or QNAP_PASSWORD not found in .env"
   exit 1
 fi
 
-sudo bash -c "cat > /etc/.nas-credentials << EOF
-username=${QNAP_USER}
-password=${QNAP_PASSWORD}
-domain=WORKGROUP
-EOF"
-sudo chmod 600 /etc/.nas-credentials
+# printf writes the values as they are: a heredoc inside `bash -c` expanded
+# them a second time, so a `$` or backtick in the password changed it.
+# umask 077: the file never exists readable by others, not even briefly.
+(umask 077; printf 'username=%s\npassword=%s\ndomain=WORKGROUP\n' "$QNAP_USER" "$QNAP_PASSWORD" \
+  | sudo tee "$CRED_FILE" >/dev/null)
+sudo chmod 600 "$CRED_FILE"
 echo "✓ credentials file updated"
 
 # --- 2. enable this host's mounts ---
@@ -39,7 +42,7 @@ UNITS_SRC="$REPO_DIR/hosts/$HOST_NAME/rootfs/etc/systemd/system"
 for src in "$UNITS_SRC"/*.mount; do
   where=$(sed -n 's/^Where=//p' "$src")
   unit=$(systemd-escape -p --suffix=mount "$where")
-  [ -f "/etc/systemd/system/$unit" ] || { echo "✗ $unit not installed - run: sudo bash hosts/apply.sh --apply"; exit 1; }
+  [ -f "$SYSTEMD_DIR/$unit" ] || { echo "✗ $unit not installed - run: sudo bash hosts/apply.sh --apply"; exit 1; }
   if sudo systemctl enable --now "$unit"; then
     echo "✓ mount active: $where"
   else

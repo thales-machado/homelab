@@ -7,19 +7,21 @@
 set -uo pipefail
 
 # --- Settings ---
-HOMELAB_ENV="/opt/homelab/hosts/zangetsu/.env"
-PIHOLE_URL="http://172.22.0.240"
-DNS_FILE="/opt/homelab/docker/services/platform/networking/pi-hole/config/pihole-dns.yaml"
+# Overridable for scripts/tests/; the defaults are production.
+PIHOLE_ENV_FILE="${PIHOLE_ENV_FILE:-/opt/homelab/hosts/zangetsu/.env}"
+PIHOLE_URL="${PIHOLE_URL:-http://172.22.0.240}"
+DNS_FILE="${DNS_FILE:-/opt/homelab/docker/services/platform/networking/pi-hole/config/pihole-dns.yaml}"
+CHECK="$(dirname "$0")/../checks/check-pihole-dns.py"
 
-if [ ! -f "$HOMELAB_ENV" ]; then
-  echo "❌ .env file not found: $HOMELAB_ENV"
+if [ ! -f "$PIHOLE_ENV_FILE" ]; then
+  echo "❌ .env file not found: $PIHOLE_ENV_FILE"
   exit 1
 fi
 
-PIHOLE_PASSWORD=$(grep '^ADMIN_PASSWORD=' "$HOMELAB_ENV" | cut -d'=' -f2)
+PIHOLE_PASSWORD=$(grep -m1 '^ADMIN_PASSWORD=' "$PIHOLE_ENV_FILE" | cut -d'=' -f2-)
 
 if [ -z "$PIHOLE_PASSWORD" ]; then
-  echo "❌ ADMIN_PASSWORD not found in $HOMELAB_ENV"
+  echo "❌ ADMIN_PASSWORD not found in $PIHOLE_ENV_FILE"
   exit 1
 fi
 
@@ -36,11 +38,17 @@ if [ ! -f "$DNS_FILE" ]; then
   exit 1
 fi
 
+if ! python3 "$CHECK" "$DNS_FILE"; then
+  echo "❌ $DNS_FILE failed validation, nothing applied"
+  exit 1
+fi
+
 # --- Authenticate ---
 echo "🔐 Authenticating to Pi-hole..."
-AUTH_RESPONSE=$(curl -s -X POST "${PIHOLE_URL}/api/auth" \
+# jq escapes the password, and stdin keeps it out of the process list.
+AUTH_RESPONSE=$(jq -n --arg p "$PIHOLE_PASSWORD" '{password: $p}' | curl -s -X POST "${PIHOLE_URL}/api/auth" \
   -H "Content-Type: application/json" \
-  -d "{\"password\": \"${PIHOLE_PASSWORD}\"}" || true)
+  --data @- || true)
 
 if [ -z "$AUTH_RESPONSE" ]; then
   echo "❌ No response from Pi-hole at ${PIHOLE_URL}"
@@ -58,11 +66,11 @@ echo "✅ Authenticated successfully"
 
 # --- Read records from the yaml (single source of truth) ---
 echo "🔄 Processing records from the yaml..."
-MERGED=$(python3 - << PYEOF
+MERGED=$(python3 - "$DNS_FILE" << 'PYEOF'
 import yaml, json, sys
 
 try:
-    with open('${DNS_FILE}') as f:
+    with open(sys.argv[1]) as f:
         data = yaml.safe_load(f)
     hosts = []
     for r in data.get('records', []):
@@ -85,10 +93,10 @@ echo "📦 Total records to apply: ${TOTAL}"
 
 # --- Apply via PATCH ---
 echo "🚀 Applying records to Pi-hole..."
-PATCH_RESPONSE=$(curl -s -X PATCH "${PIHOLE_URL}/api/config" \
+PATCH_RESPONSE=$(jq -n --argjson h "$MERGED" '{config: {dns: {hosts: $h}}}' | curl -s -X PATCH "${PIHOLE_URL}/api/config" \
   -H "Content-Type: application/json" \
   -H "X-FTL-SID: ${TOKEN}" \
-  -d "{\"config\": {\"dns\": {\"hosts\": ${MERGED}}}}" || true)
+  --data @- || true)
 
 if [ -z "$PATCH_RESPONSE" ]; then
   echo "❌ No response while applying records"

@@ -7,9 +7,15 @@ set -euo pipefail
 
 MODE="${1:---check}"
 case "$MODE" in --check|--apply) ;; *) echo "usage: $0 [--check|--apply]"; exit 2 ;; esac
-[ "$(id -u)" -eq 0 ] || { echo "run with sudo"; exit 1; }
+# DEST_ROOT and APPLY_HOST exist for scripts/tests/: install into a scratch
+# tree as a normal user. Production leaves both unset.
+DEST_ROOT="${DEST_ROOT:-}"
+OWNER=(-o root -g root)
+if [ -n "$DEST_ROOT" ]; then OWNER=(); else
+  [ "$(id -u)" -eq 0 ] || { echo "run with sudo"; exit 1; }
+fi
 
-HOST="$(hostname)"
+HOST="${APPLY_HOST:-$(hostname)}"
 ROOT="$(cd "$(dirname "$0")" && pwd)/$HOST/rootfs"
 [ -d "$ROOT" ] || { echo "no rootfs for host '$HOST' at $ROOT"; exit 1; }
 
@@ -20,9 +26,9 @@ dest_for() {
   local rel="$1" src="$ROOT/$1"
   if [[ "$rel" == etc/systemd/system/*.mount ]]; then
     local where; where=$(sed -n 's/^Where=//p' "$src")
-    echo "/etc/systemd/system/$(systemd-escape -p --suffix=mount "$where")"
+    echo "$DEST_ROOT/etc/systemd/system/$(systemd-escape -p --suffix=mount "$where")"
   else
-    echo "/$rel"
+    echo "$DEST_ROOT/$rel"
   fi
 }
 
@@ -41,12 +47,12 @@ while IFS= read -r -d '' src; do
   echo "== $state: $dest"
   [ "$state" = "DIFFERS" ] && diff -u "$dest" "$src" | sed 's/^/   /' || true
   if [ "$MODE" = "--apply" ]; then
-    if [[ "$dest" == /boot/* ]]; then
+    if [[ "$dest" == "$DEST_ROOT"/boot/* ]]; then
       notes+=("$dest: not installed automatically, copy by hand and reboot")
       continue
     fi
     [ -L "$dest" ] && rm -f "$dest"
-    install -D -m 0644 -o root -g root "$src" "$dest"
+    install -D -m 0644 "${OWNER[@]}" "$src" "$dest"
     changed+=("$dest")
   fi
 done < <(find "$ROOT" -type f -print0 | sort -z)
@@ -60,7 +66,7 @@ while IFS= read -r unit; do
     [ "$(basename "$(dest_for "$rel")")" = "$name" ] && { found=1; break; }
   done < <(find "$ROOT/etc/systemd/system" -maxdepth 1 -type f -print0 2>/dev/null)
   [ $found -eq 0 ] && { echo "== NOT IN REPO: $unit"; drift=1; }
-done < <(find /etc/systemd/system -maxdepth 1 -type f \( -name '*.service' -o -name '*.timer' -o -name '*.mount' -o -name '*.automount' -o -name '*.path' -o -name '*.socket' \) | sort)
+done < <(find "$DEST_ROOT/etc/systemd/system" -maxdepth 1 -type f \( -name '*.service' -o -name '*.timer' -o -name '*.mount' -o -name '*.automount' -o -name '*.path' -o -name '*.socket' \) | sort)
 
 if [ "$MODE" = "--check" ]; then
   [ $drift -eq 0 ] && echo "OK: $HOST matches hosts/$HOST/rootfs" || echo "DRIFT on $HOST (run with --apply to install the repo version)"
@@ -70,7 +76,7 @@ fi
 [ ${#changed[@]} -eq 0 ] && { echo "nothing to install"; exit 0; }
 systemctl daemon-reload
 for f in "${changed[@]}"; do
-  case "$f" in
+  case "${f#"$DEST_ROOT"}" in
     /etc/systemd/system/*.d/*) notes+=("$f: drop-in, takes effect when its unit restarts") ;;
     /etc/systemd/system/*.timer)
       systemctl reenable "$(basename "$f")" && systemctl restart "$(basename "$f")"
