@@ -1,5 +1,5 @@
 name: n8n-backup-urahara
-group: backup
+group: backup-urahara
 tags: [urahara, db-dump]
 description: Consistent daily backup of the n8n SQLite database plus a per-workflow export/rename (n8n runs on urahara, reached by ssh.run like restic-backup-urahara, before Restic at 02:45)
 

@@ -1,5 +1,5 @@
 name: offsite-copy-zangetsu
-group: backup
+group: backup-zangetsu
 tags: [zangetsu, offsite]
 description: |
   Weekly copy of the latest zangetsu Restic snapshot from the NAS to Cloudflare R2

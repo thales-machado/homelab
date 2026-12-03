@@ -1,5 +1,5 @@
 name: restic-backup-urahara
-group: backup
+group: backup-urahara
 tags: [urahara, restic]
 description: |
   Daily Restic backup of /opt and /etc on urahara - the DAG runs on zangetsu and

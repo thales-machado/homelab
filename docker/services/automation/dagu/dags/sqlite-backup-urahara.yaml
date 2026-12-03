@@ -1,5 +1,5 @@
 name: sqlite-backup-urahara
-group: backup
+group: backup-urahara
 tags: [urahara, db-dump]
 description: Consistent daily backup of the SQLite databases of urahara apps (e.g. Home Assistant) - the DAG runs on zangetsu and executes remotely over SSH, same pattern as restic-backup-urahara
 

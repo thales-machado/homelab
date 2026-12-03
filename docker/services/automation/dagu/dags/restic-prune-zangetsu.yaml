@@ -1,5 +1,5 @@
 name: restic-prune-zangetsu
-group: backup
+group: backup-zangetsu
 tags: [zangetsu, restic]
 description: Weekly prune of zangetsu's Restic repository (GFS retention)
 

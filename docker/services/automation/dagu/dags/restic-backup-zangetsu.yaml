@@ -1,5 +1,5 @@
 name: restic-backup-zangetsu
-group: backup
+group: backup-zangetsu
 tags: [zangetsu, restic]
 description: Daily Restic backup of /opt and /etc on zangetsu (runs after sqlite-backup and postgres-backup)
 

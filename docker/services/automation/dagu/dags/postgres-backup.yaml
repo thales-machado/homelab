@@ -1,5 +1,5 @@
 name: postgres-backup
-group: backup
+group: backup-zangetsu
 tags: [zangetsu, db-dump]
 description: Consistent daily backup of the stack's Postgres databases (runs before the Restic backup)
 
