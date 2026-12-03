@@ -79,6 +79,9 @@ services:
       # Behind Traefik (HTTPS outside, HTTP inside)
       - PAPERLESS_PROXY_SSL_HEADER=["HTTP_X_FORWARDED_PROTO", "https"]
       - PAPERLESS_USE_X_FORWARD_HOST=true
+      # Monitor, n8n and Homepage reach it by IP:port; PAPERLESS_URL alone only
+      # allows its own hostname and answers 400 to them.
+      - PAPERLESS_ALLOWED_HOSTS=paperless.lan.thalespm.me,192.168.15.215,paperless-ngx
       - PAPERLESS_ADMIN_USER=${ADMIN_USER}
       - PAPERLESS_ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - PAPERLESS_REDIS=redis://paperless-redis:6379

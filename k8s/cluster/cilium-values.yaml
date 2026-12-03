@@ -34,3 +34,8 @@ operator:
 # runs that is worth observing.
 hubble:
   enabled: false
+
+# Pinned: left to auto-detection, tailscale0 (1280) joins the devices when its
+# container starts and drops every pod to it. QUIC from cloudflared needs more.
+# devices stays on auto: Tailscale clients reach the LAN Gateway through it.
+MTU: 1500
