@@ -11,13 +11,6 @@
 # "postgres-exporter"). "options: sslmode: disable" becomes an extra DSN
 # parameter, as in the old connection strings.
 auth_modules:
-  firefly:
-    type: userpass
-    userpass:
-      username: __DB_USER__
-      password: __DB_PASSWORD__
-    options:
-      sslmode: disable
   paperless:
     type: userpass
     userpass:

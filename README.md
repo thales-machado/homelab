@@ -62,7 +62,6 @@ not an oversight.
 | `autoheal` | docker | `urahara`, `zangetsu` | `platform` |
 | `blackbox-exporter` | docker | `zangetsu` | `observability` |
 | `cadvisor` | docker | `urahara`, `zangetsu` | `observability` |
-| `calnode` | docker | `urahara` | `utilities` |
 | `cloudflared-agent` | docker | `zangetsu` | `platform` |
 | `crowdsec` | docker | `urahara` | `platform` |
 | `dagu` | docker | `zangetsu` | `automation` |
@@ -71,8 +70,6 @@ not an oversight.
 | `dozzle` | docker | `zangetsu` | `observability` |
 | `dozzle-agent` | docker | `urahara` | `observability` |
 | `evolution-api` | docker | `urahara` | `integration` |
-| `firefly-iii` | docker | `zangetsu` | `finance` |
-| `firefly-iii-data-importer` | docker | `zangetsu` | `finance` |
 | `grafana` | docker | `zangetsu` | `observability` |
 | `grafana-alloy` | docker | `urahara`, `zangetsu` | `observability` |
 | `healthchecks` | docker | `zangetsu` | `platform` |
@@ -101,12 +98,10 @@ not an oversight.
 | `tandoor` | docker | `urahara` | `content` |
 | `thalesmachado-net` | k8s | `seireitei` | `utilities` |
 | `traefik` | docker | `zangetsu` | `platform` |
-| `trilium` | docker | `urahara` | `utilities` |
 | `unpoller` | docker | `zangetsu` | `observability` |
 | `uptime-kuma` | docker | `zangetsu` | `observability` |
 | `vaultwarden` | docker | `zangetsu` | `platform` |
 | `victoriametrics` | docker | `zangetsu` | `observability` |
-| `vikunja` | docker | `urahara` | `utilities` |
 | `watchtower` | docker | `urahara`, `zangetsu` | `platform` |
 | `wolf` | docker | `urahara` | `media-player` |
 

@@ -16,6 +16,7 @@
 /source/opt/apps/*/*.db-wal
 /source/opt/apps/*/*.db-shm
 # Exclude the CONTENTS of */db/ (Postgres data dir), not the directory itself.
+# (written for vikunja, removed 2026-12-03; keep for any app with a SQLite in db/):
 # vikunja keeps its SQLite DB in /opt/apps/vikunja/db/, so its consistent
 # snapshot lands in /opt/apps/vikunja/db/db-backup/ (one level inside what
 # this pattern covers). Excluding the directory (`/db/`) took db-backup with

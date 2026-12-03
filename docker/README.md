@@ -4,7 +4,7 @@ Where Docker services live and how to operate them on the hosts. The host itself
 
 ## docker/services/ structure
 
-`platform/` · `observability/` · `automation/` · `content/` · `finance/` · `media-player/` · `integration/` · `smart-home/` · `utilities/`
+`platform/` · `observability/` · `automation/` · `content/` · `media-player/` · `integration/` · `smart-home/` · `utilities/`
 
 Each fragment `docker/services/<category>/<service>/<service>.yaml` is self-contained.
 

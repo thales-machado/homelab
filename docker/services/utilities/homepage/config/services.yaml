@@ -176,18 +176,6 @@
 # ABA: APPS
 # =============================================================================
 
-- Finance:
-    - Firefly III:
-        icon: firefly.png
-        href: https://firefly.lan.thalespm.me
-        description: Personal Finance Manager
-        server: zangetsu
-        container: firefly-iii
-        widget:
-          type: firefly
-          url: http://firefly-iii:8080
-          key: "{{HOMEPAGE_VAR_FIREFLY_TOKEN}}"
-
 - Content:
     - Paperless-ngx:
         icon: paperless.png
@@ -250,13 +238,6 @@
           key: "{{HOMEPAGE_VAR_HOMEASSISTANT_KEY}}"
 
 - Utilities:
-    - Calnode:
-        icon: calendar.png
-        href: https://calnode.thalespm.me
-        description: Booking Page
-        server: urahara
-        container: calnode
-
     # No server/container: it runs in seireitei now, and Homepage reads
     # container status from the Docker socket only.
     - IT-Tools:
@@ -264,25 +245,11 @@
         href: https://it-tools.thalespm.me
         description: Developer Tools
 
-    - TriliumNext:
-        icon: trilium.png
-        href: https://trilium.lan.thalespm.me
-        description: Notes & Knowledge Base
-        server: urahara
-        container: trilium
-
     # No server/container: see IT-Tools above.
     - OpenSpeedTest:
         icon: openspeedtest.png
         href: https://speedtest.lan.thalespm.me
         description: Network Speed Test
-
-    - Vikunja:
-        icon: vikunja.png
-        href: https://vikunja.lan.thalespm.me
-        description: Task Management
-        server: urahara
-        container: vikunja
 
     - qBittorrent:
         icon: qbittorrent.png

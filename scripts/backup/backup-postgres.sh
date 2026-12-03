@@ -49,7 +49,6 @@ backup_db() {
 # paperless-db runs on urahara (192.168.15.215). Container names only resolve
 # on the Docker network of the same host, hence the IP instead of a hostname.
 PGPASSWORD="${PAPERLESS_DBPASS}" backup_db "192.168.15.215" "${PAPERLESS_DBUSER}" "${PAPERLESS_DBNAME}" "/opt/apps/paperless" || FAIL=1
-PGPASSWORD="${DB_PASSWORD}" backup_db "firefly-db" "${DB_USER}" "${FIREFLY_DB_NAME}" "/opt/apps/firefly-iii" || FAIL=1
 # immich-db on urahara (192.168.15.215:5433; 5432 is paperless-db on the same host)
 PGPASSWORD="${DB_PASSWORD}" backup_db "192.168.15.215" "${DB_USER}" "${IMMICH_DB_NAME}" "/opt/apps/immich" 5433 || FAIL=1
 # tandoor-db on urahara (192.168.15.215:5434; 5432/5433 already taken)

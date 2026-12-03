@@ -60,18 +60,6 @@ http:
       tls: { certresolver: cloudflare }
       middlewares: ["crowdsec", "security-headers"]
       service: qbittorrent
-    trilium:
-      rule: "Host(`trilium.lan.thalespm.me`)"
-      entrypoints: ["websecure"]
-      tls: { certresolver: cloudflare }
-      middlewares: ["crowdsec", "security-headers"]
-      service: trilium
-    vikunja:
-      rule: "Host(`vikunja.lan.thalespm.me`)"
-      entrypoints: ["websecure"]
-      tls: { certresolver: cloudflare }
-      middlewares: ["crowdsec", "security-headers"]
-      service: vikunja
     homeassistant:
       rule: "Host(`homeassistant.lan.thalespm.me`)"
       entrypoints: ["websecure"]
@@ -131,14 +119,6 @@ http:
       loadBalancer:
         servers:
           - url: "http://192.168.15.215:8095"
-    trilium:
-      loadBalancer:
-        servers:
-          - url: "http://192.168.15.215:8091"
-    vikunja:
-      loadBalancer:
-        servers:
-          - url: "http://192.168.15.215:3456"
     homeassistant:
       loadBalancer:
         servers:

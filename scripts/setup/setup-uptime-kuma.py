@@ -55,10 +55,6 @@ MONITORS = [
     # --- Security ---
     ("Vaultwarden",      "https://vaultwarden.thalespm.me", "Security",  120),
 
-    # --- Finance ---
-    ("Firefly III",      "http://firefly-iii:8080",       "Finance",       60),
-    ("FIDI",             "http://fidi:8080",              "Finance",       60),
-
     # --- Automation ---
     ("N8N",              "http://192.168.15.215:8097/healthz", "Automation", 60),
     ("Dagu",              "http://dagu:8080",             "Automation",    60),
@@ -96,9 +92,6 @@ MONITORS = [
     # no cluster desde 2026-11-23: pelo hostname, exercitando DNS + Gateway + TLS
     ("OpenSpeedTest",    "https://speedtest.lan.thalespm.me", "Utilities",  60),
     ("IT-Tools",         "https://it-tools.lan.thalespm.me",  "Utilities",  60),
-    ("Calnode",          "http://192.168.15.215:8093",    "Utilities",     60),
-    ("Vikunja",          "http://192.168.15.215:3456",    "Utilities",     60),
-    ("TriliumNext",      "http://192.168.15.215:8091",    "Utilities",     60),
     ("qBittorrent",      "http://192.168.15.215:8095",    "Utilities",     60),
     # Wolf: TCP on 47989 (pairing); the stream itself is UDP.
     ("Wolf",             "192.168.15.215",                "Utilities",     60, None, False, 47989),
@@ -140,7 +133,6 @@ DOCKER_MONITORS = {
         "autoheal",
         "docker-socket-proxy",
         "dockflare-redis",
-        "firefly-db",
         # the VIP keeps answering from urahara if this one dies: silent loss of HA
         "keepalived",
         "komodo-ferretdb",

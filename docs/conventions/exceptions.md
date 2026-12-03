@@ -8,7 +8,6 @@ Services where Cloudflare Access (MFA) would break normal use. Do not add an acc
 - `vaultwarden`: shared password vault used by several people from native clients.
 - `it-tools`: stateless tools, nothing to protect.
 - `tandoor`: used from a mobile app (kitshn) and by non-admin accounts; protected by native login rate limiting (Tandoor 2.6.1+) and strong per-account passwords instead of platform MFA.
-- `calnode`: booking page whose whole purpose is that strangers can open the link and pick a slot.
 - `thalesmachado-net`: public portfolio site, must be reachable without login.
 
 Rule: a public service is never given `homelab-admin` by assumption. If no access group is chosen, the label is omitted and the service is added to this list.

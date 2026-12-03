@@ -79,12 +79,6 @@ records:
   - domain: evo-api.lan.thalespm.me
     ip: 192.168.15.214
 
-  # --- Finance ---
-  - domain: fidi.lan.thalespm.me
-    ip: 192.168.15.214
-  - domain: firefly.lan.thalespm.me
-    ip: 192.168.15.214
-
   # --- Content ---
   - domain: immich.lan.thalespm.me
     ip: 192.168.15.214
@@ -104,10 +98,6 @@ records:
     ip: 192.168.15.214
   - domain: speedtest.lan.thalespm.me
     ip: 192.168.15.241
-  - domain: trilium.lan.thalespm.me
-    ip: 192.168.15.214
-  - domain: vikunja.lan.thalespm.me
-    ip: 192.168.15.214
 
   # --- Smart Home ---
   - domain: homeassistant.lan.thalespm.me

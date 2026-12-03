@@ -14,8 +14,6 @@ networks:
 
 include:
   - ../../docker/services/automation/dagu/dagu.yaml
-  - ../../docker/services/finance/firefly-iii-data-importer/fidi.yaml
-  - ../../docker/services/finance/firefly-iii/firefly-iii.yaml
   - ../../docker/services/observability/logs/grafana-alloy/grafana-alloy.yaml
   - ../../docker/services/observability/logs/loki/loki.yaml
   - ../../docker/services/observability/metrics/exporters/blackbox-exporter/blackbox-exporter.yaml

@@ -39,9 +39,6 @@ include:
   - ../../docker/services/platform/networking/pi-hole/pi-hole.yaml
   - ../../docker/services/platform/networking/tailscale/tailscale.yaml
   - ../../docker/services/smart-home/home-assistant/home-assistant.yaml
-  - ../../docker/services/utilities/calnode/calnode.yaml
-  - ../../docker/services/utilities/trilium/trilium.yaml
-  - ../../docker/services/utilities/vikunja/vikunja.yaml
   - observability-ports.yaml
   - pi-hole-network.yaml
   - watchtower-hostname.yaml

@@ -27,10 +27,6 @@ layout:
     style: row
     columns: 3
   # === ABA: APPS ===
-  Finance:
-    tab: Apps
-    style: row
-    columns: 2
   Content:
     tab: Apps
     style: row

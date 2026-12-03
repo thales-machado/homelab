@@ -44,11 +44,8 @@ backup_db() {
 }
 
 for db in \
-    /opt/apps/calnode/calnode.db \
     /opt/apps/home-assistant/config/home-assistant_v2.db \
-    /opt/apps/trilium/document.db \
-    /opt/apps/crowdsec/data/crowdsec.db \
-    /opt/apps/vikunja/db/vikunja.db
+    /opt/apps/crowdsec/data/crowdsec.db
 do
     backup_db "$db" || FAIL=1
 done
