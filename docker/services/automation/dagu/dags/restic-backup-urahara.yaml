@@ -1,4 +1,6 @@
 name: restic-backup-urahara
+group: backup
+tags: [urahara, restic]
 description: |
   Daily Restic backup of /opt and /etc on urahara - the DAG runs on zangetsu and
   executes remotely over SSH (Dagu has no per-step remote DOCKER_HOST).

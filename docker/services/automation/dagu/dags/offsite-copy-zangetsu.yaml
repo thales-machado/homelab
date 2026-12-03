@@ -1,4 +1,6 @@
 name: offsite-copy-zangetsu
+group: backup
+tags: [zangetsu, offsite]
 description: |
   Weekly copy of the latest zangetsu Restic snapshot from the NAS to Cloudflare R2
   (scripts/backup/offsite-copy.sh). Sunday 05:00, after restic-prune-zangetsu.

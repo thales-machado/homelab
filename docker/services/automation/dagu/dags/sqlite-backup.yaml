@@ -1,4 +1,6 @@
 name: sqlite-backup
+group: backup
+tags: [zangetsu, db-dump]
 description: Daily consistent backup of the stack's SQLite databases (runs before the Restic backup at 02:40) — n8n moved to urahara, see the n8n-backup-urahara DAG
 
 schedule: "CRON_TZ=America/Sao_Paulo 30 2 * * *"

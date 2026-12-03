@@ -1,4 +1,6 @@
 name: restore-test-offsite-urahara
+group: backup
+tags: [urahara, offsite, restore-test]
 description: |
   Monthly restore test of urahara's off-site copy in Cloudflare R2
   (scripts/backup/restore-test.sh --offsite), run over SSH like restore-test-urahara.

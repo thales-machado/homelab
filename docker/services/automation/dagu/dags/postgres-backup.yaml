@@ -1,4 +1,6 @@
 name: postgres-backup
+group: backup
+tags: [zangetsu, db-dump]
 description: Consistent daily backup of the stack's Postgres databases (runs before the Restic backup)
 
 schedule: "CRON_TZ=America/Sao_Paulo 35 2 * * *"

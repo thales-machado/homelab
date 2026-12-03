@@ -1,4 +1,6 @@
 name: wolf-image-check
+group: maintenance
+tags: [urahara, wolf]
 description: Monthly check of the Wolf stack's pinned digests (wolf, wolf-ui, retroarch, es-de) against GHCR - only notifies via Healthchecks, never updates anything
 
 schedule: "CRON_TZ=America/Sao_Paulo 0 9 1 * *"

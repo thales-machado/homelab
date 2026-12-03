@@ -1,4 +1,6 @@
 name: immich-album-naming
+group: maintenance
+tags: [urahara, immich]
 description: Normalizes Immich album and folder names to <Description> - MM-YYYY - the DAG runs on zangetsu and executes remotely over SSH, where Immich and the external library live (Dagu has no per-step remote DOCKER_HOST)
 
 schedule: "CRON_TZ=America/Sao_Paulo 0 4 * * 0"

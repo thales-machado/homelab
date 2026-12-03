@@ -1,4 +1,6 @@
 name: restic-prune-urahara
+group: backup
+tags: [urahara, restic]
 description: Weekly prune of urahara's Restic repository (GFS retention) - the DAG runs on zangetsu and executes remotely over SSH
 
 schedule: "CRON_TZ=America/Sao_Paulo 30 4 * * 0"

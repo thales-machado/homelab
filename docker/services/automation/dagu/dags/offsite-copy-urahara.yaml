@@ -1,4 +1,6 @@
 name: offsite-copy-urahara
+group: backup
+tags: [urahara, offsite]
 description: |
   Weekly copy of the latest urahara Restic snapshot from the NAS to Cloudflare R2
   (scripts/backup/offsite-copy.sh), run over SSH like restic-backup-urahara.
