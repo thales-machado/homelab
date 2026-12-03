@@ -17,8 +17,6 @@ services:
       - /opt/apps/qbittorrent/config:/config
       - /mnt/downloads/qbittorrent-geral:/downloads/geral
       - /mnt/games-4tb/downloads/qbittorrent:/downloads/games
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - PUID=1000
@@ -40,8 +38,6 @@ services:
     # Publicado pro Prometheus (zangetsu) alcancar via scrape cross-host.
     ports:
       - "192.168.15.215:8090:8090"
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - QBITTORRENT_BASE_URL=http://qbittorrent:8095

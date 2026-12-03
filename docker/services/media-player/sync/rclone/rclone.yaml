@@ -8,9 +8,6 @@ services:
     mem_reservation: 512m
     pids_limit: 64
     user: "1000:1000"
-    env_file:
-      - path: ${HOMELAB_ENV}
-        required: false
     environment:
       - TZ=${TZ}
       - HOME=/opt/apps/rclone

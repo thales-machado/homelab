@@ -13,9 +13,6 @@ services:
     volumes:
       - /opt/apps/stirling-pdf/training-data:/usr/share/tessdata
       - /opt/apps/stirling-pdf/config:/configs
-    env_file:
-      - path: ${HOMELAB_ENV}
-        required: false
     environment:
       - TZ=${TZ}
       - DOCKER_ENABLE_SECURITY=true

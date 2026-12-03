@@ -12,8 +12,6 @@ services:
       # read positions. Without it every recreation re-reads every log from the
       # start, and Loki answers 400 for everything past its retention window.
       - /opt/apps/grafana-alloy:/var/lib/alloy
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - LOKI_URL=${LOKI_URL:-http://loki:3100/loki/api/v1/push}

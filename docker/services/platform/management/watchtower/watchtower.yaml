@@ -13,8 +13,6 @@ services:
       # only cover Docker Hub. Watchtower reads this file the same way the
       # Docker CLI does, on top of those.
       - /home/keydrop/.docker/config.json:/config.json:ro
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - DOCKER_HOST=tcp://docker-socket-proxy:2375

@@ -26,8 +26,6 @@ services:
       - --collector.processes
       - --collector.tcpstat
       - --collector.textfile.directory=/textfile
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     networks:
