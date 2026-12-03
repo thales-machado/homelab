@@ -101,4 +101,6 @@ agent:
 - [2026-11-23 Alloy replayed the full log history on every update](incidents/2026-11-23-alloy-replayed-log-history.md)
 - [2026-11-23 Deploys silently lost: Komodo Periphery at its `pids_limit`](incidents/2026-11-23-komodo-deploys-lost-pids-limit.md)
 - [2026-11-24 cfgate stopped reconciling after a dashboard save](incidents/2026-11-24-cfgate-quoted-txt-ownership.md)
+- [2026-11-26 Paperless answered 400 to clients using its IP](incidents/2026-11-26-paperless-rejected-ip-host.md)
 - [2026-11-28 urahara DAGs failed with SSH `key mismatch`](incidents/2026-11-28-dagu-ssh-known-hosts-mismatch.md)
+- [2026-12-02 Cilium dropped the pod MTU and the tunnel lost QUIC](incidents/2026-12-02-cilium-mtu-broke-tunnel-quic.md)

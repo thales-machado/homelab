@@ -186,3 +186,17 @@ Outside any trigger as well: Cilium, Argo CD itself, the CoreDNS configmap and
 kubeadm are applied by hand. That is correct for bootstrap, since the CNI has to
 exist before Argo can run, but it means those four only move when somebody
 remembers. They belong in a runbook with the version written down.
+
+## Review alert coverage (2026-12-03)
+
+Two outages stayed red in Uptime Kuma for over a day with no WhatsApp alert: the
+seireitei tunnel ([2026-12-02](incidents/2026-12-02-cilium-mtu-broke-tunnel-quic.md))
+and Paperless by IP ([2026-11-26](incidents/2026-11-26-paperless-rejected-ip-host.md)).
+Review every alert: what is not covered, what is covered but never delivered.
+
+- Uptime Kuma: `resend_interval` is 0 (checked on three monitors), so a failure
+  notifies once, on the state change. Thales received no warning: check that the
+  first notification reaches WhatsApp (webhook to the `Homelab Notify` workflow).
+- VictoriaMetrics and Grafana rules, Healthchecks, Dagu failures and the n8n
+  error workflow: list what each one covers and where it ends.
+- An end-to-end test: break something on purpose and confirm the message arrives.
