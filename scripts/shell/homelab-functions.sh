@@ -64,6 +64,18 @@ tf() {
     cloudflare)
       extra+=(-e "CLOUDFLARE_API_TOKEN=$(grep '^CF_API_TOKEN=' "$envf" | cut -d= -f2-)"
               -e "TF_VAR_cloudflare_account_id=$account") ;;
+    azure)
+      # The service principal signs in with a certificate kept next to the .env
+      # (gitignored, backed up with /opt); docs/operations/azure.md.
+      local cert
+      cert=$(grep '^AZURE_TF_CERT_PATH=' "$envf" | cut -d= -f2-)
+      [ -r "$cert" ] || { echo "tf: AZURE_TF_CERT_PATH missing or unreadable in $envf" >&2; return 1; }
+      extra+=(-e "ARM_TENANT_ID=$(grep '^AZURE_TENANT_ID=' "$envf" | cut -d= -f2-)"
+              -e "ARM_SUBSCRIPTION_ID=$(grep '^AZURE_SUBSCRIPTION_ID=' "$envf" | cut -d= -f2-)"
+              -e "ARM_CLIENT_ID=$(grep '^AZURE_TF_CLIENT_ID=' "$envf" | cut -d= -f2-)"
+              -e "ARM_CLIENT_CERTIFICATE_PATH=/run/secrets/azure-tf.pfx"
+              -e "ARM_CLIENT_CERTIFICATE_PASSWORD=$(grep '^AZURE_TF_CERT_PASSWORD=' "$envf" | cut -d= -f2-)"
+              -v "$cert:/run/secrets/azure-tf.pfx:ro") ;;
     *)
       echo "tf: unknown project '$proj'" >&2; return 1 ;;
   esac

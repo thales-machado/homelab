@@ -85,6 +85,7 @@ agent:
 
 - [Backup: databases and multi-host Restic](operations/backup.md)
 - [Terraform: always through `tf`](operations/terraform.md)
+- [Azure: bootstrap and Terraform identity](operations/azure.md)
 - [Host OS update: survey, rounds, Docker engine](operations/host-update.md)
 
 ## Decisions

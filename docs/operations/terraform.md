@@ -1,7 +1,9 @@
 # Terraform
 
-Two projects live in `terraform/`: `healthchecks` (the Healthchecks checks the
-DAGs ping) and `cloudflare` (DNS and redirects). State is in Cloudflare R2.
+Three projects live in `terraform/`: `healthchecks` (the Healthchecks checks the
+DAGs ping), `cloudflare` (DNS, redirects, the R2 backup bucket) and `azure`
+(the OpenBao unseal key and the cost budget, `docs/operations/azure.md`).
+State is in Cloudflare R2.
 
 ## Always through `tf`, on zangetsu
 
@@ -18,7 +20,8 @@ tf healthchecks output -json ping_urls
 `tf <project> <args>` runs `hashicorp/terraform` in a throwaway container and:
 
 - reads the secrets from the host's `.env` (`$HOMELAB_ENV`), and passes each
-  project only its own credential (`HEALTHCHECKS_API_KEY` or `CF_API_TOKEN`);
+  project only its own credential (`HEALTHCHECKS_API_KEY`, `CF_API_TOKEN`, or
+  the Azure service principal and its certificate, mounted read-only);
 - builds the R2 backend endpoint from `CF_ACCOUNT_ID`, so the account id stays
   out of git, and passes the R2 keys;
 - joins `cloudflare-net`, so the provider reaches services that are only on

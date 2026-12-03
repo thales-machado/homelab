@@ -3,6 +3,9 @@
 *.env
 !**/.env.example
 **/homepage/secrets.yaml
+# Certificates with private keys (Azure Terraform service principal)
+*.pfx
+*.pem
 
 # Local runtime data
 **/.env.local
