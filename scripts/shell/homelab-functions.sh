@@ -62,7 +62,8 @@ tf() {
     healthchecks)
       extra+=(-e "HEALTHCHECKSIO_API_KEY=$(grep '^HEALTHCHECKS_API_KEY=' "$envf" | cut -d= -f2-)") ;;
     cloudflare)
-      extra+=(-e "CLOUDFLARE_API_TOKEN=$(grep '^CF_API_TOKEN=' "$envf" | cut -d= -f2-)") ;;
+      extra+=(-e "CLOUDFLARE_API_TOKEN=$(grep '^CF_API_TOKEN=' "$envf" | cut -d= -f2-)"
+              -e "TF_VAR_cloudflare_account_id=$account") ;;
     *)
       echo "tf: unknown project '$proj'" >&2; return 1 ;;
   esac

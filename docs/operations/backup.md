@@ -46,11 +46,61 @@ databases passed, age of the newest dump). The runner is `postgres:17-alpine`,
 the same image as `postgres-backup`, because `pg_restore` must be the same
 major as or newer than the `pg_dump` that wrote the dumps: bump both together.
 
+## Off-site copy (Cloudflare R2)
+
+The NAS repositories are the primary. Once a week the latest snapshot of each
+host is copied to the R2 bucket `homelab-backup`, one prefix per host
+(`s3:https://<CF_ACCOUNT_ID>.r2.cloudflarestorage.com/homelab-backup/<host>`),
+so a fire, theft or ransomware that takes the house still leaves the backups.
+
+- **Infrastructure**: `terraform/cloudflare/r2-backup.tf` creates the bucket, a
+  lifecycle rule that aborts multipart uploads left by a dropped connection,
+  and an account token with object read/write on this bucket only. Its S3
+  credentials (`tf cloudflare output backup_r2_access_key_id` and
+  `-raw backup_r2_secret_access_key`) go into both hosts' `.env` as
+  `RESTIC_R2_ACCESS_KEY_ID` and `RESTIC_R2_SECRET_ACCESS_KEY`.
+- **Copy**: `scripts/backup/offsite-copy.sh`, DAGs `offsite-copy-zangetsu`
+  (Sunday 05:00) and `offsite-copy-urahara` (Sunday 05:30), after the weekly
+  prunes. `restic copy ... latest` copies only the newest snapshot of the host,
+  then `forget --keep-weekly 8 --keep-monthly 6 --prune` keeps the off-site
+  repository bounded. The off-site repository was initialized with
+  `--copy-chunker-params`, so blobs deduplicate between the two.
+- **Size guard**: R2 bills per GB stored (10 GB free, then about US$0.015/GB,
+  no egress fee). The copy refuses to run when the source repository is above
+  `OFFSITE_MAX_GB` (35 zangetsu, 30 urahara, set in each DAG), and fails if the
+  off-site one is still above it after prune. Worst case is about 65 GB, around
+  US$1 a month. A trip shows as the `offsite-copy-<host>` check going down;
+  the last line of the DAG log says which side is too big.
+- **Restore test**: `restore-test-offsite-<host>`, on the 2nd at 05:30/05:45,
+  runs `restore-test.sh <host> --offsite` against the bucket: same steps as the
+  NAS test, with a 200 h freshness limit because the copy is weekly.
+- **First copy**: about 38 GB, longer than a night on a home uplink. Run it by
+  hand once (`docker run` with the DAG's command, or start the DAG in the Dagu
+  UI and leave it) before relying on the schedule.
+- **Password**: the copy opens with the same `RESTIC_PASSWORD`. It must also
+  live outside the house, in a password manager that is not the homelab's own
+  Vaultwarden (its data is inside these backups). Without it the bucket is
+  unreadable.
+- **Not append-only**: the hosts hold a read/write token, so root on a host
+  could delete the bucket's objects. The protection is that NAS and R2 are
+  independent copies an attacker has to destroy separately. An R2 bucket lock
+  would block that, but it also blocks restic's prune; revisit if the threat
+  model changes.
+
+Restore from R2 on any machine with restic:
+
+```bash
+export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... AWS_DEFAULT_REGION=auto
+export RESTIC_REPOSITORY=s3:https://<CF_ACCOUNT_ID>.r2.cloudflarestorage.com/homelab-backup/<host>
+restic snapshots
+restic restore latest --target /tmp/restore --include '/source/opt/apps/<app>'
+```
+
 ## What is not covered
 
 | Data | Copies | Risk |
 |---|---|---|
-| Restic repositories (`/opt` and `/etc` of both hosts, database dumps) | Live data on the host + one repository on the NAS | The NAS has no RAID and nothing copies `nas-drive/backup/` off-site: a NAS disk failure loses every snapshot, and a house-level loss (fire, theft, surge) loses hosts and backups together. |
+| Restic repositories (`/opt` and `/etc` of both hosts, database dumps) | Live data on the host + one repository on the NAS + weekly copy in R2 | Up to a week of changes exists only at home: a house-level loss restores to the last Sunday copy. |
 | `lemon-drive` (Immich and Paperless media, personal files) | NAS + OneDrive sync | A sync propagates deletions, overwrites and ransomware encryption. The only protection against those is OneDrive's own version history and recycle bin, which keep changes for a limited time. |
 | `/mnt/games-4tb` (local disk on urahara) | None | Deliberately without backup. |
 | `/mnt/downloads/*`, `/mnt/remote/` | Excluded from Restic on purpose | Re-downloadable or someone else's copy. |

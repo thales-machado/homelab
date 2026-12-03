@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Fake restic. Records each call with the repository it targets; sizes come
+# from STUB_SRC_BYTES (local repo) and STUB_DST_BYTES (s3: repo).
+repo="${RESTIC_REPOSITORY-}"
+args=("$@")
+for i in "${!args[@]}"; do [ "${args[$i]}" = -r ] && repo="${args[$((i + 1))]}"; done
+echo "restic [$repo] $*" >> "$STUB_DIR/calls"
+case "$*" in
+  *"stats --mode raw-data --json"*)
+    if [[ "$repo" == s3:* ]]; then b="${STUB_DST_BYTES:-0}"; else b="${STUB_SRC_BYTES:-0}"; fi
+    printf '{"total_size":%s,"snapshots_count":3}\n' "$b" ;;
+  "cat config") [ -n "${STUB_OFFSITE_EXISTS-}" ] || exit 1 ;;
+esac
+exit 0

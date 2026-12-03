@@ -14,11 +14,26 @@
 # Runs in postgres:17-alpine (the postgres-backup runner image): pg_restore must
 # be the same major as or newer than the pg_dump that wrote the dumps.
 #
+# With --offsite it tests the weekly copy in Cloudflare R2 instead
+# (scripts/backup/offsite-copy.sh): credentials from ENV_FILE, and a freshness
+# limit that allows for the week between copies. The check subset is read over
+# the internet, which R2 does not bill.
+#
 # Usage: restore-test.sh <host-tag>
+#        ENV_FILE=<host .env> restore-test.sh <host-tag> --offsite
 set -eu
-HOST_TAG="${1:?usage: restore-test.sh <host-tag>}"
-MAX_AGE_H="${MAX_AGE_H:-26}"
-export RESTIC_REPOSITORY="/repo"
+HOST_TAG="${1:?usage: restore-test.sh <host-tag> [--offsite]}"
+WHERE=""
+if [ "${2:-}" = "--offsite" ]; then
+  # shellcheck source=offsite-env.sh
+  . "$(dirname "$0")/offsite-env.sh"
+  export RESTIC_REPOSITORY="$OFFSITE_REPO"
+  MAX_AGE_H="${MAX_AGE_H:-200}"
+  WHERE=" (off-site)"
+else
+  export RESTIC_REPOSITORY="/repo"
+  MAX_AGE_H="${MAX_AGE_H:-26}"
+fi
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -70,5 +85,5 @@ NEWEST="$(find "$WORK" -path '*/db-backup/*' \( -name '*.sqlite3' -o -name '*.du
 AGE_H=$(( ( $(date +%s) - ${NEWEST:-0} ) / 3600 ))
 [ "$AGE_H" -lt "$MAX_AGE_H" ] || fail "newest restored dump is ${AGE_H}h old (limit ${MAX_AGE_H}h)"
 
-echo "restore-test ${HOST_TAG}: snapshot ${SNAP}; check subset ${MONTH}/12; sqlite ok ${SQLITE_OK}; pg dumps ok ${DUMP_OK}; newest dump ${AGE_H}h old; result $([ $FAIL -eq 0 ] && echo OK || echo FAIL)"
+echo "restore-test ${HOST_TAG}${WHERE}: snapshot ${SNAP}; check subset ${MONTH}/12; sqlite ok ${SQLITE_OK}; pg dumps ok ${DUMP_OK}; newest dump ${AGE_H}h old; result $([ $FAIL -eq 0 ] && echo OK || echo FAIL)"
 exit $FAIL

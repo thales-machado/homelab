@@ -61,5 +61,6 @@ ssh -t keydrop@192.168.15.214 'bash -ic "tf healthchecks plan"'
 ## File layout
 
 **Every Terraform `data` block lives in `data.tf`, every `locals` in
-`locals.tf`**, one per module, whatever else the module has. Resources are
-grouped by subject in their own files.
+`locals.tf`, every `variable` in `variables.tf` and every `output` in
+`outputs.tf`**, one of each per module, whatever else the module has.
+Resources are grouped by subject in their own files.

@@ -123,19 +123,45 @@ resource "healthchecksio_check" "restore_test_urahara" {
   channels = [data.healthchecksio_channel.homelab.id]
 }
 
-output "ping_urls" {
-  value = {
-    sqlite_backup_zangetsu = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.sqlite_backup_zangetsu.id}"
-    n8n_backup_urahara     = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.n8n_backup_urahara.id}"
-    wolf_image_check       = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.wolf_image_check.id}"
-    sqlite_backup_urahara  = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.sqlite_backup_urahara.id}"
-    postgres_backup        = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.postgres_backup.id}"
-    restic_backup_zangetsu = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restic_backup_zangetsu.id}"
-    restic_backup_urahara  = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restic_backup_urahara.id}"
-    restic_prune_zangetsu  = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restic_prune_zangetsu.id}"
-    restic_prune_urahara   = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restic_prune_urahara.id}"
-    immich_album_naming    = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.immich_album_naming.id}"
-    restore_test_zangetsu  = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restore_test_zangetsu.id}"
-    restore_test_urahara   = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.restore_test_urahara.id}"
-  }
+# Off-site copy to Cloudflare R2 (scripts/backup/offsite-copy.sh). A failure
+# can also mean the size guard tripped: read the last line of the DAG log
+# before retrying. Grace covers a slow upload after a big change on the NAS.
+resource "healthchecksio_check" "offsite_copy_zangetsu" {
+  name     = "offsite-copy-zangetsu"
+  desc     = "Weekly: latest restic snapshot of zangetsu copied from the NAS to R2, with the OFFSITE_MAX_GB guard."
+  schedule = "0 5 * * 0"
+  timezone = "America/Sao_Paulo"
+  grace    = 21600
+  tags     = ["dagu", "backup"]
+  channels = [data.healthchecksio_channel.homelab.id]
+}
+
+resource "healthchecksio_check" "offsite_copy_urahara" {
+  name     = "offsite-copy-urahara"
+  desc     = "Weekly: latest restic snapshot of urahara copied from the NAS to R2, with the OFFSITE_MAX_GB guard."
+  schedule = "30 5 * * 0"
+  timezone = "America/Sao_Paulo"
+  grace    = 21600
+  tags     = ["dagu", "backup"]
+  channels = [data.healthchecksio_channel.homelab.id]
+}
+
+resource "healthchecksio_check" "restore_test_offsite_zangetsu" {
+  name     = "restore-test-offsite-zangetsu"
+  desc     = "Monthly: restore test of the R2 copy (scripts/backup/restore-test.sh --offsite)."
+  schedule = "30 5 2 * *"
+  timezone = "America/Sao_Paulo"
+  grace    = 7200
+  tags     = ["dagu", "backup"]
+  channels = [data.healthchecksio_channel.homelab.id]
+}
+
+resource "healthchecksio_check" "restore_test_offsite_urahara" {
+  name     = "restore-test-offsite-urahara"
+  desc     = "Monthly: restore test of the R2 copy (scripts/backup/restore-test.sh --offsite)."
+  schedule = "45 5 2 * *"
+  timezone = "America/Sao_Paulo"
+  grace    = 7200
+  tags     = ["dagu", "backup"]
+  channels = [data.healthchecksio_channel.homelab.id]
 }
