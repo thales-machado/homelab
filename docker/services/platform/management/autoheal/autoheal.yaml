@@ -6,8 +6,6 @@ services:
     cpus: 0.10
     mem_limit: 32m
     pids_limit: 16
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - DOCKER_SOCK=tcp://docker-socket-proxy:2375

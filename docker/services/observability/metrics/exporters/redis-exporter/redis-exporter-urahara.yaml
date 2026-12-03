@@ -11,8 +11,6 @@ services:
     # Cross-host (docs/conventions/cross-host.md): VictoriaMetrics on zangetsu needs IP:port.
     ports:
       - "192.168.15.215:9121:9121"
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     labels:

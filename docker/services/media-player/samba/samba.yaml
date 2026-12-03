@@ -27,8 +27,6 @@ services:
       - type: bind
         source: /mnt/games-4tb
         target: /shares/games
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - SAMBA_CONF_WORKGROUP=WORKGROUP

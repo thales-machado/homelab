@@ -10,8 +10,6 @@ services:
     pids_limit: 64
     volumes:
       - /opt/apps/uptime-kuma:/app/data
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     depends_on:

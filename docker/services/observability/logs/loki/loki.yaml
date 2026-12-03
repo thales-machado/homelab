@@ -14,8 +14,6 @@ services:
       - ./config/loki.yaml:/etc/loki/local-config.yaml:ro
     ports:
       - "192.168.15.214:3100:3100"
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     command: -config.file=/etc/loki/local-config.yaml

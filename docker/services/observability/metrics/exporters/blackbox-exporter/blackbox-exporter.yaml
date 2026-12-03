@@ -10,8 +10,6 @@ services:
       - ./config/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
     labels:
       com.centurylinklabs.watchtower.enable: "true"
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     networks:

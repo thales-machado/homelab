@@ -13,8 +13,6 @@ services:
     devices:
       - /dev/nvme0:/dev/nvme0
       - /dev/nvme0n1:/dev/nvme0n1
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     volumes:
