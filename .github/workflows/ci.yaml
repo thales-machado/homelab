@@ -64,6 +64,8 @@ jobs:
       - name: Render every host entry point
         run: |
           set -euo pipefail
+          # The real env/*.env exist only on the hosts.
+          for e in hosts/*/env/*.env.example; do cp "$e" "${e%.example}"; done
           for f in hosts/*/compose.yaml hosts/*/komodo-*.yaml; do
             [ -f "$f" ] || continue
             grep -q '^include:' "$f" || continue

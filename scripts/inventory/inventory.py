@@ -33,7 +33,7 @@ END = "<!-- inventory:end -->"
 
 # "  - ../../services/platform/networking/pi-hole/pi-hole.yaml", ignoring a
 # commented line and anything after a trailing comment.
-INCLUDE_RE = re.compile(r"^\s*-\s*(\.\./\.\./docker/services/\S+\.ya?ml)\s*(?:#.*)?$")
+INCLUDE_RE = re.compile(r"^\s*-\s*(?:path:\s*)?(\.\./\.\./docker/services/\S+\.ya?ml)\s*(?:#.*)?$")
 
 
 def docker_services():
