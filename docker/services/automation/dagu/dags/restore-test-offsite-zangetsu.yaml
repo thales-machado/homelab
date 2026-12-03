@@ -1,5 +1,5 @@
 name: restore-test-offsite-zangetsu
-group: backup-zangetsu
+group: restore-test
 tags: [zangetsu, offsite, restore-test]
 description: |
   Monthly restore test of zangetsu's off-site copy in Cloudflare R2

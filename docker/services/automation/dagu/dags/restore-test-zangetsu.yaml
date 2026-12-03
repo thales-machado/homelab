@@ -1,5 +1,5 @@
 name: restore-test-zangetsu
-group: backup-zangetsu
+group: restore-test
 tags: [zangetsu, restore-test]
 description: |
   Monthly restore test of zangetsu's Restic repository (scripts/backup/restore-test.sh):

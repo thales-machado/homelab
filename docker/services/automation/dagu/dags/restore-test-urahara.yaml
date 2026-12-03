@@ -1,5 +1,5 @@
 name: restore-test-urahara
-group: backup-urahara
+group: restore-test
 tags: [urahara, restore-test]
 description: |
   Monthly restore test of urahara's Restic repository (scripts/backup/restore-test.sh),

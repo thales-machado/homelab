@@ -1,5 +1,5 @@
 name: restore-test-offsite-urahara
-group: backup-urahara
+group: restore-test
 tags: [urahara, offsite, restore-test]
 description: |
   Monthly restore test of urahara's off-site copy in Cloudflare R2
