@@ -13,31 +13,45 @@ networks:
     driver: bridge
 
 include:
-  - ../../docker/services/automation/dagu/dagu.yaml
+  - path: ../../docker/services/automation/dagu/dagu.yaml
+    env_file: env/dagu.env
   - ../../docker/services/observability/logs/grafana-alloy/grafana-alloy.yaml
   - ../../docker/services/observability/logs/loki/loki.yaml
   - ../../docker/services/observability/metrics/exporters/blackbox-exporter/blackbox-exporter.yaml
   - ../../docker/services/observability/metrics/exporters/cadvisor/cadvisor.yaml
-  - ../../docker/services/observability/metrics/exporters/node-exporter/node-exporter.yaml
+  - path: ../../docker/services/observability/metrics/exporters/node-exporter/node-exporter.yaml
+    env_file: env/node-exporter.env
   - ../../docker/services/observability/metrics/exporters/postgres-exporter/postgres-exporter.yaml
   - ../../docker/services/observability/metrics/exporters/redis-exporter/redis-exporter.yaml
   - ../../docker/services/observability/metrics/exporters/smartctl-exporter/smartctl-exporter.yaml
-  - ../../docker/services/observability/metrics/grafana/grafana.yaml
-  - ../../docker/services/observability/metrics/unpoller/unpoller.yaml
+  - path: ../../docker/services/observability/metrics/grafana/grafana.yaml
+    env_file: env/grafana.env
+  - path: ../../docker/services/observability/metrics/unpoller/unpoller.yaml
+    env_file: env/unpoller.env
   - ../../docker/services/observability/metrics/victoriametrics/victoriametrics.yaml
   - ../../docker/services/observability/monitoring/dozzle/dozzle.yaml
   - ../../docker/services/observability/monitoring/uptime-kuma/uptime-kuma.yaml
   - ../../docker/services/observability/scrutiny/scrutiny.yaml
   - ../../docker/services/platform/management/autoheal/autoheal.yaml
-  - ../../docker/services/platform/management/watchtower/watchtower.yaml
-  - ../../docker/services/platform/monitoring/healthchecks/healthchecks.yaml
-  - ../../docker/services/platform/networking/cloudflared-agent/cloudflared-agent.yaml
-  - ../../docker/services/platform/networking/dockflare/dockflare.yaml
+  - path: ../../docker/services/platform/management/watchtower/watchtower.yaml
+    env_file: env/watchtower.env
+  - path: ../../docker/services/platform/monitoring/healthchecks/healthchecks.yaml
+    env_file: env/healthchecks.env
+  - path: ../../docker/services/platform/networking/cloudflared-agent/cloudflared-agent.yaml
+    env_file: env/cloudflared-agent.env
+  - path: ../../docker/services/platform/networking/dockflare/dockflare.yaml
+    env_file: env/dockflare.env
   - ../../docker/services/platform/networking/keepalived/keepalived.yaml
-  - ../../docker/services/platform/networking/nebula-sync/nebula-sync.yaml
-  - ../../docker/services/platform/networking/pi-hole/pi-hole.yaml
-  - ../../docker/services/platform/networking/tailscale/tailscale.yaml
-  - ../../docker/services/platform/networking/traefik/traefik.yaml
-  - ../../docker/services/platform/security/vaultwarden/vaultwarden.yaml
-  - ../../docker/services/utilities/homepage/homepage.yaml
+  - path: ../../docker/services/platform/networking/nebula-sync/nebula-sync.yaml
+    env_file: env/nebula-sync.env
+  - path: ../../docker/services/platform/networking/pi-hole/pi-hole.yaml
+    env_file: env/pi-hole.env
+  - path: ../../docker/services/platform/networking/tailscale/tailscale.yaml
+    env_file: env/tailscale.env
+  - path: ../../docker/services/platform/networking/traefik/traefik.yaml
+    env_file: env/traefik.env
+  - path: ../../docker/services/platform/security/vaultwarden/vaultwarden.yaml
+    env_file: env/vaultwarden.env
+  - path: ../../docker/services/utilities/homepage/homepage.yaml
+    env_file: env/homepage.env
   - watchtower-hostname.yaml

@@ -14,30 +14,45 @@ networks:
 
 # Fragments are added here as services are created on or migrated to this host.
 include:
-  - ../../docker/services/automation/n8n/n8n.yaml
-  - ../../docker/services/content/immich/immich.yaml
-  - ../../docker/services/integration/evolution-api/evolution-api.yaml
-  - ../../docker/services/content/paperless-ngx/paperless-ngx.yaml
-  - ../../docker/services/content/stirling-pdf/stirling-pdf.yaml
-  - ../../docker/services/content/tandoor/tandoor.yaml
+  - path: ../../docker/services/automation/n8n/n8n.yaml
+    env_file: env/n8n.env
+  - path: ../../docker/services/content/immich/immich.yaml
+    env_file: env/immich.env
+  - path: ../../docker/services/integration/evolution-api/evolution-api.yaml
+    env_file: env/evolution-api.env
+  - path: ../../docker/services/content/paperless-ngx/paperless-ngx.yaml
+    env_file: env/paperless-ngx.env
+  - path: ../../docker/services/content/stirling-pdf/stirling-pdf.yaml
+    env_file: env/stirling-pdf.env
+  - path: ../../docker/services/content/tandoor/tandoor.yaml
+    env_file: env/tandoor.env
   - ../../docker/services/media-player/samba/samba.yaml
-  - ../../docker/services/media-player/sync/rclone/rclone.yaml
+  - path: ../../docker/services/media-player/sync/rclone/rclone.yaml
+    env_file: env/rclone.env
   - ../../docker/services/media-player/wolf/wolf.yaml
-  - ../../docker/services/observability/logs/grafana-alloy/grafana-alloy.yaml
+  - path: ../../docker/services/observability/logs/grafana-alloy/grafana-alloy.yaml
+    env_file: env/grafana-alloy.env
   - alloy-k8s-logs.yaml
   - ../../docker/services/observability/metrics/exporters/cadvisor/cadvisor.yaml
-  - ../../docker/services/observability/metrics/exporters/node-exporter/node-exporter.yaml
+  - path: ../../docker/services/observability/metrics/exporters/node-exporter/node-exporter.yaml
+    env_file: env/node-exporter.env
   - ../../docker/services/observability/metrics/exporters/redis-exporter/redis-exporter-urahara.yaml
   - ../../docker/services/observability/metrics/exporters/smartctl-exporter/smartctl-exporter.yaml
   - ../../docker/services/observability/monitoring/dozzle-agent/dozzle-agent.yaml
   - ../../docker/services/platform/management/autoheal/autoheal.yaml
-  - ../../docker/services/platform/management/watchtower/watchtower.yaml
-  - ../../docker/services/platform/networking/dockflare-agent/dockflare-agent.yaml
-  - ../../docker/services/platform/security/crowdsec/crowdsec.yaml
-  - ../../docker/services/utilities/qbittorrent/qbittorrent.yaml
+  - path: ../../docker/services/platform/management/watchtower/watchtower.yaml
+    env_file: env/watchtower.env
+  - path: ../../docker/services/platform/networking/dockflare-agent/dockflare-agent.yaml
+    env_file: env/dockflare-agent.env
+  - path: ../../docker/services/platform/security/crowdsec/crowdsec.yaml
+    env_file: env/crowdsec.env
+  - path: ../../docker/services/utilities/qbittorrent/qbittorrent.yaml
+    env_file: env/qbittorrent.env
   - ../../docker/services/platform/networking/keepalived/keepalived.yaml
-  - ../../docker/services/platform/networking/pi-hole/pi-hole.yaml
-  - ../../docker/services/platform/networking/tailscale/tailscale.yaml
+  - path: ../../docker/services/platform/networking/pi-hole/pi-hole.yaml
+    env_file: env/pi-hole.env
+  - path: ../../docker/services/platform/networking/tailscale/tailscale.yaml
+    env_file: env/tailscale.env
   - ../../docker/services/smart-home/home-assistant/home-assistant.yaml
   - observability-ports.yaml
   - pi-hole-network.yaml
