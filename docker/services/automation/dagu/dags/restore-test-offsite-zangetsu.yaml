@@ -1,0 +1,25 @@
+name: restore-test-offsite-zangetsu
+description: |
+  Monthly restore test of zangetsu's off-site copy in Cloudflare R2
+  (scripts/backup/restore-test.sh --offsite). Runs on the 2nd at 05:30, a day
+  after the NAS restore test, so the two never compete for the same night.
+
+schedule: "CRON_TZ=America/Sao_Paulo 30 5 2 * *"
+
+steps:
+  - name: restore-test
+    retry_policy:
+      limit: 2
+      interval_sec: 1800
+    action: docker.run
+    with:
+      image: postgres:17-alpine
+      pull: missing
+      auto_remove: true
+      network:
+        EndpointsConfig:
+          cloudflare-net: {}
+      volumes:
+        - /opt/homelab/scripts:/opt/homelab/scripts:ro
+        - /opt/homelab/hosts/zangetsu/.env:/opt/homelab/hosts/zangetsu/.env:ro
+      command: sh -c "apk add --no-cache --quiet restic sqlite && ENV_FILE=/opt/homelab/hosts/zangetsu/.env sh /opt/homelab/scripts/backup/restore-test.sh zangetsu --offsite && wget -q -O /dev/null http://healthchecks:8000/ping/704a6c92-38e5-4f37-9954-b93592b52c3c || { wget -q -O /dev/null http://healthchecks:8000/ping/704a6c92-38e5-4f37-9954-b93592b52c3c/fail; exit 1; }"

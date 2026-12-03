@@ -1,0 +1,32 @@
+name: offsite-copy-urahara
+description: |
+  Weekly copy of the latest urahara Restic snapshot from the NAS to Cloudflare R2
+  (scripts/backup/offsite-copy.sh), run over SSH like restic-backup-urahara.
+  Sunday 05:30, after restic-prune-urahara and the zangetsu copy.
+  Stops without copying when the repository passes OFFSITE_MAX_GB.
+
+schedule: "CRON_TZ=America/Sao_Paulo 30 5 * * 0"
+
+steps:
+  - name: copy
+    retry_policy:
+      limit: 2
+      interval_sec: 1800
+    action: ssh.run
+    with:
+      user: keydrop
+      host: 192.168.15.215
+      port: 22
+      key: /opt/homelab-ssh/id_ed25519
+      known_host_file: /opt/homelab-ssh/known_hosts
+      strict_host_key: true
+      # Explicit shell: see the comment in restic-backup-urahara.yaml
+      shell: /bin/sh
+      command: >-
+        docker run --rm
+        -v /opt/homelab/scripts:/opt/homelab/scripts:ro
+        -v /opt/homelab/hosts/urahara/.env:/opt/homelab/hosts/urahara/.env:ro
+        -v /mnt/backup/urahara:/repo
+        --network cloudflare-net
+        alpine:3
+        sh -c "apk add --no-cache --quiet restic && ENV_FILE=/opt/homelab/hosts/urahara/.env OFFSITE_MAX_GB=30 sh /opt/homelab/scripts/backup/offsite-copy.sh urahara && wget -q -O /dev/null http://192.168.15.214:8000/ping/204d2e10-76d0-4001-82ea-244cc5cc4afd || { wget -q -O /dev/null http://192.168.15.214:8000/ping/204d2e10-76d0-4001-82ea-244cc5cc4afd/fail; exit 1; }"

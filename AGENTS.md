@@ -29,6 +29,10 @@ repository. Keep this file short: details live in `docs/` (start at `docs/README
   a production change: it follows the service's `agent:` permissions below.
 - Anything run on a host (SSH, `apply.sh --apply`, `tf apply`, editing the real
   `.env`) needs explicit approval from Thales, unless the runbook allows it.
+- **Where commands run**: give every command for one host, run in an SSH
+  session opened from Thales's workstation (WSL or PowerShell). Never SSH from
+  one host to another (`ssh urahara` typed on zangetsu, or the reverse). The
+  only host-to-host SSH is Dagu's `ssh.run` (docs/operations/backup.md).
 - **Secrets**: never print a value. Real `.env` lives only on the host; refer to
   a variable as `${NAME}`. Never write a secret to the repo, a doc or a chat.
 - **Destructive or irreversible actions** (delete data, drop volumes, reboot,
