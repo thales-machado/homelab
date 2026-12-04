@@ -43,6 +43,18 @@ apiServer:
     - 192.168.15.215
     - urahara
     - seireitei.lan.thalespm.me
+  # Workload Identity Federation (plan item 08): Entra ID validates the
+  # service-account tokens against a public issuer (terraform/cloudflare,
+  # oidc-issuer.tf). The first issuer signs new tokens; the second keeps the
+  # tokens already issued valid until they expire. jwks-uri is what the
+  # discovery endpoint advertises.
+  extraArgs:
+    - name: service-account-issuer
+      value: https://oidc.thalespm.me/seireitei
+    - name: service-account-issuer
+      value: https://kubernetes.default.svc.cluster.local
+    - name: service-account-jwks-uri
+      value: https://oidc.thalespm.me/seireitei/openid/v1/jwks
 ---
 apiVersion: kubelet.config.k8s.io/v1beta1
 kind: KubeletConfiguration

@@ -1,0 +1,19 @@
+const DISCOVERY = ${discovery};
+const JWKS = ${jwks};
+
+const ROUTES = {
+  "/seireitei/.well-known/openid-configuration": DISCOVERY,
+  "/seireitei/openid/v1/jwks": JWKS,
+};
+
+export default {
+  async fetch(request) {
+    const body = ROUTES[new URL(request.url).pathname];
+    if (request.method !== "GET" || body === undefined) {
+      return new Response("not found", { status: 404 });
+    }
+    return new Response(JSON.stringify(body), {
+      headers: { "content-type": "application/json", "cache-control": "max-age=300" },
+    });
+  },
+};
