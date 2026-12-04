@@ -239,6 +239,18 @@ def create_notification(api):
     existing = api.get_notifications()
     for n in existing:
         if n.get("name") == NOTIFICATION_NAME:
+            if n.get("webhookURL") != NOTIFICATION_WEBHOOK_URL:
+                # edit replaces the whole config, so every field goes along
+                mutate(
+                    api.edit_notification,
+                    n["id"],
+                    name=NOTIFICATION_NAME,
+                    type=NotificationType.WEBHOOK,
+                    webhookURL=NOTIFICATION_WEBHOOK_URL,
+                    webhookContentType="json",
+                    isDefault=True,
+                )
+                print(f"  ♻️  Notification URL updated: {NOTIFICATION_NAME}")
             return n["id"]
     result = api.add_notification(
         name=NOTIFICATION_NAME,

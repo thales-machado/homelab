@@ -69,8 +69,6 @@ services:
     # master by IP, without depending on the proxy or its certificate.
     ports:
       - "192.168.15.214:5000:5000"
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - REDIS_URL=redis://redis:6379/0
