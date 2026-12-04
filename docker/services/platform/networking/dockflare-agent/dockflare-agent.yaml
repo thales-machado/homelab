@@ -63,8 +63,6 @@ services:
     pids_limit: 128
     volumes:
       - /opt/apps/dockflare-agent:/app/data
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - DOCKER_HOST=tcp://docker-socket-proxy:2375
