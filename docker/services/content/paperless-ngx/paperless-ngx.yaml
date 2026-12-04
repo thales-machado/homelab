@@ -12,8 +12,6 @@ services:
       timeout: 10s
       retries: 3
     command: ["redis-server", "--save", "", "--appendonly", "no"]
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     networks:
@@ -41,8 +39,6 @@ services:
       - "192.168.15.215:5432:5432"
     volumes:
       - /opt/apps/paperless/db:/var/lib/postgresql/data
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - POSTGRES_USER=paperless
@@ -70,8 +66,6 @@ services:
       # volume on recreate (files "disappearing" - real incident).
       - /mnt/media/paperless/documents:/usr/src/paperless/media
       - /mnt/media/paperless/consume:/usr/src/paperless/consume
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - PAPERLESS_OCR_LANGUAGE=por+eng
@@ -90,6 +84,8 @@ services:
       - PAPERLESS_DBUSER=paperless
       - PAPERLESS_DBPASS=${PAPERLESS_DBPASS}
       - PAPERLESS_DBNAME=paperless
+      - PAPERLESS_SECRET_KEY=${PAPERLESS_SECRET_KEY}
+      - PAPERLESS_URL=${PAPERLESS_URL}
     depends_on:
       paperless-db:
         condition: service_healthy

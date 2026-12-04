@@ -200,3 +200,16 @@ Review every alert: what is not covered, what is covered but never delivered.
 - VictoriaMetrics and Grafana rules, Healthchecks, Dagu failures and the n8n
   error workflow: list what each one covers and where it ends.
 - An end-to-end test: break something on purpose and confirm the message arrives.
+
+## Samba keeps a dead Google Drive mount when rclone is recreated (2026-12-03)
+
+On urahara, `samba` binds `/mnt/remote/Media` (rslave) and `rclone` mounts the
+Drive on `/mnt/remote`. Recreating rclone leaves samba on the old FUSE mount:
+`ls /shares/media` answers `Socket not connected` while the healthcheck still
+says healthy, and only a restart of samba recovers it. It happened on the deploy
+of `b8b10ab`, and any rclone update (Watchtower included) can do the same.
+
+Bind `/mnt/remote` whole instead of the subfolder, with rslave propagation. Test
+it by recreating rclone: if the bind lands on the FUSE mount itself, the new
+mount may not propagate and the parent directory has to be bound instead. The
+healthcheck should also read the share.

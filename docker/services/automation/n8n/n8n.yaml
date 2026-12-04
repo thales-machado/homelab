@@ -10,8 +10,6 @@ services:
     user: "1000:1000"
     group_add:
       - "1001"
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
@@ -32,6 +30,10 @@ services:
       - PAPERLESS_API_KEY=${PAPERLESS_API_KEY}
       - GENERIC_TIMEZONE=${TZ}
       - TZ=${TZ}
+      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY}
+      - EVOLUTION_JWT_SECRET=${EVOLUTION_JWT_SECRET}
+      - GITHUB_PAT_FINE=${GITHUB_PAT_FINE}
+      - N8N_STONE_WEBHOOK_TOKEN=${N8N_STONE_WEBHOOK_TOKEN}
     volumes:
       - /opt/apps/n8n:/home/node/.n8n
     depends_on:
