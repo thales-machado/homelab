@@ -213,3 +213,23 @@ Bind `/mnt/remote` whole instead of the subfolder, with rslave propagation. Test
 it by recreating rclone: if the bind lands on the FUSE mount itself, the new
 mount may not propagate and the parent directory has to be bound instead. The
 healthcheck should also read the share.
+
+## Cloudflare config made by hand is not in Terraform (2026-12-04)
+
+`terraform/cloudflare` manages only part of the account. Everything created in
+the dashboard (DNS records, redirects, Access apps and policies, tunnels, API
+tokens, Worker routes) should be imported with `import` blocks and kept there,
+so a change shows up in `tf cloudflare plan` instead of only in the dashboard.
+Start by listing what exists per zone (`thalespm.me` first) and per account,
+then import subject by subject following `docs/operations/terraform.md`.
+The WAF custom rules come first: "Geo Block - Outside Brazil" (blocks
+`ip.src.country ne "BR"`, with an exception for `oidc.thalespm.me`, which
+Microsoft Entra must reach from Azure to validate seireitei tokens) and
+"Skip - Stone PIX Webhook". Free plan allows few custom rules: extend existing
+expressions rather than adding rules.
+
+Related: `CF_API_TOKEN` on zangetsu (token id `27f9a14c25d78dd72b65602e6975a50d`)
+is shared by Terraform, DockFlare, Traefik (DNS-01) and the cfgate scripts, and
+cannot read its own policies. Terraform should get a dedicated token, scoped to
+what it manages, so a permission change for one consumer does not touch the
+others.

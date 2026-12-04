@@ -47,7 +47,7 @@ az account show --query '{name:name, id:id}' -o table
 
 ```bash
 # 3. Resource providers and the resource group.
-for p in Microsoft.KeyVault Microsoft.HybridCompute Microsoft.HybridConnectivity \
+for p in Microsoft.KeyVault Microsoft.ManagedIdentity Microsoft.HybridCompute Microsoft.HybridConnectivity \
          Microsoft.GuestConfiguration Microsoft.Consumption Microsoft.CostManagement; do
   az provider register --namespace "$p"
 done
