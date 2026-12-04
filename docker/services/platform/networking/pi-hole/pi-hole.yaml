@@ -23,8 +23,6 @@ services:
       start_period: 30s
     volumes:
       - /opt/apps/pihole/etc:/etc/pihole
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       # Upstreams via FTLCONF, never the legacy v5 PIHOLE_DNS_ (ignored in v6).
