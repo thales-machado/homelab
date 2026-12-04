@@ -6,8 +6,6 @@ services:
     cpus: 0.20
     mem_limit: 128m
     pids_limit: 32
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - "PRIMARY=http://pi-hole|${ADMIN_PASSWORD}"
