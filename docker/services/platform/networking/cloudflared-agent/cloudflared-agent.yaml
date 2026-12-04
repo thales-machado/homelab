@@ -22,8 +22,6 @@ services:
       - run
       - --token
       - ${CF_TUNNEL_TOKEN}
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       # QUIC (UDP/7844) fails to reach some Cloudflare edges from this ISP;
