@@ -14,8 +14,6 @@ services:
     volumes:
       - /opt/apps/homepage:/app/config
       - /opt/apps/homepage/icons:/app/public/icons
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - PUID=1000

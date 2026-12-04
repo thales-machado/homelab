@@ -13,8 +13,6 @@ services:
       retries: 3
       start_period: 30s
     command: ["redis-server", "--save", "", "--appendonly", "no"]
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     networks:
@@ -42,8 +40,6 @@ services:
       - "192.168.15.215:5435:5432"
     volumes:
       - /opt/apps/evolution-api/db:/var/lib/postgresql/data
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - POSTGRES_USER=${EVOLUTION_DBUSER}
@@ -66,8 +62,6 @@ services:
         condition: service_healthy
       evolution-redis:
         condition: service_healthy
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - SERVER_TYPE=http

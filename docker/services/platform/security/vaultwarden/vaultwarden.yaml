@@ -6,8 +6,6 @@ services:
     cpus: 0.50
     mem_limit: 256m
     pids_limit: 64
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - DOMAIN=https://vaultwarden.thalespm.me

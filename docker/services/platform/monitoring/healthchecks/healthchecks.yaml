@@ -7,8 +7,6 @@ services:
     # 4 gunicorn workers + sendalerts + sendreports did not fit in 256m (OOM loop)
     mem_limit: 512m
     pids_limit: 64
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - GUNICORN_WORKERS=2

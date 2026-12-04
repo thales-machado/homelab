@@ -18,8 +18,6 @@ services:
       - /opt/apps/crowdsec/data:/var/lib/crowdsec/data
       - /opt/apps/crowdsec/config:/etc/crowdsec
       - ./config/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - GID=1000

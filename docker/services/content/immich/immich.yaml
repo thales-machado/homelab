@@ -40,8 +40,6 @@ services:
       - "192.168.15.215:5433:5432"
     volumes:
       - /opt/apps/immich/db:/var/lib/postgresql/data
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - POSTGRES_USER=${DB_USER}
@@ -71,8 +69,6 @@ services:
     volumes:
       - /mnt/media/immich/upload:/usr/src/app/upload
       - /mnt/media/immich/external:/mnt/library:ro
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - REDIS_HOSTNAME=immich-redis
@@ -109,8 +105,6 @@ services:
     pids_limit: 256
     volumes:
       - /opt/apps/immich/model-cache:/cache
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     networks:
