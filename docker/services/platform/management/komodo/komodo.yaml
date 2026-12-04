@@ -21,8 +21,6 @@ services:
       start_period: 30s
     volumes:
       - /opt/apps/komodo/postgres-data:/var/lib/postgresql/data
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - POSTGRES_USER=${DB_USER}
@@ -47,8 +45,6 @@ services:
         condition: service_healthy
     volumes:
       - /opt/apps/komodo/ferretdb-state:/state
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - FERRETDB_POSTGRESQL_URL=postgres://${DB_USER}:${DB_PASSWORD}@komodo-postgres:5432/postgres
@@ -78,8 +74,6 @@ services:
     volumes:
       - /opt/apps/komodo/keys:/config/keys
       - /opt/apps/komodo/backups:/backups
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - KOMODO_DATABASE_ADDRESS=komodo-ferretdb:27017

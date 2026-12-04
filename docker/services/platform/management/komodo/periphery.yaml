@@ -13,8 +13,6 @@ services:
     # Scales with the host: at 128 it sat at 127 on a 37-container host and
     # every new thread failed silently - see docs/services/komodo/README.md.
     pids_limit: 1024
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       - PERIPHERY_CORE_ADDRESS=${KOMODO_PERIPHERY_CORE_ADDRESS}
