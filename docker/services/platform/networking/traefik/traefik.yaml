@@ -19,8 +19,6 @@ services:
       - ./config/traefik.yml:/etc/traefik/traefik.yml:ro
       - /opt/apps/traefik/dynamic:/etc/traefik/dynamic:ro
       - /opt/apps/traefik/acme:/etc/traefik/acme
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
       # Reuses DockFlare's token (Zone:DNS:Edit on the zone). A dedicated
