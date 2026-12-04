@@ -31,8 +31,6 @@ services:
     cpus: 0.50
     mem_limit: 256m
     pids_limit: 64
-    env_file:
-      - ${HOMELAB_ENV}        # drop if the service uses no secrets
     environment:
       - TZ=${TZ}
     volumes:
@@ -86,8 +84,6 @@ services:
     cpus: 0.50
     mem_limit: 256m
     pids_limit: 64
-    env_file:
-      - ${HOMELAB_ENV}        # drop if the service uses no secrets
     environment:
       - TZ=${TZ}
     volumes:

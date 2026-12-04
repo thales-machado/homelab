@@ -8,7 +8,7 @@
 
 Full skeletons (private/public/both/webhook) live in `.claude/commands/new-service.md`, the `/new-service` command.
 
-Common base: resource limits, `TZ=${TZ}`, `env_file: ${HOMELAB_ENV}` if it uses secrets, bind mount under `/opt/apps/<name>/`, only a reference to `cloudflare-net`. Fragment path: `docker/services/<category>/<name>/<name>.yaml`; exporters go in `docker/services/observability/metrics/exporters/<name>/` and get a scrape job, with no Traefik, DNS, DockFlare or Homepage entry.
+Common base: resource limits, `TZ=${TZ}`, an `env/<name>.env` on the `include:` entry if it uses secrets ([env.md](env.md)), bind mount under `/opt/apps/<name>/`, only a reference to `cloudflare-net`. Fragment path: `docker/services/<category>/<name>/<name>.yaml`; exporters go in `docker/services/observability/metrics/exporters/<name>/` and get a scrape job, with no Traefik, DNS, DockFlare or Homepage entry.
 
 A one-shot init step uses `profiles: init` (run once by hand), not `depends_on: service_completed_successfully`: the latter forces every stack start to wait on it and leaves it `Exited(0)` forever, cluttering Komodo with no native way to hide it (used by `dockflare.yaml`/`dockflare-agent.yaml`).
 
@@ -23,8 +23,6 @@ services:
     cpus: 0.50
     mem_limit: 256m
     pids_limit: 64
-    env_file:
-      - ${HOMELAB_ENV}
     environment:
       - TZ=${TZ}
     volumes:

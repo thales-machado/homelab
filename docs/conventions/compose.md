@@ -5,7 +5,7 @@
 - **`komodo-core`/`komodo-periphery` never go in the `include:` of a host's main `compose.yaml`** (see [Komodo deployment](../services/komodo/README.md)).
 - Never declare a `networks:` definition block in a service yaml.
 - Never use named volumes.
-- Never hardcode secrets; always `${HOMELAB_ENV}`.
+- Never hardcode secrets, and never inject a host's whole `.env` with `env_file`: each fragment gets its own `env/<service>.env` (see [env.md](env.md)).
 - New private service → `pihole-dns.yaml` entry + Traefik labels in its own yaml (or a `cross-host.yml` entry if it is not on zangetsu).
 - New public service → DockFlare labels + `depends_on: dockflare`, and an explicit decision on `dockflare.access.group`.
 - New "both" service → all of the above, same container/port for DockFlare and Traefik.

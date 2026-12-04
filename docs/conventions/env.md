@@ -2,7 +2,18 @@
 
 ## Secrets
 
-**Secrets**: via `env_file: - ${HOMELAB_ENV}`. Never hardcoded.
+**Secrets**: one file per fragment, `hosts/<host>/env/<service>.env` (gitignored, mode 600, only on the host), attached to the fragment's `include:` entry:
+
+```yaml
+include:
+  - path: ../../docker/services/<category>/<service>/<service>.yaml
+    env_file: env/<service>.env
+```
+
+- The include's `env_file` only feeds `${VAR}` interpolation of that fragment. A container gets a variable only if its own `environment:` lists it. Never `env_file: ${HOMELAB_ENV}` in a service.
+- `env/<service>.env.example` (committed, no values) lists the keys. `scripts/setup/split-env.sh <host> --check|--apply` generates the real files from the host's `.env`. A missing file fails the whole deploy: generate it before pushing.
+- A key in the host's `.env` overrides the same key in `env/<service>.env`. The `.env` keeps `TZ` and what scripts, DAGs and the Komodo projects read.
+- n8n: a workflow that reads `$env.X` needs X in n8n's `environment:`.
 
 - `HOMELAB_ENV` is set per host in `/etc/environment` and points to `/opt/homelab/hosts/<host>/.env`.
 - Each `hosts/<host>/` also needs a physical `.env` in the folder: Compose interpolates `${VAR}` in YAML from the working directory's `.env`, a mechanism separate from `env_file:`. `include:` resolves relative paths against the fragment, which is why a `.env` in `docker/services/` would not work.
