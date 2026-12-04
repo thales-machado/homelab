@@ -1,0 +1,39 @@
+# Raft data on urahara's disk, through a static local volume: one stateful pod
+# does not justify a provisioner yet (ADR 0001 plans local-path for later). The
+# directory is created by hand before the first sync, owned by the pod's
+# uid 100 / gid 1000. Backup is the raft snapshot (plan item 08, phase 5), not
+# Restic: /opt/seireitei is excluded on purpose.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: openbao-local
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: openbao-data
+  annotations:
+    # The data outlives the Application: removing it from Git must not delete
+    # the volume object, and Retain keeps the directory.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: openbao-local
+  claimRef:
+    namespace: openbao
+    name: data-openbao-0
+  local:
+    path: /opt/seireitei/openbao
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values: [urahara]

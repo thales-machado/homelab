@@ -19,7 +19,3 @@ output "openbao_unseal_key_name" {
 output "openbao_client_id" {
   value = azurerm_user_assigned_identity.openbao.client_id
 }
-
-output "openbao_unseal_test_key_name" {
-  value = azurerm_key_vault_key.openbao_unseal_test.name
-}

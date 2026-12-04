@@ -1,40 +1,28 @@
 # Identity OpenBao uses to reach the unseal key, with no static secret: Entra ID
 # trusts tokens of one Kubernetes service account in seireitei through a
-# federated credential (Workload Identity Federation). Plan item 08, test stage:
-# it points at a throwaway key until the federation is proven.
+# federated credential (Workload Identity Federation). Proven on 2026-12-04 with
+# a throwaway pod and key before this one.
 #
-# The federated credential can only be applied after the cluster publishes the
-# OIDC issuer in local.seireitei_oidc_issuer (terraform/cloudflare and the
-# kube-apiserver flag in k8s/cluster/kubeadm-config.yaml); before that Entra ID
-# cannot validate any token.
+# Entra ID validates the token against the cluster's public OIDC issuer
+# (terraform/cloudflare/oidc-issuer.tf and the kube-apiserver flags in
+# k8s/cluster/kubeadm-config.yaml). It fetches the JWKS from Azure datacenters
+# outside Brazil, so the zone's geo-block rule keeps an exception for that host.
 resource "azurerm_user_assigned_identity" "openbao" {
   name                = "id-openbao"
   location            = data.azurerm_resource_group.homelab.location
   resource_group_name = data.azurerm_resource_group.homelab.name
 }
 
-resource "azurerm_federated_identity_credential" "openbao_test" {
-  name                      = "seireitei-openbao-wif-test"
+resource "azurerm_federated_identity_credential" "openbao" {
+  name                      = "seireitei-openbao"
   user_assigned_identity_id = azurerm_user_assigned_identity.openbao.id
   issuer                    = local.seireitei_oidc_issuer
-  subject                   = "system:serviceaccount:${local.openbao_test_namespace}:openbao"
+  subject                   = "system:serviceaccount:${local.openbao_namespace}:${local.openbao_service_account}"
   audience                  = ["api://AzureADTokenExchange"]
 }
 
-# Throwaway key for the test. Purge protection keeps it in the vault for 90 days
-# after deletion.
-resource "azurerm_key_vault_key" "openbao_unseal_test" {
-  name         = "openbao-unseal-test"
-  key_vault_id = azurerm_key_vault.homelab.id
-  key_type     = "RSA"
-  key_size     = 3072
-  key_opts     = ["wrapKey", "unwrapKey"]
-
-  depends_on = [time_sleep.crypto_officer_propagation]
-}
-
-resource "azurerm_role_assignment" "openbao_test_crypto_user" {
-  scope                = azurerm_key_vault_key.openbao_unseal_test.resource_versionless_id
+resource "azurerm_role_assignment" "openbao_crypto_user" {
+  scope                = azurerm_key_vault_key.openbao_unseal.resource_versionless_id
   role_definition_name = "Key Vault Crypto User"
   principal_id         = azurerm_user_assigned_identity.openbao.principal_id
 }

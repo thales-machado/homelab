@@ -1,0 +1,38 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  endpointSelector: {}
+  ingress:
+    # kubelet probes come from the host; the Gateway's Envoy arrives as ingress.
+    - fromEntities:
+        - host
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8200"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # service_registration labels the pod; the kubernetes auth method calls
+    # TokenReview.
+    - toEntities:
+        - kube-apiserver
+    # Entra ID, Key Vault and ghcr.io (KMS plugin download).
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

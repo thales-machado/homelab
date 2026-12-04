@@ -1,0 +1,17 @@
+# TLS ends at the Gateway with the *.lan.thalespm.me certificate; the hop to the
+# pod stays on the node. The hosts' bao agents (plan item 08, phase 7) use this.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  parentRefs:
+    - name: lan
+      namespace: gateway
+  hostnames:
+    - bao.lan.thalespm.me
+  rules:
+    - backendRefs:
+        - name: openbao-active
+          port: 8200

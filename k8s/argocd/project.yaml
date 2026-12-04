@@ -16,6 +16,7 @@ spec:
     - https://charts.jetstack.io
     - https://prometheus-community.github.io/helm-charts
     - oci://ghcr.io/cfgate/charts/cfgate
+    - https://openbao.github.io/openbao-helm
   destinations:
     - server: https://kubernetes.default.svc
       namespace: '*'

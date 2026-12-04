@@ -1,0 +1,124 @@
+# OpenBao, plan item 08. One raft node: HA would need three machines.
+# Auto-unseal through Azure Key Vault with Workload Identity Federation: the pod's
+# projected service-account token is exchanged by Entra ID for an Azure token, so
+# no static credential exists anywhere (terraform/azure/openbao-identity.tf).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: openbao
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+spec:
+  project: homelab
+  source:
+    repoURL: https://openbao.github.io/openbao-helm
+    chart: openbao
+    targetRevision: 0.30.8
+    helm:
+      # The chart's test Pod is a Helm hook with no place in a GitOps sync.
+      skipTests: true
+      values: |
+        injector:
+          enabled: false
+        server:
+          ha:
+            enabled: true
+            replicas: 1
+            raft:
+              enabled: true
+              setNodeId: true
+              config: |
+                ui = true
+
+                listener "tcp" {
+                  tls_disable     = 1
+                  address         = "[::]:8200"
+                  cluster_address = "[::]:8201"
+                  telemetry {
+                    unauthenticated_metrics_access = true
+                  }
+                }
+
+                storage "raft" {
+                  path = "/openbao/data"
+                }
+
+                service_registration "kubernetes" {}
+
+                # OpenBao 2.7 ships no built-in Azure seal: it is an external KMS
+                # plugin. Cached on the data volume, so a restart does not need ghcr.
+                # The plugin does not inherit the pod's environment.
+                plugin_directory     = "/openbao/data/plugins"
+                plugin_auto_download = true
+                plugin "kms" "azurekeyvault" {
+                  image = "ghcr.io/openbao/openbao-plugin-kms-azure:v0.1.1@sha256:505c99420e6c55722f7892e0ab367ab36712ddd54fe554c80b225e405e3f3a78"
+                  env = [
+                    "AZURE_TENANT_ID=95a5b56a-93c2-4f18-b5f7-d9ba5506ffc9",
+                    "AZURE_CLIENT_ID=08f219c4-36a8-4dfd-9738-04f6f7ba0d5c",
+                    "AZURE_FEDERATED_TOKEN_FILE=/var/run/secrets/azure/tokens/azure-identity-token",
+                  ]
+                }
+
+                # auth_method must be explicit: with only client_id the wrapper
+                # picks managed identity, which does not exist outside Azure.
+                seal "azurekeyvault" {
+                  tenant_id   = "95a5b56a-93c2-4f18-b5f7-d9ba5506ffc9"
+                  client_id   = "08f219c4-36a8-4dfd-9738-04f6f7ba0d5c"
+                  vault_name  = "kv-homelab-13d74a"
+                  key_name    = "openbao-unseal"
+                  auth_method = "workload_identity"
+                }
+
+                telemetry {
+                  prometheus_retention_time = "24h"
+                  disable_hostname          = true
+                }
+          dataStorage:
+            enabled: true
+            size: 2Gi
+            storageClass: openbao-local
+          auditStorage:
+            enabled: false
+          statefulSet:
+            securityContext:
+              pod:
+                runAsNonRoot: true
+                runAsUser: 100
+                runAsGroup: 1000
+                fsGroup: 1000
+                seccompProfile: {type: RuntimeDefault}
+              container:
+                allowPrivilegeEscalation: false
+                capabilities: {drop: [ALL]}
+          # Entra ID only accepts a token with this audience.
+          volumes:
+            - name: azure-identity-token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      path: azure-identity-token
+                      audience: api://AzureADTokenExchange
+                      expirationSeconds: 3600
+          volumeMounts:
+            - name: azure-identity-token
+              mountPath: /var/run/secrets/azure/tokens
+              readOnly: true
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+        ui:
+          enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openbao
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/enforce-version: latest
