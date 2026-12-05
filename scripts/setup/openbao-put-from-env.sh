@@ -4,7 +4,8 @@
 # printing them: plan item 08, moving secrets out of .env. Run by a human on the
 # host that holds the .env; it asks for an OpenBao token (log in to the UI and
 # create one with `write auth/token/create policies=admin ttl=15m` in the
-# console). Values and token travel over stdin, never in argv.
+# console), or takes it from BAO_TOKEN so a batch asks only once (see
+# docs/services/openbao/README.md). Values and token never travel in argv.
 #
 # Usage: bash scripts/setup/openbao-put-from-env.sh <path under kv/> <field>=<ENV_NAME> [...]
 #   bash scripts/setup/openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
@@ -30,8 +31,11 @@ for pair in "$@"; do
 done
 unset val
 
-read -rsp "OpenBao token: " token
-echo
+token="${BAO_TOKEN:-}"
+if [ -z "$token" ]; then
+  read -rsp "OpenBao token: " token
+  echo
+fi
 [ -n "$token" ] || { echo "no token given, nothing written" >&2; exit 1; }
 
 resp=$(jq -c '{data: .}' <<<"$data" \

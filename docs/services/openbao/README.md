@@ -172,7 +172,15 @@ bash scripts/setup/openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TO
 ```
 
 It asks for a token (console: `write auth/token/create policies=admin ttl=15m`)
-and writes a new version of the whole secret, so list every field. A rotated
+and writes a new version of the whole secret, so list every field. For several
+secrets at once, read the token once into `BAO_TOKEN` and unset it at the end:
+
+```bash
+read -rsp 'OpenBao token: ' BAO_TOKEN; echo; export BAO_TOKEN
+bash scripts/setup/openbao-put-from-env.sh shared/db user=DB_USER password=DB_PASSWORD
+bash scripts/setup/openbao-put-from-env.sh hosts/urahara/tandoor secret_key=TANDOOR_SECRET_KEY
+unset BAO_TOKEN
+``` A rotated
 value reaches the cluster within an hour, or at once with
 `kubectl annotate externalsecret <name> -n <ns> force-sync=$(date +%s) --overwrite`.
 
