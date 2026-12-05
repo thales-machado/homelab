@@ -76,6 +76,15 @@ tf() {
               -e "ARM_CLIENT_CERTIFICATE_PATH=/run/secrets/azure-tf.pfx"
               -e "ARM_CLIENT_CERTIFICATE_PASSWORD=$(grep '^AZURE_TF_CERT_PASSWORD=' "$envf" | cut -d= -f2-)"
               -v "$cert:/run/secrets/azure-tf.pfx:ro") ;;
+    openbao)
+      # A short-lived admin token a human writes to the .env before a run and
+      # removes after; docs/services/openbao/README.md.
+      local token
+      token=$(grep '^OPENBAO_TF_TOKEN=' "$envf" | cut -d= -f2-)
+      [ -n "$token" ] || { echo "tf: OPENBAO_TF_TOKEN missing from $envf (see docs/services/openbao/README.md)" >&2; return 1; }
+      extra+=(-e "VAULT_ADDR=https://bao.lan.thalespm.me"
+              -e "VAULT_TOKEN=$token"
+              -e "TF_VAR_admin_username=$(grep '^ADMIN_USER=' "$envf" | cut -d= -f2-)") ;;
     *)
       echo "tf: unknown project '$proj'" >&2; return 1 ;;
   esac

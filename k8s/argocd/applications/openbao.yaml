@@ -70,6 +70,15 @@ spec:
                   auth_method = "workload_identity"
                 }
 
+                # Declarative: OpenBao refuses audit devices created through the
+                # API. stdout lands in /var/log/pods, which Alloy ships to Loki.
+                audit "file" "stdout" {
+                  description = "Every request and response, HMAC'd, to stdout."
+                  options {
+                    file_path = "stdout"
+                  }
+                }
+
                 telemetry {
                   prometheus_retention_time = "24h"
                   disable_hostname          = true

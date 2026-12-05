@@ -72,6 +72,7 @@ agent:
 - [homepage](services/homepage/README.md)
 - [komodo](services/komodo/README.md)
 - [n8n](services/n8n/README.md)
+- [openbao](services/openbao/README.md)
 - [wolf](services/wolf/README.md)
 
 ## Architecture
