@@ -194,7 +194,10 @@ OpenBao is down; what stops is rotation.
   service in `hosts/<host>/bao-agent/templates/<service>.env.ctmpl`. A service
   with a template is skipped by `scripts/setup/split-env.sh`.
 - **Bootstrap, once per host** (admin token in the UI console, values pasted
-  on the host, never in a chat):
+  on the host, never in a chat). Do it, and run
+  `scripts/setup/split-env.sh <host> --apply` for `env/bao-agent.env`,
+  **before** pushing the include: a missing env file fails the host's whole
+  deploy (urahara, 2026-12-05).
 
   ```bash
   # console, namespace homelab
