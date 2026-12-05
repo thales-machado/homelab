@@ -7,3 +7,11 @@ path "kv/data/hosts/zangetsu/*" {
 path "kv/data/shared/admin" {
   capabilities = ["read"]
 }
+
+path "kv/data/shared/db" {
+  capabilities = ["read"]
+}
+
+path "kv/data/shared/evolution-api" {
+  capabilities = ["read"]
+}

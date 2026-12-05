@@ -63,3 +63,27 @@ template {
   destination = "/env/tailscale.env"
   perms       = "0600"
 }
+
+template {
+  source      = "/config/templates/immich.env.ctmpl"
+  destination = "/env/immich.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/tandoor.env.ctmpl"
+  destination = "/env/tandoor.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/paperless-ngx.env.ctmpl"
+  destination = "/env/paperless-ngx.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/evolution-api.env.ctmpl"
+  destination = "/env/evolution-api.env"
+  perms       = "0600"
+}
