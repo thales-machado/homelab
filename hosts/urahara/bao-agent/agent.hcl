@@ -27,3 +27,39 @@ template {
   destination = "/env/stirling-pdf.env"
   perms       = "0600"
 }
+
+template {
+  source      = "/config/templates/rclone.env.ctmpl"
+  destination = "/env/rclone.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/pi-hole.env.ctmpl"
+  destination = "/env/pi-hole.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/qbittorrent.env.ctmpl"
+  destination = "/env/qbittorrent.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/crowdsec.env.ctmpl"
+  destination = "/env/crowdsec.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/dockflare-agent.env.ctmpl"
+  destination = "/env/dockflare-agent.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/tailscale.env.ctmpl"
+  destination = "/env/tailscale.env"
+  perms       = "0600"
+}
