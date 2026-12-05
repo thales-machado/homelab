@@ -104,8 +104,9 @@ would break the Cilium operator on this kube-proxy-free cluster.
 
 **`CloudflareTunnel` lives outside Argo.** `spec.cloudflare.accountId` has to be
 a literal (the CRD takes no Secret reference) and this repo is public, so
-`scripts/setup/setup-cfgate.sh` renders it from `CF_ACCOUNT_ID` and creates the
-token Secret. Same pattern as `keepalived.conf`.
+`scripts/setup/setup-cfgate.sh` renders it from `CF_ACCOUNT_ID`. Same pattern as
+`keepalived.conf`. The token Secret comes from OpenBao through External Secrets
+(`k8s/platform/cfgate/external-secret.yaml`, `kv/shared/cloudflare`).
 
 **The default connector image is a fork** (`ghcr.io/inherent-design/cloudflared`,
 digest-pinned by the CRD), not Cloudflare's own. The fork is only required when

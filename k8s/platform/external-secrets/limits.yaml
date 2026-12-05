@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defaults
+  namespace: external-secrets
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 10m
+        memory: 32Mi
+      default:
+        memory: 192Mi
+---
+# Three Deployments, each briefly doubled during a rollout.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: budget
+  namespace: external-secrets
+spec:
+  hard:
+    requests.cpu: 500m
+    requests.memory: 512Mi
+    limits.memory: 1Gi

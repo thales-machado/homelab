@@ -81,7 +81,7 @@ tf() {
       # removes after; docs/services/openbao/README.md.
       local token
       token=$(grep '^OPENBAO_TF_TOKEN=' "$envf" | cut -d= -f2-)
-      [ -n "$token" ] || { echo "tf: OPENBAO_TF_TOKEN missing from $envf (see docs/services/openbao/README.md)" >&2; return 1; }
+      [ -n "$token" ] || { echo "tf: OPENBAO_TF_TOKEN empty in $envf (see docs/services/openbao/README.md)" >&2; return 1; }
       extra+=(-e "VAULT_ADDR=https://bao.lan.thalespm.me"
               -e "VAULT_TOKEN=$token"
               -e "TF_VAR_admin_username=$(grep '^ADMIN_USER=' "$envf" | cut -d= -f2-)") ;;

@@ -36,9 +36,11 @@ resource "vault_identity_mfa_login_enforcement" "userpass" {
   auth_method_accessors = [vault_auth_backend.userpass.accessor]
 }
 
-# Pods log in with their service-account token (External Secrets, plan item 08
-# phase 6). OpenBao runs in the cluster, so it reviews tokens with its own
-# service account (the chart's auth-delegator binding); no reviewer JWT here.
+# Pods log in with their service-account token. OpenBao runs in the cluster, so
+# it reviews tokens with its own service account (the chart's auth-delegator
+# binding); no reviewer JWT here. This mount, in the root namespace, serves only
+# server-level jobs (the raft backup); the homelab's workloads use the one in
+# namespaces.tf.
 resource "vault_auth_backend" "kubernetes" {
   type = "kubernetes"
   path = "kubernetes"

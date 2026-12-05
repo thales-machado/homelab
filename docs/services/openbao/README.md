@@ -64,7 +64,8 @@ a new one is generated from the keys only when nothing else can fix things.
   Terraform state; the identity that carries the `admin` policy, and the MFA,
   are in Terraform. The username is `ADMIN_USER` from the zangetsu `.env`.
 - **Pods:** the `kubernetes` auth method, reviewing tokens with OpenBao's own
-  service account. Roles arrive with External Secrets (phase 6).
+  service account: in root for `openbao-backup`, in `homelab` for
+  `external-secrets` (below).
 
 ### First login (bootstrap, once)
 
@@ -87,13 +88,14 @@ The second command returns a `barcode` (base64 PNG) and a `url`
 
 `tf openbao plan|apply` on zangetsu, like the other projects
 (`docs/operations/terraform.md`). It needs `OPENBAO_TF_TOKEN` in the zangetsu
-`.env`, which is **not kept there**: a human logs in, creates a short token and
-removes the line afterwards.
+`.env`, whose value is **not kept there**: the line stays as `OPENBAO_TF_TOKEN=`,
+and a human logs in, pastes a short token after the `=`, runs `tf` and empties
+it again. With the value empty, `tf openbao` stops with a message pointing here.
 
 ```bash
 bao login -method=userpass username=<ADMIN_USER>           # asks for the TOTP code
 bao token create -policy=admin -ttl=1h -explicit-max-ttl=2h -field=token
-# put it in /opt/homelab/hosts/zangetsu/.env as OPENBAO_TF_TOKEN=..., run tf, delete the line
+# paste it after OPENBAO_TF_TOKEN= in /opt/homelab/hosts/zangetsu/.env, run tf, empty it again
 ```
 
 Only configuration lives in Terraform: mounts, auth methods, policies, MFA.
@@ -129,3 +131,47 @@ bao operator raft snapshot restore -force /tmp/restore/source/opt/apps/openbao/d
 On a cluster rebuilt from nothing: deploy the chart, `bao operator init`
 (throwaway keys), log in with that root token, restore, then use the original
 recovery keys and logins from the snapshot.
+
+## Namespaces
+
+Root holds what belongs to the server: the admin login (userpass + TOTP, policy
+`admin`, which reaches every namespace), audit, and the raft backup (its
+kubernetes auth role lives in root because a snapshot covers the whole server).
+Each use of the server gets its own namespace with its own mounts, auth methods
+and policies (`terraform/openbao/namespaces.tf`). The homelab's is `homelab`:
+the `kv/` mount, seireitei's kubernetes auth for workloads, and later the hosts'
+AppRoles. In the UI, the namespace picker switches between them; the CLI takes
+`BAO_NAMESPACE=homelab` or `-namespace=homelab`. A future use (another project,
+work) gets a namespace of its own and sees nothing of this one.
+
+## Kubernetes Secrets (External Secrets)
+
+The cluster's Secrets come from here through the External Secrets Operator
+(`k8s/argocd/applications/external-secrets.yaml`). One `ClusterSecretStore`
+named `openbao` (`k8s/platform/external-secrets/`) logs in to the `homelab`
+namespace with the controller's service account (role `external-secrets`); its policy reads `kv/seireitei/*`
+and, entry by entry, the `kv/shared/*` secrets the cluster also uses
+(`terraform/openbao/policies/external-secrets.hcl`). Each app declares an
+`ExternalSecret` next to its manifests; the controller refreshes every hour and
+keeps the last Secret if OpenBao is down.
+
+| Kubernetes Secret | OpenBao | Fields |
+|---|---|---|
+| `cert-manager/cloudflare-api-token`, `cfgate-edge/cloudflare-api-token` | `homelab` `kv/shared/cloudflare` | `api_token` |
+| `thalesmachado-net/ghcr` (dockerconfigjson) | `homelab` `kv/seireitei/thalesmachado-net/ghcr` | `pat` |
+| `thalesmachado-net/komodo-api` | `homelab` `kv/shared/komodo-api` | `key`, `secret` |
+
+Argo CD's own login is the exception and stays in
+`scripts/setup/setup-k8s-secrets.sh`: the tool that repairs the cluster cannot
+depend on a service it deploys.
+
+Writing a value from a host's `.env` without printing it:
+
+```bash
+scripts/setup/openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
+```
+
+It asks for a token (console: `write auth/token/create policies=admin ttl=15m`)
+and writes a new version of the whole secret, so list every field. A rotated
+value reaches the cluster within an hour, or at once with
+`kubectl annotate externalsecret <name> -n <ns> force-sync=$(date +%s) --overwrite`.

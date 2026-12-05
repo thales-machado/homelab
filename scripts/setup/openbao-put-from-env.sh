@@ -1,0 +1,40 @@
+#!/bin/bash
+# Copies values from the host's .env into one KV v2 secret of the OpenBao
+# namespace homelab (BAO_NAMESPACE to change it), without
+# printing them: plan item 08, moving secrets out of .env. Run by a human on the
+# host that holds the .env; it asks for an OpenBao token (log in to the UI and
+# create one with `write auth/token/create policies=admin ttl=15m` in the
+# console). Values and token travel over stdin, never in argv.
+#
+# Usage: openbao-put-from-env.sh <path under kv/> <field>=<ENV_NAME> [...]
+#   openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
+#
+# Writes a new version of the whole secret: list every field it should hold.
+set -euo pipefail
+
+ADDR="${BAO_ADDR:-https://bao.lan.thalespm.me}"
+NS="${BAO_NAMESPACE:-homelab}"
+ENV_FILE="${HOMELAB_ENV:?HOMELAB_ENV is not set}"
+path="${1:?usage: openbao-put-from-env.sh <path> <field>=<ENV_NAME> [...]}"
+shift
+[ $# -gt 0 ] || { echo "no fields given" >&2; exit 1; }
+
+data='{}'
+for pair in "$@"; do
+  field="${pair%%=*}"
+  name="${pair#*=}"
+  val=$(grep -E "^${name}=" "$ENV_FILE" | tail -1 | cut -d= -f2-)
+  [ -n "$val" ] || { echo "${name} not found or empty in ${ENV_FILE}" >&2; exit 1; }
+  # through the environment, not --arg: argv is readable by anyone via ps
+  data=$(V="$val" jq -c --arg f "$field" '. + {($f): env.V}' <<<"$data")
+done
+unset val
+
+read -rsp "OpenBao token: " token
+echo
+
+jq -c '{data: .}' <<<"$data" \
+  | curl -sf -K <(printf 'header = "X-Vault-Token: %s"\nheader = "X-Vault-Namespace: %s"\n' "$token" "$NS") \
+      --data @- "${ADDR}/v1/kv/data/${path}" \
+  | jq -r --arg p "$path" --arg n "$NS" '"\($n)/kv/\($p): version \(.data.version)"'
+unset token data

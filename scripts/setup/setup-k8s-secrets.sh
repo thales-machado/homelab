@@ -1,8 +1,11 @@
 #!/bin/bash
-# Creates the seireitei Secrets from the host's .env. The values never enter
-# Git, only this procedure does. Bridge until the .env migration picks one tool
-# for both runtimes; see "Secrets" in docs/adr/0001-kubernetes-platform.md.
-# Idempotent: rerun after rotating a value in .env.
+# Sets Argo CD's local admin account from the host's .env. Every other cluster
+# Secret now comes from OpenBao through External Secrets (ExternalSecret objects
+# next to each app's manifests). Argo stays here on purpose: the tool that
+# repairs the cluster cannot depend on OpenBao, which Argo itself deploys
+# (ADR 0001, "what you use to fix cannot depend on what broke").
+# Idempotent: rerun after rotating ADMIN_PASSWORD, or after a helm upgrade of
+# the argo-cd chart.
 set -euo pipefail
 
 # sudo does not inherit /etc/environment, same as setup-keepalived.sh.
@@ -30,64 +33,6 @@ read_env() {
   [ -n "$val" ] || { echo "Error: $1 not found in $ENV_FILE" >&2; return 1; }
   printf '%s' "$val"
 }
-
-# value over stdin, never as an argument: arguments are visible in ps
-put_secret() {
-  local ns="$1" name="$2" key="$3"
-  kubectl create secret generic "$name" -n "$ns" \
-    --from-file="${key}=/dev/stdin" --dry-run=client -o yaml \
-    | kubectl apply -f - >/dev/null
-  echo "  ok  ${ns}/${name}"
-}
-
-echo "==> cert-manager"
-if kubectl get namespace cert-manager >/dev/null 2>&1; then
-  read_env CF_API_TOKEN | put_secret cert-manager cloudflare-api-token api-token
-else
-  echo "  skipped: namespace cert-manager does not exist" >&2
-fi
-
-echo "==> thalesmachado-net"
-if kubectl get namespace thalesmachado-net >/dev/null 2>&1; then
-  # The GHCR packages are private. Only the classic PAT works: the
-  # fine-grained one answers 403 on the registry API (tested 2026-11-23).
-  pat=$(read_env GITHUB_PAT_CLASSIC)
-  cfg=$(printf '{"auths":{"ghcr.io":{"auth":"%s"}}}' \
-    "$(printf 'thales-machado:%s' "$pat" | base64 -w0)" | base64 -w0)
-  cat <<EOF | kubectl apply -f - >/dev/null
-apiVersion: v1
-kind: Secret
-metadata:
-  name: ghcr
-  namespace: thalesmachado-net
-type: kubernetes.io/dockerconfigjson
-data:
-  .dockerconfigjson: ${cfg}
-EOF
-  unset pat cfg
-  echo "  ok  thalesmachado-net/ghcr"
-
-  # Same Komodo pair Homepage/sidecar already use. Piped manifest, not
-  # put_secret --from-literal: that puts values in argv, readable via ps.
-  # base64, not stringData, so no value can break the YAML.
-  k=$(read_env KOMODO_API_KEY | base64 -w0)
-  v=$(read_env KOMODO_API_SECRET | base64 -w0)
-  cat <<EOF | kubectl apply -f - >/dev/null
-apiVersion: v1
-kind: Secret
-metadata:
-  name: komodo-api
-  namespace: thalesmachado-net
-type: Opaque
-data:
-  key: ${k}
-  secret: ${v}
-EOF
-  unset k v
-  echo "  ok  thalesmachado-net/komodo-api"
-else
-  echo "  skipped: namespace thalesmachado-net does not exist" >&2
-fi
 
 echo "==> argocd"
 if kubectl get namespace argocd >/dev/null 2>&1; then
