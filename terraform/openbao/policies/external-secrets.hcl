@@ -5,10 +5,12 @@ path "kv/data/seireitei/*" {
   capabilities = ["read"]
 }
 
+# Shared before the segregation rule; to be split (docs/backlog.md).
 path "kv/data/shared/cloudflare" {
   capabilities = ["read"]
 }
 
+# Shared before the segregation rule; to be split (docs/backlog.md).
 path "kv/data/shared/komodo-api" {
   capabilities = ["read"]
 }

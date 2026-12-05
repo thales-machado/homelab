@@ -246,3 +246,52 @@ either the sync reads the file at the pushed SHA (passed in the webhook payload
 and checked against `git rev-parse HEAD` on the host, failing if they differ),
 or the sync job moves into `ci.yaml` after the zangetsu deploy and waits for
 the host's HEAD to reach the SHA before triggering.
+
+## Several databases share one credential, DB_USER/DB_PASSWORD (2026-12-05)
+
+immich and tandoor on urahara and komodo (FerretDB's Postgres) on zangetsu
+use the same Postgres user and password, kept in OpenBao as
+`homelab` `kv/shared/db`. A leak of one is a leak of all, and per-path policies
+in OpenBao cannot separate them. paperless-ngx and evolution-api already have
+their own (`kv/hosts/urahara/<service>`). Give each database its own user and
+password: `ALTER USER` in that Postgres, the new value under
+`kv/hosts/<host>/<service>`, its template reading it, then a coordinated
+restart of the app and its database. Production data: one service at a time,
+with a backup first.
+
+## Shared secrets that the segregation rule forbids (2026-12-05)
+
+`docs/conventions/env.md` ("Secrets in OpenBao") allows `kv/shared/*` only for
+the admin login and single-issue service credentials. These came from the old
+`.env` and break it; each needs a credential per consumer, issued at the
+provider, then the old one revoked:
+
+- `kv/shared/db`: see the entry above (immich, tandoor, komodo).
+- `kv/shared/cloudflare` (`CF_API_TOKEN`): cert-manager, cfgate, Traefik
+  (DNS-01), DockFlare and Terraform share one broad token. One scoped token
+  each; Terraform's is the entry "Cloudflare config made by hand".
+- `kv/shared/watchtower` `dockerhub_pat`: one Docker Hub token per host.
+- `kv/shared/komodo-api`: Homepage (zangetsu) and the thalesmachado-net site
+  (seireitei) use the same Komodo API key; Komodo issues one key per consumer.
+
+## Rotate database credentials through OpenBao (2026-12-05, approved by Thales)
+
+Database passwords came from `.env` and never change. The tool is OpenBao's
+database secrets engine (in the `homelab` namespace), in this order:
+
+1. **Prerequisite:** one Postgres user per service (entry "Several databases
+   share one credential" above). Rotating a shared user breaks every service
+   on it.
+2. **Apps (immich, paperless-ngx, tandoor, evolution-api, komodo):** static
+   roles with a long `rotation_period` (30 to 90 days), the agent re-rendering
+   `env/<service>.env` and a coordinated restart of the app, tried on one
+   service first. Not 24 h: these apps read the password only at start and keep
+   a connection pool, so every rotation is a restart, and an agent that restarts
+   containers needs the Docker socket (root on the host).
+3. **Short-lived dynamic credentials (TTL 1 h or less)** where the consumer asks
+   per use: the operations agent of plan item 10 and a human read-only session
+   on a database. Nobody keeps a database password and every access is audited.
+
+OpenBao runs in seireitei and must reach each Postgres: decide per database
+whether to publish its port to the cluster's node address only, and add it to
+the Cilium egress policy of the `openbao` namespace.

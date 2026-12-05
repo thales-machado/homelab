@@ -4,26 +4,32 @@ path "kv/data/hosts/urahara/*" {
   capabilities = ["read"]
 }
 
+# Shared on purpose: the human admin login (docs/conventions/env.md).
 path "kv/data/shared/admin" {
   capabilities = ["read"]
 }
 
+# Shared before the segregation rule; to be split (docs/backlog.md).
 path "kv/data/shared/db" {
   capabilities = ["read"]
 }
 
+# Evolution API issues a single global key to its callers.
 path "kv/data/shared/evolution-api" {
   capabilities = ["read"]
 }
 
+# n8n's webhook secret, which Grafana signs with.
 path "kv/data/shared/n8n-webhook" {
   capabilities = ["read"]
 }
 
+# Notification URL and e-mail; the Docker Hub token is to be split per host (docs/backlog.md).
 path "kv/data/shared/watchtower" {
   capabilities = ["read"]
 }
 
+# Each host's Watchtower API token, which Homepage on zangetsu reads for both.
 path "kv/data/shared/watchtower-api" {
   capabilities = ["read"]
 }

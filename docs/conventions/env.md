@@ -21,6 +21,26 @@ include:
 - Every variable belongs to a `# --- <Service> ---` section of each host's `.env.example`, never appended loose at the end nor dropped into an unrelated section. A variable for an existing service goes inside that service's section; a new service gets a new section at the end of the file. The same holds for the real `.env` on each host.
 - systemd units that call these scripts need `EnvironmentFile=/etc/environment`; systemd does not inherit it the way login sessions do.
 
+## Secrets in OpenBao: segregated by default
+
+Decided by Thales on 2026-12-05. A secret belongs to **one consumer**, stored
+under `kv/hosts/<host>/<service>` (or `kv/seireitei/<namespace>/<name>`), so a
+leak, a rotation or a policy touches one service only. `kv/shared/<name>` is the
+exception and needs one of these reasons:
+
+- **The human admin login** (`kv/shared/admin`): one password on purpose, not
+  one per service.
+- **One credential issued by a service to its callers, when that service can
+  issue only one**: Evolution API's global key, n8n's webhook secret that
+  Grafana signs with, a host's Watchtower API token that Homepage reads.
+
+Anything that can be issued per consumer is never shared: database users and
+passwords, Cloudflare and GitHub tokens, Docker Hub tokens. Each consumer gets
+its own, even when today's `.env` reuses one value. A secret that was shared
+before this rule is listed in `docs/backlog.md` until it is split. A new
+`kv/shared/*` entry names its reason in the host policies that read it
+(`terraform/openbao/policies/`).
+
 ## .env naming
 
 - **Global** (used by 2+ services): no prefix. `TZ`, `DB_USER`, `DB_PASSWORD`, `ADMIN_USER`, `ADMIN_PASSWORD`.
