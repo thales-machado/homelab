@@ -168,7 +168,7 @@ depend on a service it deploys.
 Writing a value from a host's `.env` without printing it:
 
 ```bash
-scripts/setup/openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
+bash scripts/setup/openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
 ```
 
 It asks for a token (console: `write auth/token/create policies=admin ttl=15m`)

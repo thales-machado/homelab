@@ -6,8 +6,8 @@
 # create one with `write auth/token/create policies=admin ttl=15m` in the
 # console). Values and token travel over stdin, never in argv.
 #
-# Usage: openbao-put-from-env.sh <path under kv/> <field>=<ENV_NAME> [...]
-#   openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
+# Usage: bash scripts/setup/openbao-put-from-env.sh <path under kv/> <field>=<ENV_NAME> [...]
+#   bash scripts/setup/openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
 #
 # Writes a new version of the whole secret: list every field it should hold.
 set -euo pipefail
