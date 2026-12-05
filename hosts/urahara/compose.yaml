@@ -44,6 +44,8 @@ include:
     env_file: env/watchtower.env
   - path: ../../docker/services/platform/networking/dockflare-agent/dockflare-agent.yaml
     env_file: env/dockflare-agent.env
+  - path: ../../docker/services/platform/security/bao-agent/bao-agent.yaml
+    env_file: env/bao-agent.env
   - path: ../../docker/services/platform/security/crowdsec/crowdsec.yaml
     env_file: env/crowdsec.env
   - path: ../../docker/services/utilities/qbittorrent/qbittorrent.yaml

@@ -1,0 +1,9 @@
+# bao-agent on urahara: its own secrets and the shared ones its services use.
+# Add a kv/shared/* entry here only when a urahara service needs it.
+path "kv/data/hosts/urahara/*" {
+  capabilities = ["read"]
+}
+
+path "kv/data/shared/admin" {
+  capabilities = ["read"]
+}

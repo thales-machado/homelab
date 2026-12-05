@@ -5,6 +5,9 @@
 # are copied verbatim from the .env and never printed. Every key is checked
 # before anything is written, so a missing one changes no file.
 #
+# A service with a template in hosts/<host>/bao-agent/templates/ is skipped:
+# its file is rendered from OpenBao by bao-agent (plan item 08, phase 7).
+#
 # Usage: split-env.sh <host> --check|--apply
 
 set -euo pipefail
@@ -24,6 +27,10 @@ FAIL=0
 
 for example in "$HOST_DIR"/env/*.env.example; do
   name="$(basename "$example" .example)"
+  if [ -f "$HOST_DIR/bao-agent/templates/$name.ctmpl" ]; then
+    echo "openbao $name"
+    continue
+  fi
   : > "$TMP/$name"
   while IFS= read -r key; do
     # last match wins, as in Compose

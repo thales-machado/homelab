@@ -1,0 +1,9 @@
+# bao-agent on zangetsu: its own secrets and the shared ones its services use.
+# Add a kv/shared/* entry here only when a zangetsu service needs it.
+path "kv/data/hosts/zangetsu/*" {
+  capabilities = ["read"]
+}
+
+path "kv/data/shared/admin" {
+  capabilities = ["read"]
+}

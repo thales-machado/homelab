@@ -1,0 +1,31 @@
+# OpenBao agent (plan item 08, phase 7): renders this host's
+# hosts/<host>/env/<service>.env files from OpenBao, the files the include's
+# env_file already reads. Rendered files stay on disk, so the host deploys and
+# boots with the last version when OpenBao is unreachable; only rotation stops.
+#
+# Logs in with this host's AppRole (terraform/openbao/hosts.tf). role_id and
+# secret_id are files under /opt/apps/bao-agent, written once by hand
+# (docs/services/openbao/README.md, "Docker hosts").
+#
+# Pinned like the server (k8s/argocd/applications/openbao.yaml): agent and
+# server move together, through Renovate, not Watchtower.
+services:
+  bao-agent:
+    image: quay.io/openbao/openbao:2.7.3
+    container_name: bao-agent
+    restart: unless-stopped
+    cpus: 0.25
+    mem_limit: 128m
+    pids_limit: 64
+    # keydrop: the env files belong to it, mode 600, as split-env.sh writes them.
+    user: "1000:1000"
+    command: ["bao", "agent", "-config=/config/agent.hcl"]
+    environment:
+      - TZ=${TZ}
+      - HOME=/tmp
+    volumes:
+      - /opt/homelab/hosts/${NODE_HOSTNAME}/bao-agent:/config:ro
+      - /opt/homelab/hosts/${NODE_HOSTNAME}/env:/env
+      - /opt/apps/bao-agent:/auth:ro
+    networks:
+      - cloudflare-net

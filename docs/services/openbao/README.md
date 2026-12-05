@@ -175,3 +175,51 @@ It asks for a token (console: `write auth/token/create policies=admin ttl=15m`)
 and writes a new version of the whole secret, so list every field. A rotated
 value reaches the cluster within an hour, or at once with
 `kubectl annotate externalsecret <name> -n <ns> force-sync=$(date +%s) --overwrite`.
+
+## Docker hosts (bao-agent)
+
+Each Docker host runs `bao-agent` (`docker/services/platform/security/bao-agent/`),
+which renders that host's `env/<service>.env` files from OpenBao: the same
+files the include's `env_file` reads, mode 600, owned by keydrop. Rendered
+files stay on disk, so a host deploys and boots with the last version when
+OpenBao is down; what stops is rotation.
+
+- **Login:** one AppRole per host in the `homelab` namespace
+  (`terraform/openbao/hosts.tf`), policy `host-<host>`: `kv/hosts/<host>/*` and
+  the `kv/shared/*` entries that host's services use. The secret_id does not
+  expire and is bound to the host's LAN address, so a copy elsewhere does not
+  log in. That works because the listener trusts `X-Forwarded-For` from the
+  Gateway (`cilium_host`, `10.60.0.52`, in the chart values).
+- **Config:** `hosts/<host>/bao-agent/agent.hcl` and one template per migrated
+  service in `hosts/<host>/bao-agent/templates/<service>.env.ctmpl`. A service
+  with a template is skipped by `scripts/setup/split-env.sh`.
+- **Bootstrap, once per host** (admin token in the UI console, values pasted
+  on the host, never in a chat):
+
+  ```bash
+  # console, namespace homelab
+  read auth/approle/role/<host>/role-id
+  write -f auth/approle/role/<host>/secret-id
+  # on the host
+  install -d -m 700 /opt/apps/bao-agent
+  printf '%s' '<role_id>'   > /opt/apps/bao-agent/role_id
+  printf '%s' '<secret_id>' > /opt/apps/bao-agent/secret_id
+  chmod 600 /opt/apps/bao-agent/*
+  sudo chown keydrop:keydrop /opt/homelab/hosts/<host>/env
+  ```
+
+  The `env/` directory must belong to keydrop: the agent writes through a
+  temporary file in it.
+
+### Moving a service to OpenBao
+
+1. Copy its values: `bash scripts/setup/openbao-put-from-env.sh hosts/<host>/<service> KEY=ENV_NAME ...`
+   (or a `shared/<name>` entry used by several services, added to the hosts'
+   policies).
+2. Add `templates/<service>.env.ctmpl` and its `template` block in `agent.hcl`.
+   The template must render the keys in the order of `env/<service>.env.example`,
+   so the file is byte-identical to the one `split-env.sh` wrote.
+3. After the deploy, compare: the file's hash must not change, and no container
+   is recreated.
+4. Remove the keys from the host's `.env` once no other service on that host
+   reads them (a `.env` key overrides the `env/` file).

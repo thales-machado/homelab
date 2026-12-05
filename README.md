@@ -60,6 +60,7 @@ not an oversight.
 | Service | Runtime | Host | Category |
 |---|---|---|---|
 | `autoheal` | docker | `urahara`, `zangetsu` | `platform` |
+| `bao-agent` | docker | `urahara` | `platform` |
 | `blackbox-exporter` | docker | `zangetsu` | `observability` |
 | `cadvisor` | docker | `urahara`, `zangetsu` | `observability` |
 | `cloudflared-agent` | docker | `zangetsu` | `platform` |
