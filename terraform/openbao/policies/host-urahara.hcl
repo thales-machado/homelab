@@ -15,3 +15,15 @@ path "kv/data/shared/db" {
 path "kv/data/shared/evolution-api" {
   capabilities = ["read"]
 }
+
+path "kv/data/shared/n8n-webhook" {
+  capabilities = ["read"]
+}
+
+path "kv/data/shared/watchtower" {
+  capabilities = ["read"]
+}
+
+path "kv/data/shared/watchtower-api" {
+  capabilities = ["read"]
+}

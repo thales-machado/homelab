@@ -87,3 +87,15 @@ template {
   destination = "/env/evolution-api.env"
   perms       = "0600"
 }
+
+template {
+  source      = "/config/templates/n8n.env.ctmpl"
+  destination = "/env/n8n.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/watchtower.env.ctmpl"
+  destination = "/env/watchtower.env"
+  perms       = "0600"
+}
