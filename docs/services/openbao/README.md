@@ -222,7 +222,9 @@ OpenBao is down; what stops is rotation.
 2. Add `templates/<service>.env.ctmpl` and its `template` block in `agent.hcl`.
    The template must render the keys in the order of `env/<service>.env.example`,
    so the file is byte-identical to the one `split-env.sh` wrote.
-3. After the deploy, compare: the file's hash must not change, and no container
-   is recreated.
+3. After the deploy, restart the host's agent (`docker restart bao-agent`): it
+   reads `agent.hcl` and the templates only at start, and the deploy does not
+   recreate it when only those files changed. Then compare: the file's hash
+   must not change, and no container is recreated.
 4. Remove the keys from the host's `.env` once no other service on that host
    reads them (a `.env` key overrides the `env/` file).
