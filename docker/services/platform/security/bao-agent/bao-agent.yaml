@@ -27,5 +27,8 @@ services:
       - /opt/homelab/hosts/${NODE_HOSTNAME}/bao-agent:/config:ro
       - /opt/homelab/hosts/${NODE_HOSTNAME}/env:/env
       - /opt/apps/bao-agent:/auth:ro
-    networks:
-      - cloudflare-net
+    # Host network: on urahara the seireitei Gateway address (192.168.15.241)
+    # is announced by the node itself, and a container on a Docker bridge there
+    # gets "no route to host" to it; the host's own stack reaches it. It also
+    # makes OpenBao see the host's LAN address, which the AppRole is bound to.
+    network_mode: host
