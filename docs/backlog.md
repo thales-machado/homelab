@@ -233,3 +233,16 @@ is shared by Terraform, DockFlare, Traefik (DNS-01) and the cfgate scripts, and
 cannot read its own policies. Terraform should get a dedicated token, scoped to
 what it manages, so a permission change for one consumer does not touch the
 others.
+
+## Pi-hole sync can run before the host has the new file (2026-12-04)
+
+`sync-pihole-dns.yaml` fires the n8n webhook on the same push that deploys the
+hosts, and `sync-pihole-dns.sh` reads `pihole-dns.yaml` from `/opt/homelab` on
+zangetsu. Nothing orders the two: on 40b3a3d the workflow succeeded in 9 s,
+before the checkout on zangetsu had the commit, and `bao.lan.thalespm.me` stayed
+missing until the script was run again by hand. Every new record has this race
+and the workflow reports green. The fix is an ordering guarantee, not a retry:
+either the sync reads the file at the pushed SHA (passed in the webhook payload
+and checked against `git rev-parse HEAD` on the host, failing if they differ),
+or the sync job moves into `ci.yaml` after the zangetsu deploy and waits for
+the host's HEAD to reach the SHA before triggering.

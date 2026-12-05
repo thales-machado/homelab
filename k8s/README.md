@@ -165,6 +165,17 @@ Gateway API v1.6.3 (standard channel); a version mismatch fails the operator on
 a kube-proxy-free cluster, which this one is. Order: CRDs, then `helm upgrade`,
 then restart `cilium-operator` and the `cilium` DaemonSet.
 
+**After the API server restarts, check that cilium-operator still reconciles
+Gateway API.** The operator restarts with it, and on 2026-12-04 its CRD check
+hit the API server while it was still down, logged `Failed to check GatewayAPI
+CRDs due to transient error, will retry`, and never retried. Routes that
+already existed kept serving, so nothing looked wrong; a new `HTTPRoute` got
+no status at all and its host answered 404. `kubectl -n kube-system logs
+deploy/cilium-operator | grep -i "reconcil"` should show Gateway activity after
+the restart; if it does not, `kubectl -n kube-system rollout restart
+deploy/cilium-operator` fixes it without dropping traffic (the agents carry the
+datapath).
+
 **A LoadBalancer address does not answer ICMP.** Cilium answers ARP for it and
 forwards only the ports the Service declares, so `ping` to `.241`-`.246` fails
 by design. Monitoring a cluster service with an ICMP check creates a permanent
