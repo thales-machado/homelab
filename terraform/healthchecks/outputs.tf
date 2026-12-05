@@ -2,6 +2,7 @@ output "ping_urls" {
   value = {
     sqlite_backup_zangetsu        = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.sqlite_backup_zangetsu.id}"
     n8n_backup_urahara            = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.n8n_backup_urahara.id}"
+    openbao_backup_urahara        = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.openbao_backup_urahara.id}"
     wolf_image_check              = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.wolf_image_check.id}"
     sqlite_backup_urahara         = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.sqlite_backup_urahara.id}"
     postgres_backup               = "https://healthchecks.lan.thalespm.me/ping/${healthchecksio_check.postgres_backup.id}"

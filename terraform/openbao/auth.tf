@@ -48,3 +48,16 @@ resource "vault_kubernetes_auth_backend_config" "seireitei" {
   backend         = vault_auth_backend.kubernetes.path
   kubernetes_host = "https://kubernetes.default.svc"
 }
+
+# The backup logs in with a token of this service account
+# (k8s/platform/openbao/backup.yaml), minted by kubectl on urahara for the run:
+# no secret is stored anywhere.
+resource "vault_kubernetes_auth_backend_role" "openbao_backup" {
+  backend                          = vault_auth_backend.kubernetes.path
+  role_name                        = "openbao-backup"
+  bound_service_account_names      = ["openbao-backup"]
+  bound_service_account_namespaces = ["openbao"]
+  token_policies                   = [vault_policy.raft_snapshot.name]
+  token_ttl                        = 300
+  token_max_ttl                    = 600
+}

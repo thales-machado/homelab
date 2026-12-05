@@ -7,7 +7,8 @@
 #   2. Restore: the db-backup/ folders from the latest snapshot of this host.
 #   3. Usable: newest SQLite snapshot per database passes PRAGMA integrity_check
 #      and has tables; newest Postgres dump per database is readable by
-#      pg_restore --list.
+#      pg_restore --list; newest OpenBao raft snapshot unpacks and matches its
+#      own SHA256SUMS.
 #   4. Fresh: the newest restored dump is younger than MAX_AGE_H hours, which
 #      catches "Restic ran but copied a dump that stopped being refreshed".
 #
@@ -78,12 +79,21 @@ for f in $(newest_per_db dump); do
     fail "dump ${f#"$WORK"}: pg_restore --list found no table data"
   fi
 done
-[ $((SQLITE_OK + DUMP_OK)) -gt 0 ] || fail "no database snapshot restored"
+SNAP_OK=0
+for f in $(newest_per_db snap); do
+  d="$(mktemp -d -p "$WORK")"
+  if tar -xzf "$f" -C "$d" 2>/dev/null && (cd "$d" && sha256sum -c SHA256SUMS >/dev/null 2>&1) && [ -s "$d/state.bin" ]; then
+    SNAP_OK=$((SNAP_OK + 1))
+  else
+    fail "raft snapshot ${f#"$WORK"}: does not unpack or checksums do not match"
+  fi
+done
+[ $((SQLITE_OK + DUMP_OK + SNAP_OK)) -gt 0 ] || fail "no database snapshot restored"
 
 echo "== 4/4 freshness"
-NEWEST="$(find "$WORK" -path '*/db-backup/*' \( -name '*.sqlite3' -o -name '*.dump' \) -exec stat -c '%Y' {} + | sort -n | tail -1)"
+NEWEST="$(find "$WORK" -path '*/db-backup/*' \( -name '*.sqlite3' -o -name '*.dump' -o -name '*.snap' \) -exec stat -c '%Y' {} + | sort -n | tail -1)"
 AGE_H=$(( ( $(date +%s) - ${NEWEST:-0} ) / 3600 ))
 [ "$AGE_H" -lt "$MAX_AGE_H" ] || fail "newest restored dump is ${AGE_H}h old (limit ${MAX_AGE_H}h)"
 
-echo "restore-test ${HOST_TAG}${WHERE}: snapshot ${SNAP}; check subset ${MONTH}/12; sqlite ok ${SQLITE_OK}; pg dumps ok ${DUMP_OK}; newest dump ${AGE_H}h old; result $([ $FAIL -eq 0 ] && echo OK || echo FAIL)"
+echo "restore-test ${HOST_TAG}${WHERE}: snapshot ${SNAP}; check subset ${MONTH}/12; sqlite ok ${SQLITE_OK}; pg dumps ok ${DUMP_OK}; raft snapshots ok ${SNAP_OK}; newest dump ${AGE_H}h old; result $([ $FAIL -eq 0 ] && echo OK || echo FAIL)"
 exit $FAIL

@@ -4,7 +4,7 @@ runtime: k8s
 host: urahara (seireitei)
 manifests: k8s/argocd/applications/openbao.yaml, k8s/platform/openbao/
 config: terraform/openbao/
-backup: none yet (raft snapshot is plan item 08, phase 5)
+backup: raft snapshot, DAG openbao-backup-urahara (docs/operations/backup.md)
 agent:
   restart: approval
   update: approval
@@ -102,3 +102,30 @@ Secret values are written with `bao kv put` (or the UI), never in a `.tf`.
 Audit devices are not in Terraform either: OpenBao refuses to create them
 through the API, so the `audit` stanza is in the chart values. It writes to
 stdout, which Alloy ships to Loki with the pod's logs.
+
+## Backup and restore
+
+Nightly at 02:38 the DAG `openbao-backup-urahara` runs
+`scripts/backup/backup-openbao.sh` on urahara: a raft snapshot through the API
+into `/opt/apps/openbao/db-backup/` (7 kept), which Restic copies at 02:45 and
+the off-site job copies to R2 on Sundays. The script logs in with a
+service-account token minted for the run (role `openbao-backup`, policy
+`raft-snapshot`); there is no stored credential.
+
+A snapshot is only useful with the unseal key: it is encrypted by the same
+Azure Key Vault key (`openbao-unseal`), which purge protection keeps for 90 days
+after any deletion. The recovery keys are the other half.
+
+Restore, into the running cluster (replaces everything written since the
+snapshot):
+
+```bash
+restic restore latest --host urahara --target /tmp/restore --include '/source/opt/apps/openbao/db-backup'
+bao login -method=userpass username=<ADMIN_USER>
+bao operator raft snapshot restore -force /tmp/restore/source/opt/apps/openbao/db-backup/openbao-<stamp>.snap
+```
+
+`-force` is needed because the snapshot's cluster id differs after a rebuild.
+On a cluster rebuilt from nothing: deploy the chart, `bao operator init`
+(throwaway keys), log in with that root token, restore, then use the original
+recovery keys and logins from the snapshot.

@@ -1,0 +1,25 @@
+name: openbao-backup-urahara
+group: backup-urahara
+tags: [urahara, db-dump]
+description: Nightly raft snapshot of OpenBao (seireitei on urahara) into /opt/apps/openbao/db-backup/, before Restic at 02:45. Runs on the host itself, not in a container, because it needs the host's kubectl to mint the service-account token it logs in with.
+
+schedule: "CRON_TZ=America/Sao_Paulo 38 2 * * *"
+
+steps:
+  - name: snapshot
+    retry_policy:
+      limit: 3
+      interval_sec: 300
+    action: ssh.run
+    with:
+      user: keydrop
+      host: 192.168.15.215
+      port: 22
+      key: /opt/homelab-ssh/id_ed25519
+      known_host_file: /opt/homelab-ssh/known_hosts
+      strict_host_key: true
+      shell: /bin/sh
+      command: >-
+        sh /opt/homelab/scripts/backup/backup-openbao.sh
+        && curl -fsS -o /dev/null http://192.168.15.214:8000/ping/HEALTHCHECK_ID
+        || { curl -fsS -o /dev/null http://192.168.15.214:8000/ping/HEALTHCHECK_ID/fail; exit 1; }

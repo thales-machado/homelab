@@ -1,0 +1,10 @@
+# Identity of the nightly raft snapshot (scripts/backup/backup-openbao.sh). No
+# pod runs as it: the script mints a short token with `kubectl create token`
+# and trades it for an OpenBao token through the kubernetes auth role
+# openbao-backup (terraform/openbao/auth.tf).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-backup
+  namespace: openbao
+automountServiceAccountToken: false

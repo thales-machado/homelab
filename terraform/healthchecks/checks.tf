@@ -24,6 +24,17 @@ resource "healthchecksio_check" "sqlite_backup_zangetsu" {
   channels = [data.healthchecksio_channel.homelab.id]
 }
 
+# Raft snapshot of OpenBao, taken on urahara before Restic (02:45) picks up
+# /opt/apps/openbao/db-backup/; docs/services/openbao/README.md.
+resource "healthchecksio_check" "openbao_backup_urahara" {
+  name     = "openbao-backup-urahara"
+  schedule = "38 2 * * *"
+  timezone = "America/Sao_Paulo"
+  grace    = 900
+  tags     = ["dagu", "backup"]
+  channels = [data.healthchecksio_channel.homelab.id]
+}
+
 resource "healthchecksio_check" "sqlite_backup_urahara" {
   name     = "sqlite-backup-urahara"
   schedule = "20 2 * * *"
