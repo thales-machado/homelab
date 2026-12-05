@@ -32,9 +32,17 @@ unset val
 
 read -rsp "OpenBao token: " token
 echo
+[ -n "$token" ] || { echo "no token given, nothing written" >&2; exit 1; }
 
-jq -c '{data: .}' <<<"$data" \
-  | curl -sf -K <(printf 'header = "X-Vault-Token: %s"\nheader = "X-Vault-Namespace: %s"\n' "$token" "$NS") \
-      --data @- "${ADDR}/v1/kv/data/${path}" \
-  | jq -r --arg p "$path" --arg n "$NS" '"\($n)/kv/\($p): version \(.data.version)"'
+resp=$(jq -c '{data: .}' <<<"$data" \
+  | curl -s -w '\n%{http_code}' \
+      -K <(printf 'header = "X-Vault-Token: %s"\nheader = "X-Vault-Namespace: %s"\n' "$token" "$NS") \
+      --data @- "${ADDR}/v1/kv/data/${path}")
 unset token data
+code="${resp##*$'\n'}"
+body="${resp%$'\n'*}"
+if [ "$code" != "200" ]; then
+  echo "write failed (HTTP ${code}): $(jq -r '.errors // [] | join("; ")' <<<"$body" 2>/dev/null) - expired token? nothing written" >&2
+  exit 1
+fi
+jq -r --arg p "$path" --arg n "$NS" '"\($n)/kv/\($p): version \(.data.version)"' <<<"$body"
