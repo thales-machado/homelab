@@ -21,5 +21,5 @@ steps:
       shell: /bin/sh
       command: >-
         sh /opt/homelab/scripts/backup/backup-openbao.sh
-        && curl -fsS -o /dev/null http://192.168.15.214:8000/ping/HEALTHCHECK_ID
-        || { curl -fsS -o /dev/null http://192.168.15.214:8000/ping/HEALTHCHECK_ID/fail; exit 1; }
+        && curl -fsS -o /dev/null http://192.168.15.214:8000/ping/9328af82-757a-4c79-a927-3b31bdd2efec
+        || { curl -fsS -o /dev/null http://192.168.15.214:8000/ping/9328af82-757a-4c79-a927-3b31bdd2efec/fail; exit 1; }
