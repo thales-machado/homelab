@@ -295,3 +295,14 @@ database secrets engine (in the `homelab` namespace), in this order:
 OpenBao runs in seireitei and must reach each Postgres: decide per database
 whether to publish its port to the cluster's node address only, and add it to
 the Cilium egress policy of the `openbao` namespace.
+
+## Uptime Kuma caches container IPs for an hour (2026-12-06)
+
+The Kuma image runs NSCD with `positive-time-to-live hosts 3600`. When a
+deploy recreates a container it often gets a new address on `cloudflare-net`,
+and Kuma keeps probing the old one: on 2026-12-06 Dozzle moved from
+`172.22.0.7` to `172.22.0.19` (blackbox-exporter took `.7`) and Kuma alerted
+`ECONNREFUSED 172.22.0.7:8080` while Dozzle answered fine, plus "Observability:
+Child inaccessible". Kuma 1.23 has a setting to turn NSCD off (Settings >
+General, key `nscd` in the `setting` table); `scripts/setup/setup-uptime-kuma.py`
+should set it, so the fix stays in code.

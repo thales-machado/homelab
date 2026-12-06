@@ -33,3 +33,13 @@ path "kv/data/shared/watchtower" {
 path "kv/data/shared/watchtower-api" {
   capabilities = ["read"]
 }
+
+# Shared before the segregation rule; to be split (docs/backlog.md).
+path "kv/data/shared/cloudflare" {
+  capabilities = ["read"]
+}
+
+# Shared before the segregation rule; to be split (docs/backlog.md).
+path "kv/data/shared/komodo-api" {
+  capabilities = ["read"]
+}

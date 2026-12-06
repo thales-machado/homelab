@@ -46,3 +46,57 @@ template {
   destination = "/env/watchtower.env"
   perms       = "0600"
 }
+
+template {
+  source      = "/config/templates/grafana.env.ctmpl"
+  destination = "/env/grafana.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/healthchecks.env.ctmpl"
+  destination = "/env/healthchecks.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/tailscale.env.ctmpl"
+  destination = "/env/tailscale.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/cloudflared-agent.env.ctmpl"
+  destination = "/env/cloudflared-agent.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/traefik.env.ctmpl"
+  destination = "/env/traefik.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/unpoller.env.ctmpl"
+  destination = "/env/unpoller.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/homepage.env.ctmpl"
+  destination = "/env/homepage.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/dockflare.env.ctmpl"
+  destination = "/env/dockflare.env"
+  perms       = "0600"
+}
+
+template {
+  source      = "/config/templates/vaultwarden.env.ctmpl"
+  destination = "/env/vaultwarden.env"
+  perms       = "0600"
+}
