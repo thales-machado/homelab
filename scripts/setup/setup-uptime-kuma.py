@@ -54,6 +54,9 @@ MONITORS = [
 
     # --- Security ---
     ("Vaultwarden",      "https://vaultwarden.thalespm.me", "Security",  120),
+    # sys/health answers 200 only when initialized, unsealed and active: a
+    # sealed OpenBao (Azure unreachable at boot) is 503 and alerts.
+    ("OpenBao",          "https://bao.lan.thalespm.me/v1/sys/health", "Security", 60),
 
     # --- Automation ---
     ("N8N",              "http://192.168.15.215:8097/healthz", "Automation", 60),
@@ -131,6 +134,7 @@ DOCKER_HOSTS = {
 DOCKER_MONITORS = {
     "zangetsu": [
         "autoheal",
+        "bao-agent",
         "docker-socket-proxy",
         "dockflare-redis",
         # the VIP keeps answering from urahara if this one dies: silent loss of HA
@@ -143,6 +147,7 @@ DOCKER_MONITORS = {
     ],
     "urahara": [
         "autoheal",
+        "bao-agent",
         "dockflare-agent",
         "dockflare-agent-tunnel",
         "dozzle-agent",

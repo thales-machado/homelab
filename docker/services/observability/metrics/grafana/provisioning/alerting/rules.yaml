@@ -490,6 +490,46 @@ groups:
             severity: warning
             shortname: RESTART
           isPaused: false
+        - uid: bao-agent-errors
+          title: bao-agent cannot read OpenBao
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: efswmxbcxua68c
+              model:
+                queryType: instant
+                # The env/ files stay on disk, so services keep running; what
+                # stops is rotation. Login refused (CIDR, revoked secret_id),
+                # a path the policy does not allow, or OpenBao unreachable.
+                expr: 'sum by (host) (count_over_time({container="bao-agent"} |= "[ERROR]" [30m]))'
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 15m
+          annotations:
+            summary: '[{{ $labels.host }}] - bao-agent logging errors for 15min: env files are not being refreshed from OpenBao - docs/operations/secrets.md'
+          labels:
+            severity: warning
+            shortname: OPENBAO
+          isPaused: false
         - uid: nebula-sync-failed
           title: Nebula Sync has not completed (Pi-hole replica)
           condition: C
