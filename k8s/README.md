@@ -13,6 +13,16 @@ upgrade silently reverts it. Run the second phase after the first has settled:
 rewriting the etcd manifest restarts etcd, and the upload phase fails with
 `context deadline exceeded` if it runs while the API server has no etcd.
 
+**Restarting the API server is followed by a cilium-operator restart, always.**
+`kubeadm init phase control-plane apiserver` (or anything that rewrites the
+static manifest) also restarts cilium-operator, and on 2026-12-04 its Gateway
+API controller came back without reconciling new routes (see "After the API
+server restarts" below; v1.20.5 retries CRD discovery for 30 s, so the cause is
+elsewhere and is not fixed upstream yet). So the procedure is: apply the phase,
+wait for `kubectl get --raw /readyz`, then
+`kubectl -n kube-system rollout restart deploy/cilium-operator` and confirm an
+`HTTPRoute` still shows `Accepted`. Recheck when Cilium is upgraded.
+
 The file carries no leading `---`. kubeadm splits on the separator and a
 comment-only first document fails with "kind and apiVersion is mandatory".
 `extraArgs` is a list of `name`/`value` pairs in `v1beta4`, not a map.

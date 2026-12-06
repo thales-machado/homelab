@@ -103,7 +103,9 @@ Secret values are written with `bao kv put` (or the UI), never in a `.tf`.
 
 Audit devices are not in Terraform either: OpenBao refuses to create them
 through the API, so the `audit` stanza is in the chart values. It writes to
-stdout, which Alloy ships to Loki with the pod's logs.
+stdout, which Alloy ships to Loki with the pod's logs. Loki keeps the
+`openbao` namespace for a year (`retention_stream` in the Loki config), against
+15 days for everything else.
 
 ## Backup and restore
 
@@ -197,9 +199,12 @@ OpenBao is down; what stops is rotation.
 - **Login:** one AppRole per host in the `homelab` namespace
   (`terraform/openbao/hosts.tf`), policy `host-<host>`: `kv/hosts/<host>/*` and
   the `kv/shared/*` entries that host's services use. The secret_id does not
-  expire and is bound to the host's LAN address, so a copy elsewhere does not
-  log in. That works because the listener trusts `X-Forwarded-For` from the
-  Gateway (`cilium_host`, `10.60.0.52`, in the chart values).
+  expire and is not bound to any address: no login depends on a fixed IP (the
+  host's or the Gateway's), so renumbering the LAN or the cluster breaks
+  nothing. What protects it instead: mode 600 in `/opt/apps/bao-agent/`, left
+  out of Restic (`scripts/backup/restic-excludes.txt`), a 1 h token with a
+  per-host policy, the audit log kept a year, and rotation (below). Reading it
+  already requires what reading the rendered `env/` files requires.
 - **Config:** `hosts/<host>/bao-agent/agent.hcl` and one template per migrated
   service in `hosts/<host>/bao-agent/templates/<service>.env.ctmpl`. A service
   with a template is skipped by `scripts/setup/split-env.sh`.
@@ -223,6 +228,25 @@ OpenBao is down; what stops is rotation.
 
   The `env/` directory must belong to keydrop: the agent writes through a
   temporary file in it.
+
+### Rotating a host's secret_id
+
+Yearly, and at once if a copy may have leaked (a backup, a disk, a log). No
+service stops: the rendered `env/` files stay while the agent logs in again.
+
+```bash
+# console, namespace homelab: the accessors of the secret_ids in use
+list auth/approle/role/<host>/secret-id
+write -f auth/approle/role/<host>/secret-id                 # the new one
+# on the host
+printf '%s' '<secret_id>' > /opt/apps/bao-agent/secret_id   # stays mode 600
+docker restart bao-agent                                    # then: docker logs bao-agent
+# console, once the log shows a successful login: each old accessor
+write auth/approle/role/<host>/secret-id-accessor/destroy secret_id_accessor=<accessor>
+```
+
+Leak with no time to wait: destroy the accessors first; the agent keeps its
+current token for up to an hour, and the files stay.
 
 ### Moving a service to OpenBao
 

@@ -46,3 +46,10 @@ limits_config:
   ingestion_rate_mb: 4
   ingestion_burst_size_mb: 6
   retention_period: 15d
+  # OpenBao's audit log (every request, values HMAC'd) is the record of who read
+  # which secret: kept a year. Around 30 MB a day before compression, mostly
+  # the agents' and External Secrets' reads; docs/services/openbao/README.md.
+  retention_stream:
+    - selector: '{namespace="openbao"}'
+      priority: 1
+      period: 365d

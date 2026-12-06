@@ -61,7 +61,7 @@ agent.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Kuma "OpenBao" down, `sys/health` 503 | sealed: Azure Key Vault or Entra unreachable at start, or the OIDC issuer | check `kubectl -n openbao logs openbao-0`; `AADSTS50166` = Cloudflare blocks the JWKS fetch (geo rule); services keep running on their env files |
-| Alert `bao-agent cannot read OpenBao` | login refused or path denied | `docker logs bao-agent`. `CIDR` = the host's address or the Gateway's `cilium_host` changed (`x_forwarded_for_authorized_addrs`); `permission denied` = path missing from the host policy; `invalid secret id` = new secret_id (bootstrap) |
+| Alert `bao-agent cannot read OpenBao` | login refused or path denied | `docker logs bao-agent`. `permission denied` = path missing from the host policy; `invalid secret id` = secret_id destroyed or replaced: write the current one (rotation, services/openbao) |
 | A deploy fails with `env file ... not found` | an include points at an `env/` file the host does not have | create it (`split-env.sh` or the agent) before pushing |
 | `ExternalSecret` `SecretSyncedError` | store not ready, path or policy | `kubectl describe externalsecret`, `kubectl get secretstore -A` |
 | Need root (lost admin, broken policy) | | recovery keys + `bao operator generate-root`, by Thales only |
