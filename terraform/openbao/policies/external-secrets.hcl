@@ -5,7 +5,7 @@ path "kv/data/seireitei/*" {
   capabilities = ["read"]
 }
 
-# Shared before the segregation rule; to be split (docs/backlog.md).
+# The single homelab Cloudflare token, by decision (docs/conventions/env.md).
 path "kv/data/shared/cloudflare" {
   capabilities = ["read"]
 }

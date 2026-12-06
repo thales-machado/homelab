@@ -34,12 +34,23 @@ path "kv/data/shared/watchtower-api" {
   capabilities = ["read"]
 }
 
-# Shared before the segregation rule; to be split (docs/backlog.md).
+# The single homelab Cloudflare token, by decision (docs/conventions/env.md).
 path "kv/data/shared/cloudflare" {
   capabilities = ["read"]
 }
 
 # Shared before the segregation rule; to be split (docs/backlog.md).
 path "kv/data/shared/komodo-api" {
+  capabilities = ["read"]
+}
+
+# urahara's database credentials, for the jobs on zangetsu that reach those
+# databases over the network: postgres-backup and postgres-exporter
+# (templates ops-postgres.env and postgres_exporter.yml).
+path "kv/data/hosts/urahara/paperless-ngx" {
+  capabilities = ["read"]
+}
+
+path "kv/data/hosts/urahara/evolution-api" {
   capabilities = ["read"]
 }

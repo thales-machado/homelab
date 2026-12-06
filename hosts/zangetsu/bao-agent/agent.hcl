@@ -100,3 +100,17 @@ template {
   destination = "/env/vaultwarden.env"
   perms       = "0600"
 }
+
+template {
+  source      = "/config/templates/ops-postgres.env.ctmpl"
+  destination = "/env/ops-postgres.env"
+  perms       = "0600"
+}
+
+# Read by the postgres-exporter container, which runs as nobody: world-readable
+# inside a keydrop-owned directory, as the file rendered by hand before it was.
+template {
+  source      = "/config/templates/postgres_exporter.yml.ctmpl"
+  destination = "/out/postgres-exporter/postgres_exporter.yml"
+  perms       = "0644"
+}

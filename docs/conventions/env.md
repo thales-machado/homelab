@@ -35,7 +35,11 @@ exception and needs one of these reasons:
   Grafana signs with, a host's Watchtower API token that Homepage reads.
 
 Anything that can be issued per consumer is never shared: database users and
-passwords, Cloudflare and GitHub tokens, Docker Hub tokens. Each consumer gets
+passwords, GitHub and Docker Hub tokens. **Exception, by decision of Thales
+(2026-12-06): Cloudflare uses one homelab token** (`kv/shared/cloudflare`,
+`CF_API_TOKEN`, named `homelab-cloudflared` in the dashboard) for Terraform,
+DockFlare, Traefik, cert-manager and cfgate; a new need gets a permission on
+that token, not a new token. Each consumer gets
 its own, even when today's `.env` reuses one value. A secret that was shared
 before this rule is listed in `docs/backlog.md` until it is split. A new
 `kv/shared/*` entry names its reason in the host policies that read it

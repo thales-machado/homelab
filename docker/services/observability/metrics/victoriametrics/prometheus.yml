@@ -16,7 +16,7 @@ scrape_configs:
           host: urahara
 
   # Multi-target through /probe (auth_modules in postgres_exporter.yml, from
-  # scripts/setup/setup-postgres-exporter-config.sh) - comma-separated DSNs
+  # hosts/zangetsu/bao-agent/templates/postgres_exporter.yml.ctmpl) - comma-separated DSNs
   # only exposed the first database's collectors, no "server" label.
   - job_name: "postgres-exporter"
     metrics_path: /probe

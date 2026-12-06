@@ -222,17 +222,11 @@ tokens, Worker routes) should be imported with `import` blocks and kept there,
 so a change shows up in `tf cloudflare plan` instead of only in the dashboard.
 Start by listing what exists per zone (`thalespm.me` first) and per account,
 then import subject by subject following `docs/operations/terraform.md`.
-The WAF custom rules come first: "Geo Block - Outside Brazil" (blocks
-`ip.src.country ne "BR"`, with an exception for `oidc.thalespm.me`, which
-Microsoft Entra must reach from Azure to validate seireitei tokens) and
-"Skip - Stone PIX Webhook". Free plan allows few custom rules: extend existing
-expressions rather than adding rules.
+The WAF custom rules are done (`terraform/cloudflare/waf.tf`, 2026-12-06).
 
-Related: `CF_API_TOKEN` on zangetsu (token id `27f9a14c25d78dd72b65602e6975a50d`)
-is shared by Terraform, DockFlare, Traefik (DNS-01) and the cfgate scripts, and
-cannot read its own policies. Terraform should get a dedicated token, scoped to
-what it manages, so a permission change for one consumer does not touch the
-others.
+`CF_API_TOKEN` (`homelab-cloudflared`, id `27f9a14c25d78dd72b65602e6975a50d`)
+is the single homelab token by decision (docs/conventions/env.md); importing a
+new resource type may need one more permission on it.
 
 ## Pi-hole sync can run before the host has the new file (2026-12-04)
 
@@ -267,9 +261,6 @@ the admin login and single-issue service credentials. These came from the old
 provider, then the old one revoked:
 
 - `kv/shared/db`: see the entry above (immich, tandoor, komodo).
-- `kv/shared/cloudflare` (`CF_API_TOKEN`): cert-manager, cfgate, Traefik
-  (DNS-01), DockFlare and Terraform share one broad token. One scoped token
-  each; Terraform's is the entry "Cloudflare config made by hand".
 - `kv/shared/watchtower` `dockerhub_pat`: one Docker Hub token per host.
 - `kv/shared/komodo-api`: Homepage (zangetsu) and the thalesmachado-net site
   (seireitei) use the same Komodo API key; Komodo issues one key per consumer.

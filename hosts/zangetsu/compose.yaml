@@ -56,4 +56,5 @@ include:
     env_file: env/vaultwarden.env
   - path: ../../docker/services/utilities/homepage/homepage.yaml
     env_file: env/homepage.env
+  - bao-agent-outputs.yaml
   - watchtower-hostname.yaml

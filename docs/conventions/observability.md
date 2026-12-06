@@ -2,7 +2,7 @@
 
 Metrics: VictoriaMetrics (Prometheus-compatible, viewed through Grafana). Logs: Grafana Alloy (River syntax, not YAML) → Loki, 15-day retention.
 
-`postgres-exporter` monitors every Postgres from one container in multi-target mode (`metrics_path: /probe` + `auth_modules`, rendered by `scripts/setup/setup-postgres-exporter-config.sh`). `DATA_SOURCE_NAME` with comma-separated DSNs is not used: it only reported the first DSN, with no label to tell them apart. A new Postgres gets a new `auth_module` plus a target in `prometheus.yml` (job `postgres-exporter`), never a new exporter container.
+`postgres-exporter` monitors every Postgres from one container in multi-target mode (`metrics_path: /probe` + `auth_modules`, rendered by bao-agent from `hosts/zangetsu/bao-agent/templates/postgres_exporter.yml.ctmpl`). `DATA_SOURCE_NAME` with comma-separated DSNs is not used: it only reported the first DSN, with no label to tell them apart. A new Postgres gets a new `auth_module` plus a target in `prometheus.yml` (job `postgres-exporter`), never a new exporter container.
 
 **Mandatory checklist when adding or removing a service** (this prevents silent monitoring gaps; before it existed, an alert stayed dead for months on a removed container and about ten services were never monitored):
 

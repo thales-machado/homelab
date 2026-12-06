@@ -1,0 +1,7 @@
+# zangetsu-only override for bao-agent: directories outside env/ that it
+# renders into (bao-agent.yaml is host-agnostic). Listed after it in include:,
+# so the volume list merges.
+services:
+  bao-agent:
+    volumes:
+      - /opt/apps/postgres-exporter:/out/postgres-exporter

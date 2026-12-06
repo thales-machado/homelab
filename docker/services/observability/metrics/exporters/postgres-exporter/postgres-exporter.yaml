@@ -12,9 +12,12 @@ services:
     # job "postgres-exporter") - comma-separated DSNs only exposed the first
     # database's collectors, with no "server" label to tell them apart.
     command:
-      - --config.file=/etc/postgres_exporter.yml
+      - --config.file=/etc/postgres-exporter/postgres_exporter.yml
     volumes:
-      - /opt/apps/postgres-exporter/postgres_exporter.yml:/etc/postgres_exporter.yml:ro
+      # Rendered by bao-agent (hosts/zangetsu/bao-agent/templates/). A directory,
+      # not the file: a re-render replaces the file, which a single-file bind
+      # mount would never show.
+      - /opt/apps/postgres-exporter:/etc/postgres-exporter:ro
     labels:
       com.centurylinklabs.watchtower.enable: "true"
     networks:

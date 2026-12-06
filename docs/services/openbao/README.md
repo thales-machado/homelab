@@ -35,8 +35,8 @@ static credential exists. A restart unseals in about a second, logging
   ever changes, update them and apply, or unseal fails.**
 - **The Cloudflare WAF exception.** Entra ID fetches the JWKS from Azure
   datacenters outside Brazil; the zone's "Geo Block - Outside Brazil" rule
-  excludes `oidc.thalespm.me`. Without it: `AADSTS50166 Request to External
-  OIDC endpoint failed`.
+  (`terraform/cloudflare/waf.tf`) excludes `oidc.thalespm.me`. Without it:
+  `AADSTS50166 Request to External OIDC endpoint failed`.
 - **The KMS plugin.** OpenBao 2.7 has no built-in Azure seal; the official
   plugin `openbao-plugin-kms-azure` is pinned by digest in the chart values and
   cached on the data volume (`/openbao/data/plugins`), so a restart does not
