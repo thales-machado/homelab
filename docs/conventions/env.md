@@ -11,8 +11,8 @@ include:
 ```
 
 - The include's `env_file` only feeds `${VAR}` interpolation of that fragment. A container gets a variable only if its own `environment:` lists it. Never `env_file: ${HOMELAB_ENV}` in a service.
-- `env/<service>.env.example` (committed, no values) lists the keys. `scripts/setup/split-env.sh <host> --check|--apply` generates the real files from the host's `.env`. A missing file fails the whole deploy: generate it before pushing.
-- A key in the host's `.env` overrides the same key in `env/<service>.env`. The `.env` keeps `TZ` and what scripts, DAGs and the Komodo projects read.
+- `env/<service>.env.example` (committed, no values) lists the keys. **Who writes the real file**: for a service with a secret, `bao-agent` renders it from OpenBao (template in `hosts/<host>/bao-agent/templates/<service>.env.ctmpl`, see [operations/secrets.md](../operations/secrets.md)); for a config-only service, `scripts/setup/split-env.sh <host> --check|--apply` copies it from the host's `.env` and skips any service that has a template. A missing file fails the whole deploy: create it before pushing.
+- A key in the host's `.env` overrides the same key in `env/<service>.env`. The `.env` keeps only the "ops env": `TZ` and what scripts, DAGs, Terraform and the Komodo projects read. A service secret never goes there.
 - n8n: a workflow that reads `$env.X` needs X in n8n's `environment:`.
 
 - `HOMELAB_ENV` is set per host in `/etc/environment` and points to `/opt/homelab/hosts/<host>/.env`.

@@ -33,8 +33,10 @@ repository. Keep this file short: details live in `docs/` (start at `docs/README
   session opened from Thales's workstation (WSL or PowerShell). Never SSH from
   one host to another (`ssh urahara` typed on zangetsu, or the reverse). The
   only host-to-host SSH is Dagu's `ssh.run` (docs/operations/backup.md).
-- **Secrets**: never print a value. Real `.env` lives only on the host; refer to
-  a variable as `${NAME}`. Never write a secret to the repo, a doc or a chat.
+- **Secrets**: never print a value. Service secrets live in OpenBao and reach
+  hosts and the cluster through `bao-agent` and External Secrets; the host
+  `.env` keeps only the ops env (`docs/operations/secrets.md`). Refer to a
+  variable as `${NAME}`. Never write a secret to the repo, a doc or a chat.
 - **Destructive or irreversible actions** (delete data, drop volumes, reboot,
   change mounts, prune) always need approval, whatever a runbook says.
 - **Context stays in the repo**: a decision, an incident or a procedure is

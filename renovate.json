@@ -1,11 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "timezone": "America/Sao_Paulo",
   "branchPrefix": "renovate/",
-  "labels": ["renovate", "homelab"],
+  "labels": [
+    "renovate",
+    "homelab"
+  ],
   "dependencyDashboard": true,
-  "enabledManagers": ["docker-compose"],
+  "enabledManagers": [
+    "docker-compose",
+    "argocd",
+    "custom.regex"
+  ],
   "docker-compose": {
     "managerFilePatterns": [
       "/(^|/)docker/services/.+\\.yaml$/"
@@ -14,20 +23,49 @@
   "ignorePaths": [],
   "packageRules": [
     {
-      "matchManagers": ["docker-compose"],
-      "matchUpdateTypes": ["patch"],
+      "description": "OpenBao server (chart) and bao-agent (image) move together: one PR, never automerged",
+      "matchPackageNames": [
+        "openbao",
+        "quay.io/openbao/openbao",
+        "ghcr.io/openbao/openbao-plugin-kms-azure"
+      ],
+      "groupName": "openbao",
+      "automerge": false
+    },
+    {
+      "description": "Cluster charts (Argo CD Applications): never automerged, a sync reaches production",
+      "matchManagers": [
+        "argocd"
+      ],
+      "automerge": false
+    },
+    {
+      "matchManagers": [
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
       "automerge": true,
       "automergeType": "pr"
     },
     {
-      "matchManagers": ["docker-compose"],
-      "matchUpdateTypes": ["minor"],
+      "matchManagers": [
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
       "groupName": "docker minor updates",
       "automerge": false
     },
     {
-      "matchManagers": ["docker-compose"],
-      "matchUpdateTypes": ["major"],
+      "matchManagers": [
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "groupName": "docker major updates",
       "automerge": false
     },
@@ -43,20 +81,46 @@
     },
     {
       "description": "Travar major version — postgres 16, redis 7, caddy 2, alpine 3.20",
-      "matchPackageNames": ["postgres"],
+      "matchPackageNames": [
+        "postgres"
+      ],
       "allowedVersions": "<17"
     },
     {
-      "matchPackageNames": ["redis"],
+      "matchPackageNames": [
+        "redis"
+      ],
       "allowedVersions": "<8"
     },
     {
-      "matchPackageNames": ["caddy"],
+      "matchPackageNames": [
+        "caddy"
+      ],
       "allowedVersions": "<3"
     },
     {
-      "matchPackageNames": ["alpine"],
+      "matchPackageNames": [
+        "alpine"
+      ],
       "allowedVersions": "<3.21"
+    }
+  ],
+  "argocd": {
+    "managerFilePatterns": [
+      "/(^|/)k8s/argocd/applications/.+\\.yaml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "OpenBao KMS plugin image pinned by tag and digest inside the chart values (HCL string)",
+      "managerFilePatterns": [
+        "/(^|/)k8s/argocd/applications/openbao\\.yaml$/"
+      ],
+      "matchStrings": [
+        "image\\s*=\\s*\"(?<depName>ghcr\\.io/openbao/openbao-plugin-kms-azure):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
+      ],
+      "datasourceTemplate": "docker"
     }
   ]
 }

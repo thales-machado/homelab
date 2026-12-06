@@ -24,7 +24,7 @@ path "kv/data/shared/n8n-webhook" {
   capabilities = ["read"]
 }
 
-# Notification URL and e-mail; the Docker Hub token is to be split per host (docs/backlog.md).
+# Notification URL; the Docker Hub token is to be split per host (docs/backlog.md).
 path "kv/data/shared/watchtower" {
   capabilities = ["read"]
 }
