@@ -64,8 +64,8 @@ a new one is generated from the keys only when nothing else can fix things.
   Terraform state; the identity that carries the `admin` policy, and the MFA,
   are in Terraform. The username is `ADMIN_USER` from the zangetsu `.env`.
 - **Pods:** the `kubernetes` auth method, reviewing tokens with OpenBao's own
-  service account: in root for `openbao-backup`, in `homelab` for
-  `external-secrets` (below).
+  service account: in root for `openbao-backup`, in `homelab` one `eso-<ns>`
+  role per cluster namespace (below).
 
 ### First login (bootstrap, once)
 
@@ -87,15 +87,15 @@ The second command returns a `barcode` (base64 PNG) and a `url`
 ## Running Terraform
 
 `tf openbao plan|apply` on zangetsu, like the other projects
-(`docs/operations/terraform.md`). It needs `OPENBAO_TF_TOKEN` in the zangetsu
-`.env`, whose value is **not kept there**: the line stays as `OPENBAO_TF_TOKEN=`,
-and a human logs in, pastes a short token after the `=`, runs `tf` and empties
-it again. With the value empty, `tf openbao` stops with a message pointing here.
+(`docs/operations/terraform.md`). It needs an admin token, taken in this order:
+`BAO_TOKEN` in the caller's environment, `OPENBAO_TF_TOKEN` in the zangetsu
+`.env` (only for runs without a terminal, such as an agent's; empty it after),
+or asked for at the prompt, which leaves nothing on disk.
 
 ```bash
-bao login -method=userpass username=<ADMIN_USER>           # asks for the TOTP code
-bao token create -policy=admin -ttl=1h -explicit-max-ttl=2h -field=token
-# paste it after OPENBAO_TF_TOKEN= in /opt/homelab/hosts/zangetsu/.env, run tf, empty it again
+bao login -method=userpass username=<ADMIN_USER>           # or the UI console:
+bao token create -policy=admin -ttl=1h -field=token         # write auth/token/create policies=admin ttl=1h
+ssh -t keydrop@192.168.15.214 'bash -ic "tf openbao plan"'  # paste it when asked
 ```
 
 Only configuration lives in Terraform: mounts, auth methods, policies, MFA.
@@ -147,13 +147,14 @@ work) gets a namespace of its own and sees nothing of this one.
 ## Kubernetes Secrets (External Secrets)
 
 The cluster's Secrets come from here through the External Secrets Operator
-(`k8s/argocd/applications/external-secrets.yaml`). One `ClusterSecretStore`
-named `openbao` (`k8s/platform/external-secrets/`) logs in to the `homelab`
-namespace with the controller's service account (role `external-secrets`); its policy reads `kv/seireitei/*`
-and, entry by entry, the `kv/shared/*` secrets the cluster also uses
-(`terraform/openbao/policies/external-secrets.hcl`). Each app declares an
-`ExternalSecret` next to its manifests; the controller refreshes every hour and
-keeps the last Secret if OpenBao is down.
+(`k8s/argocd/applications/external-secrets.yaml`). Every namespace that needs
+one has its own `SecretStore` named `openbao` and service account
+`openbao-reader` (`secret-store.yaml` next to its manifests), which log in to
+the `homelab` namespace with the role `eso-<namespace>`. Its policy
+(`terraform/openbao/policies/eso-<namespace>.hcl`) reads only what that
+namespace consumes, so one namespace cannot read another's secrets. A new
+namespace adds itself to `local.eso_namespaces` and gets a policy file. The
+controller refreshes every hour and keeps the last Secret if OpenBao is down.
 
 | Kubernetes Secret | OpenBao | Fields |
 |---|---|---|
@@ -165,7 +166,8 @@ Argo CD's own login is the exception and stays in
 `scripts/setup/setup-k8s-secrets.sh`: the tool that repairs the cluster cannot
 depend on a service it deploys.
 
-Writing a value from a host's `.env` without printing it:
+Writing a value without printing it, from a host's `.env` or, with `-`, asked
+for (a new secret never needs to pass through the `.env`):
 
 ```bash
 bash scripts/setup/openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
@@ -230,9 +232,9 @@ OpenBao is down; what stops is rotation.
 2. Add `templates/<service>.env.ctmpl` and its `template` block in `agent.hcl`.
    The template must render the keys in the order of `env/<service>.env.example`,
    so the file is byte-identical to the one `split-env.sh` wrote.
-3. After the deploy, restart the host's agent (`docker restart bao-agent`): it
-   reads `agent.hcl` and the templates only at start, and the deploy does not
-   recreate it when only those files changed. Then compare: the file's hash
-   must not change, and no container is recreated.
+3. After the deploy, wait up to a minute: `run.sh` restarts the agent process
+   when `agent.hcl` or a template changes (`docker logs bao-agent | grep
+   run.sh`). Then compare: the file's hash must not change, and no container is
+   recreated.
 4. Remove the keys from the host's `.env` once no other service on that host
    reads them (a `.env` key overrides the `env/` file).

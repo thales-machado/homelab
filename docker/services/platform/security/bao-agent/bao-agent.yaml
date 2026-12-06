@@ -19,11 +19,13 @@ services:
     pids_limit: 64
     # keydrop: the env files belong to it, mode 600, as split-env.sh writes them.
     user: "1000:1000"
-    command: ["bao", "agent", "-config=/config/agent.hcl"]
+    # run.sh restarts the agent when agent.hcl or a template changes on disk.
+    command: ["sh", "/run.sh"]
     environment:
       - TZ=${TZ}
       - HOME=/tmp
     volumes:
+      - /opt/homelab/docker/services/platform/security/bao-agent/run.sh:/run.sh:ro
       - /opt/homelab/hosts/${NODE_HOSTNAME}/bao-agent:/config:ro
       - /opt/homelab/hosts/${NODE_HOSTNAME}/env:/env
       - /opt/apps/bao-agent:/auth:ro

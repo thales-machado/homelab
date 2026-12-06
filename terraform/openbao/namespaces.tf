@@ -29,21 +29,24 @@ resource "vault_kubernetes_auth_backend_config" "homelab_seireitei" {
   kubernetes_host = "https://kubernetes.default.svc"
 }
 
-resource "vault_policy" "homelab_external_secrets" {
+# One role per namespace: the namespace's SecretStore (k8s, next to its
+# ExternalSecrets) logs in with that namespace's service account
+# "openbao-reader", and the role's policy covers only what it consumes.
+resource "vault_policy" "homelab_eso" {
+  for_each  = local.eso_namespaces
   namespace = vault_namespace.homelab.path
-  name      = "external-secrets"
-  policy    = file("${path.module}/policies/external-secrets.hcl")
+  name      = "eso-${each.key}"
+  policy    = file("${path.module}/policies/eso-${each.key}.hcl")
 }
 
-# The External Secrets controller (k8s/argocd/applications/external-secrets.yaml)
-# logs in with its own service account, named by the ClusterSecretStore.
-resource "vault_kubernetes_auth_backend_role" "homelab_external_secrets" {
+resource "vault_kubernetes_auth_backend_role" "homelab_eso" {
+  for_each                         = local.eso_namespaces
   namespace                        = vault_namespace.homelab.path
   backend                          = vault_auth_backend.homelab_kubernetes.path
-  role_name                        = "external-secrets"
-  bound_service_account_names      = ["external-secrets"]
-  bound_service_account_namespaces = ["external-secrets"]
-  token_policies                   = [vault_policy.homelab_external_secrets.name]
+  role_name                        = "eso-${each.key}"
+  bound_service_account_names      = ["openbao-reader"]
+  bound_service_account_namespaces = [each.key]
+  token_policies                   = [vault_policy.homelab_eso[each.key].name]
   token_ttl                        = 900
   token_max_ttl                    = 3600
 }

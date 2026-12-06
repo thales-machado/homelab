@@ -66,3 +66,8 @@
 # starved etcd in PM-0010. /var/lib/etcd is already out of scope: Restic only
 # reads /opt and /etc.
 /source/opt/seireitei/*
+
+# bao-agent's AppRole role_id and secret_id: a credential, bound to the host's
+# address, that has no business in an off-site copy. The bootstrap recreates it
+# (docs/services/openbao/README.md, "Docker hosts").
+/source/opt/apps/bao-agent

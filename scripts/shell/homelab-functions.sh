@@ -77,11 +77,15 @@ tf() {
               -e "ARM_CLIENT_CERTIFICATE_PASSWORD=$(grep '^AZURE_TF_CERT_PASSWORD=' "$envf" | cut -d= -f2-)"
               -v "$cert:/run/secrets/azure-tf.pfx:ro") ;;
     openbao)
-      # A short-lived admin token a human writes to the .env before a run and
-      # removes after; docs/services/openbao/README.md.
-      local token
-      token=$(grep '^OPENBAO_TF_TOKEN=' "$envf" | cut -d= -f2-)
-      [ -n "$token" ] || { echo "tf: OPENBAO_TF_TOKEN empty in $envf (see docs/services/openbao/README.md)" >&2; return 1; }
+      # A short-lived admin token: from BAO_TOKEN in the caller's environment,
+      # else OPENBAO_TF_TOKEN in the .env (for runs without a terminal), else
+      # asked for, so nothing is written to disk; docs/services/openbao/README.md.
+      local token="${BAO_TOKEN:-}"
+      [ -n "$token" ] || token=$(grep '^OPENBAO_TF_TOKEN=' "$envf" | cut -d= -f2-)
+      if [ -z "$token" ] && [ -t 0 ]; then
+        read -rsp "OpenBao token: " token; echo
+      fi
+      [ -n "$token" ] || { echo "tf: no OpenBao token (BAO_TOKEN, OPENBAO_TF_TOKEN or a terminal; see docs/services/openbao/README.md)" >&2; return 1; }
       extra+=(-e "VAULT_ADDR=https://bao.lan.thalespm.me"
               -e "VAULT_TOKEN=$token"
               -e "TF_VAR_admin_username=$(grep '^ADMIN_USER=' "$envf" | cut -d= -f2-)") ;;

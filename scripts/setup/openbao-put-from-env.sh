@@ -7,15 +7,18 @@
 # console), or takes it from BAO_TOKEN so a batch asks only once (see
 # docs/services/openbao/README.md). Values and token never travel in argv.
 #
-# Usage: bash scripts/setup/openbao-put-from-env.sh <path under kv/> <field>=<ENV_NAME> [...]
+# Usage: bash scripts/setup/openbao-put-from-env.sh <path under kv/> <field>=<ENV_NAME|-> [...]
 #   bash scripts/setup/openbao-put-from-env.sh shared/cloudflare api_token=CF_API_TOKEN
+#   bash scripts/setup/openbao-put-from-env.sh hosts/zangetsu/new-app api_key=-
+# "-" asks for the value instead of reading the .env: a new secret never has to
+# pass through the .env first.
 #
 # Writes a new version of the whole secret: list every field it should hold.
 set -euo pipefail
 
 ADDR="${BAO_ADDR:-https://bao.lan.thalespm.me}"
 NS="${BAO_NAMESPACE:-homelab}"
-ENV_FILE="${HOMELAB_ENV:?HOMELAB_ENV is not set}"
+ENV_FILE="${HOMELAB_ENV:-}"
 path="${1:?usage: openbao-put-from-env.sh <path> <field>=<ENV_NAME> [...]}"
 shift
 [ $# -gt 0 ] || { echo "no fields given" >&2; exit 1; }
@@ -24,8 +27,14 @@ data='{}'
 for pair in "$@"; do
   field="${pair%%=*}"
   name="${pair#*=}"
-  val=$(grep -E "^${name}=" "$ENV_FILE" | tail -1 | cut -d= -f2-)
-  [ -n "$val" ] || { echo "${name} not found or empty in ${ENV_FILE}" >&2; exit 1; }
+  if [ "$name" = "-" ]; then
+    read -rsp "value for ${field}: " val; echo
+    [ -n "$val" ] || { echo "empty value for ${field}" >&2; exit 1; }
+  else
+    [ -n "$ENV_FILE" ] || { echo "HOMELAB_ENV is not set (needed for ${field}=${name})" >&2; exit 1; }
+    val=$(grep -E "^${name}=" "$ENV_FILE" | tail -1 | cut -d= -f2-)
+    [ -n "$val" ] || { echo "${name} not found or empty in ${ENV_FILE}" >&2; exit 1; }
+  fi
   # through the environment, not --arg: argv is readable by anyone via ps
   data=$(V="$val" jq -c --arg f "$field" '. + {($f): env.V}' <<<"$data")
 done
