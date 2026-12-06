@@ -235,7 +235,9 @@ Yearly, and at once if a copy may have leaked (a backup, a disk, a log). No
 service stops: the rendered `env/` files stay while the agent logs in again.
 
 ```bash
-# console, namespace homelab: the accessors of the secret_ids in use
+# console, namespace homelab: the accessors of the secret_ids in use (the
+# Gateway refuses the HTTP LIST method that `bao list` sends; the console and
+# `curl ...?list=true` work)
 list auth/approle/role/<host>/secret-id
 write -f auth/approle/role/<host>/secret-id                 # the new one
 # on the host
