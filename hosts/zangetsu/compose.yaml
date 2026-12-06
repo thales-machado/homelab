@@ -50,6 +50,8 @@ include:
     env_file: env/tailscale.env
   - path: ../../docker/services/platform/networking/traefik/traefik.yaml
     env_file: env/traefik.env
+  - path: ../../docker/services/platform/security/bao-agent/bao-agent.yaml
+    env_file: env/bao-agent.env
   - path: ../../docker/services/platform/security/vaultwarden/vaultwarden.yaml
     env_file: env/vaultwarden.env
   - path: ../../docker/services/utilities/homepage/homepage.yaml
