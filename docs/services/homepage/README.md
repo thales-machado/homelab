@@ -19,3 +19,8 @@ Configured through files in `docker/services/utilities/homepage/config/`; it doe
 - `docker.yaml` has one block per host, each through that host's `docker-socket-proxy:2375`.
 - Widget credentials: every variable Homepage consumes is named `HOMEPAGE_VAR_<SERVICE>_<FUNCTION>`, declared in `homepage.yaml`'s `environment:` and mapped from the `.env` variable (which follows the normal naming, without the prefix). The `HOMEPAGE_VAR_` prefix never appears in `.env`.
 - API tokens for app widgets can only be generated after that app's initial onboarding; until then the variable stays empty in `.env`.
+- A widget never uses the admin login: each one gets a credential of its own,
+  read-only, stored in OpenBao `kv/hosts/zangetsu/homepage` (rule in
+  `docs/conventions/env.md`). A widget whose API has no read-only credential is
+  left out: Grafana (its widget needs `/api/admin/stats`, server admin only)
+  and qBittorrent (one user). Their cards keep the link and container status.

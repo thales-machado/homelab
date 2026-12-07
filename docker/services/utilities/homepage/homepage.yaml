@@ -22,15 +22,12 @@ services:
       # setup-uptime-kuma.py). Without it, Next.js 16.3+ 400s with
       # "Host validation failed".
       - HOMEPAGE_ALLOWED_HOSTS=homepage.thalespm.me,homepage.lan.thalespm.me,homepage:3000
-      # Reused global credentials
-      - HOMEPAGE_VAR_GRAFANA_PASSWORD=${ADMIN_PASSWORD}
-      - HOMEPAGE_VAR_GRAFANA_USER=${ADMIN_USER}
-      - HOMEPAGE_VAR_PAPERLESS_PASSWORD=${ADMIN_PASSWORD}
-      - HOMEPAGE_VAR_PAPERLESS_USER=${ADMIN_USER}
-      - HOMEPAGE_VAR_QBITTORRENT_PASSWORD=${ADMIN_PASSWORD}
-      - HOMEPAGE_VAR_QBITTORRENT_USER=${ADMIN_USER}
+      # No admin login here: a widget gets a credential of its own, read-only,
+      # or is left without numbers (Grafana and qBittorrent, which have none).
       # Per-service tokens
       - HOMEPAGE_VAR_IMMICH_KEY=${IMMICH_API_KEY}
+      # Paperless user "homepage": view-only, documents shared with it.
+      - HOMEPAGE_VAR_PAPERLESS_KEY=${PAPERLESS_TOKEN}
       # Empty until each app's first-run onboarding generates the key.
       - HOMEPAGE_VAR_TANDOOR_KEY=${TANDOOR_API_KEY}
       - HOMEPAGE_VAR_HOMEASSISTANT_KEY=${HOMEASSISTANT_TOKEN}

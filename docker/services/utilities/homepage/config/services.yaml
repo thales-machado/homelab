@@ -71,12 +71,6 @@
         description: Metrics & Dashboards
         server: zangetsu
         container: grafana
-        widget:
-          type: grafana
-          url: http://grafana:3000
-          username: "{{HOMEPAGE_VAR_GRAFANA_USER}}"
-          password: "{{HOMEPAGE_VAR_GRAFANA_PASSWORD}}"
-          fields: ["dashboards", "datasources", "totalalerts", "alertstriggered"]
 
     - Dozzle:
         icon: dozzle.png
@@ -186,8 +180,7 @@
         widget:
           type: paperlessngx
           url: http://192.168.15.215:8000
-          username: "{{HOMEPAGE_VAR_PAPERLESS_USER}}"
-          password: "{{HOMEPAGE_VAR_PAPERLESS_PASSWORD}}"
+          key: "{{HOMEPAGE_VAR_PAPERLESS_KEY}}"
 
     - Stirling PDF:
         icon: stirling-pdf.png
@@ -257,11 +250,6 @@
         description: Torrent Client
         server: urahara
         container: qbittorrent
-        widget:
-          type: qbittorrent
-          url: http://192.168.15.215:8095
-          username: "{{HOMEPAGE_VAR_QBITTORRENT_USER}}"
-          password: "{{HOMEPAGE_VAR_QBITTORRENT_PASSWORD}}"
 
     - Wolf:
         # Neither "wolf" nor "moonlight" is in Homepage's default icon pack
