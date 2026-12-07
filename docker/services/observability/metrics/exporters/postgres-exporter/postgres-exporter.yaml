@@ -3,6 +3,9 @@ services:
     image: prometheuscommunity/postgres-exporter:latest
     container_name: postgres-exporter
     restart: unless-stopped
+    # keydrop, owner of the rendered config, which holds database passwords
+    # and is mode 0600 (hosts/zangetsu/bao-agent/agent.hcl).
+    user: "1000:1000"
     cpus: 0.20
     mem_limit: 64m
     pids_limit: 32

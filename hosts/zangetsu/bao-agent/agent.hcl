@@ -107,10 +107,10 @@ template {
   perms       = "0600"
 }
 
-# Read by the postgres-exporter container, which runs as nobody: world-readable
-# inside a keydrop-owned directory, as the file rendered by hand before it was.
+# Database passwords: 0600 like the env files. postgres-exporter runs as
+# keydrop (user 1000:1000 in its fragment) to read it.
 template {
   source      = "/config/templates/postgres_exporter.yml.ctmpl"
   destination = "/out/postgres-exporter/postgres_exporter.yml"
-  perms       = "0644"
+  perms       = "0600"
 }
