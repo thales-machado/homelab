@@ -261,9 +261,6 @@ the admin login and single-issue service credentials. These came from the old
 provider, then the old one revoked:
 
 - `kv/shared/db`: see the entry above (immich, tandoor, komodo).
-- `kv/shared/watchtower` `dockerhub_pat`: one Docker Hub token per host.
-- `kv/shared/komodo-api`: Homepage (zangetsu) and the thalesmachado-net site
-  (seireitei) use the same Komodo API key; Komodo issues one key per consumer.
 
 ## Rotate database credentials through OpenBao (2026-12-05, approved by Thales)
 

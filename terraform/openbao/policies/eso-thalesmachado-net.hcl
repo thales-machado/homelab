@@ -3,8 +3,3 @@
 path "kv/data/seireitei/thalesmachado-net/*" {
   capabilities = ["read"]
 }
-
-# Shared before the segregation rule; to be split (docs/backlog.md).
-path "kv/data/shared/komodo-api" {
-  capabilities = ["read"]
-}

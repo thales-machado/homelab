@@ -39,11 +39,6 @@ path "kv/data/shared/cloudflare" {
   capabilities = ["read"]
 }
 
-# Shared before the segregation rule; to be split (docs/backlog.md).
-path "kv/data/shared/komodo-api" {
-  capabilities = ["read"]
-}
-
 # urahara's database credentials, for the jobs on zangetsu that reach those
 # databases over the network: postgres-backup and postgres-exporter
 # (templates ops-postgres.env and postgres_exporter.yml).

@@ -162,7 +162,7 @@ controller refreshes every hour and keeps the last Secret if OpenBao is down.
 |---|---|---|
 | `cert-manager/cloudflare-api-token`, `cfgate-edge/cloudflare-api-token` | `homelab` `kv/shared/cloudflare` | `api_token` |
 | `thalesmachado-net/ghcr` (dockerconfigjson) | `homelab` `kv/seireitei/thalesmachado-net/ghcr` | `pat` |
-| `thalesmachado-net/komodo-api` | `homelab` `kv/shared/komodo-api` | `key`, `secret` |
+| `thalesmachado-net/komodo-api` | `homelab` `kv/seireitei/thalesmachado-net/komodo-api` | `key`, `secret` |
 
 Argo CD's own login is the exception and stays in
 `scripts/setup/setup-k8s-secrets.sh`: the tool that repairs the cluster cannot

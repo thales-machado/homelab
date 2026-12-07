@@ -69,6 +69,5 @@ agent.
 ## What is not done yet
 
 Tracked in [backlog](../backlog.md): splitting the secrets shared before the
-segregation rule (`kv/shared/db`, `cloudflare`, `komodo-api`, the Docker Hub
-token), database password rotation through the database secrets engine, and
+segregation rule (`kv/shared/db`), database password rotation through the database secrets engine, and
 turning off Uptime Kuma's DNS cache.
