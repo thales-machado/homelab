@@ -49,3 +49,6 @@ path "kv/data/hosts/urahara/paperless-ngx" {
 path "kv/data/hosts/urahara/evolution-api" {
   capabilities = ["read"]
 }
+path "kv/data/hosts/urahara/tandoor-db" {
+  capabilities = ["read"]
+}
