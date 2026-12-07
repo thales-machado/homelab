@@ -262,6 +262,37 @@ provider, then the old one revoked:
 
 - `kv/shared/db`: see the entry above (immich, tandoor, komodo).
 
+## Homepage widget credentials still over-privileged (2026-12-07)
+
+Plan item 08, item 4 (per-consumer credentials). Done: Komodo (service user
+`homelab`, group `readonly`), Docker Hub (one token per host), Paperless (user
+`homepage`, view-only, token), Grafana and qBittorrent widgets removed. Paused
+by Thales until each case is surveyed (what the widget really calls, what
+exists today, the best setup):
+
+- **Immich**: done 2026-12-07, Homepage uses `homepage-ro`
+  (`server.statistics`); `albums` is kept in the password manager for
+  `scripts/immich/immich-create-albums-from-folders.py`. Left: delete the old
+  key "homepage" (`all`) in Immich and `IMMICH_API_KEY` from the zangetsu `.env`.
+- **QNAP**: Homepage logs in with the same user that mounts the CIFS shares
+  (`scripts/setup/setup-nas-mounts.sh`), with write access. Needs a user that
+  only reads system status, and a check of what the qnap widget calls. The
+  template must then render it under another name (`QNAP_READ_USER`...): the
+  host `.env` keeps `QNAP_USER`/`QNAP_PASSWORD` for the mounts, and a `.env`
+  key overrides the `env/` file (as `IMMICH_READ_API_KEY` and
+  `HEALTHCHECKS_READ_API_KEY` do for Homepage).
+- **UniFi**: Homepage and unpoller both use the local admin `unpoller`
+  (`kv/hosts/zangetsu/homepage` and `kv/hosts/zangetsu/unpoller`). One View
+  Only admin each; confirm unpoller works with View Only.
+- **Healthchecks**: Homepage uses the project's read-only key since
+  2026-12-07 (a project has one read-write and one read-only key, no more).
+  Left: `scripts/monitoring/healthchecks-textfile.sh` only reads and could use
+  the read-only one too; the read-write `HEALTHCHECKS_API_KEY` stays for
+  `tf healthchecks` and `check-wolf-image-updates.sh`.
+- Leftover: fields `grafana_user`/`grafana_password` in
+  `kv/hosts/zangetsu/homepage` and the Grafana user `homepage`, unused since
+  the Grafana widget was removed.
+
 ## Rotate database credentials through OpenBao (2026-12-05, approved by Thales)
 
 Database passwords came from `.env` and never change. The tool is OpenBao's
