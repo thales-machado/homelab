@@ -65,7 +65,12 @@ unset token data
 code="${resp##*$'\n'}"
 body="${resp%$'\n'*}"
 if [ "$code" != "200" ]; then
-  echo "write failed (HTTP ${code}): $(jq -r '.errors // [] | join("; ")' <<<"$body" 2>/dev/null) - expired token? nothing written" >&2
+  case "$code" in
+    403) hint="token expired or without the admin policy" ;;
+    404) hint="kv/${path} does not exist yet: run again without --patch" ;;
+    *)   hint="see the OpenBao log" ;;
+  esac
+  echo "write failed (HTTP ${code}): $(jq -r '.errors // [] | join("; ")' <<<"$body" 2>/dev/null) - ${hint}; nothing written" >&2
   exit 1
 fi
 jq -r --arg p "$path" --arg n "$NS" '"\($n)/kv/\($p): version \(.data.version)"' <<<"$body"

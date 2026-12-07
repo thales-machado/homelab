@@ -16,7 +16,7 @@ services:
     environment:
       - TZ=${TZ}
       - DOCKER_HOST=tcp://docker-socket-proxy:2375
-      - REPO_USER=${ADMIN_EMAIL}
+      - REPO_USER=${DOCKERHUB_USER}
       - REPO_PASS=${DOCKERHUB_PAT}
       - WATCHTOWER_CLEANUP=true
       # 03:30 BRT default, between backups and n8n's early jobs. Overridable
