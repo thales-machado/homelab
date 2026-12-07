@@ -50,7 +50,7 @@ backup_db() {
 # on the Docker network of the same host, hence the IP instead of a hostname.
 PGPASSWORD="${PAPERLESS_DBPASS}" backup_db "192.168.15.215" "${PAPERLESS_DBUSER}" "${PAPERLESS_DBNAME}" "/opt/apps/paperless" || FAIL=1
 # immich-db on urahara (192.168.15.215:5433; 5432 is paperless-db on the same host)
-PGPASSWORD="${DB_PASSWORD}" backup_db "192.168.15.215" "${DB_USER}" "${IMMICH_DB_NAME}" "/opt/apps/immich" 5433 || FAIL=1
+PGPASSWORD="${IMMICH_DBPASS}" backup_db "192.168.15.215" "${IMMICH_DBUSER}" "${IMMICH_DB_NAME}" "/opt/apps/immich" 5433 || FAIL=1
 # tandoor-db on urahara (192.168.15.215:5434; 5432/5433 already taken)
 PGPASSWORD="${TANDOOR_DBPASS}" backup_db "192.168.15.215" "${TANDOOR_DBUSER}" "${TANDOOR_DB_NAME}" "/opt/apps/tandoor" 5434 || FAIL=1
 # komodo-postgres on zangetsu (Komodo's FerretDB backend); default database "postgres"

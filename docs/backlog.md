@@ -253,6 +253,12 @@ password: `ALTER USER` in that Postgres, the new value under
 restart of the app and its database. Production data: one service at a time,
 with a backup first.
 
+Tandoor done 2026-12-07: same role `homelab`, its own password in
+`kv/hosts/urahara/tandoor-db` (read by tandoor, postgres-backup and
+postgres-exporter; zangetsu's policy reads only that path), `ALTER ROLE` then
+`docker compose up -d tandoor-db tandoor`. Immich the same way, same day
+(`kv/hosts/urahara/immich-db`). Left: komodo (Komodo is human-only).
+
 ## Shared secrets that the segregation rule forbids (2026-12-05)
 
 `docs/conventions/env.md` ("Secrets in OpenBao") allows `kv/shared/*` only for
@@ -260,7 +266,7 @@ the admin login and single-issue service credentials. These came from the old
 `.env` and break it; each needs a credential per consumer, issued at the
 provider, then the old one revoked:
 
-- `kv/shared/db`: see the entry above (immich, tandoor, komodo).
+- `kv/shared/db`: see the entry above (komodo).
 
 ## Homepage widget credentials still over-privileged (2026-12-07)
 
