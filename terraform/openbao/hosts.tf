@@ -1,9 +1,7 @@
 # The Docker hosts' bao-agent (docker/services/platform/security/bao-agent/)
 # logs in with one AppRole per host, in the homelab namespace. The secret_id
-# does not expire, so a host comes back alone after a reboot. It is not bound to
-# an address on purpose: no login depends on a fixed IP (the host's or the
-# Gateway's). It is protected as a file (600, outside every backup) and rotated
-# as docs/services/openbao/README.md says.
+# does not expire and is not bound to an IP on purpose (see "Docker hosts" in
+# docs/services/openbao/README.md).
 resource "vault_auth_backend" "homelab_approle" {
   namespace = vault_namespace.homelab.path
   type      = "approle"

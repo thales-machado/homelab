@@ -50,10 +50,8 @@ services:
       # has nothing to check it against and only logs "Failed to retrieve
       # image info" every run. Update via `docker compose build` instead.
       com.centurylinklabs.watchtower.enable: "false"
-      # Only the webhook paths are public (n8n validates them with its own
-      # token/path). The editor is LAN/Tailscale only, on the same name through
-      # Pi-hole and Traefik (split horizon, docs/conventions/dns.md), so the
-      # OAuth callbacks registered at the providers stay valid.
+      # Only the webhook paths are public; the editor is LAN only on the same
+      # name (split horizon, docs/conventions/dns.md).
       dockflare.enable: "true"
       dockflare.0.hostname: "n8n.thalespm.me"
       dockflare.0.path: "/webhook"
