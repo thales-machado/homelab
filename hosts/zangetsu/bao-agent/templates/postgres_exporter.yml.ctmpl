@@ -26,6 +26,13 @@ auth_modules:
       password: {{ with secret "kv/data/hosts/urahara/tandoor-db" }}{{ .Data.data.password }}{{ end }}
     options:
       sslmode: disable
+  authentik:
+    type: userpass
+    userpass:
+      username: {{ with secret "kv/data/hosts/zangetsu/authentik-db" }}{{ .Data.data.user }}{{ end }}
+      password: {{ with secret "kv/data/hosts/zangetsu/authentik-db" }}{{ .Data.data.password }}{{ end }}
+    options:
+      sslmode: disable
   komodo:
     type: userpass
     userpass:

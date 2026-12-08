@@ -96,6 +96,12 @@ template {
 }
 
 template {
+  source      = "/config/templates/authentik.env.ctmpl"
+  destination = "/env/authentik.env"
+  perms       = "0600"
+}
+
+template {
   source      = "/config/templates/vaultwarden.env.ctmpl"
   destination = "/env/vaultwarden.env"
   perms       = "0600"
