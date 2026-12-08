@@ -93,6 +93,7 @@ agent:
 ## Decisions
 
 - [0001 Kubernetes platform](adr/0001-kubernetes-platform.md)
+- [0002 Secrets in OpenBao](adr/0002-secrets-openbao.md)
 
 ## Incidents
 

@@ -24,8 +24,12 @@ OUT="$OUT_DIR/healthchecks.prom"
 API="${HEALTHCHECKS_API:-http://192.168.15.214:8000}"
 
 : "${HOMELAB_ENV:?HOMELAB_ENV is unset (the unit needs EnvironmentFile=/etc/environment)}"
-KEY=$(grep '^HEALTHCHECKS_API_KEY=' "$HOMELAB_ENV" | cut -d= -f2-)
-[ -n "$KEY" ] || { echo "HEALTHCHECKS_API_KEY is empty in $HOMELAB_ENV" >&2; exit 1; }
+# The project's read-only key, rendered by bao-agent next to the .env
+# (hosts/zangetsu/bao-agent/templates/ops-healthchecks.env.ctmpl). The file
+# stays on disk, so this keeps working while OpenBao or the agent is down.
+KEYF="$(dirname "$HOMELAB_ENV")/env/ops-healthchecks.env"
+KEY=$(grep '^HEALTHCHECKS_READ_API_KEY=' "$KEYF" | cut -d= -f2-)
+[ -n "$KEY" ] || { echo "HEALTHCHECKS_READ_API_KEY is empty in $KEYF" >&2; exit 1; }
 
 mkdir -p "$OUT_DIR"
 

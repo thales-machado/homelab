@@ -292,9 +292,9 @@ exists today, the best setup):
   Only admin each; confirm unpoller works with View Only.
 - **Healthchecks**: Homepage uses the project's read-only key since
   2026-12-07 (a project has one read-write and one read-only key, no more).
-  Left: `scripts/monitoring/healthchecks-textfile.sh` only reads and could use
-  the read-only one too; the read-write `HEALTHCHECKS_API_KEY` stays for
-  `tf healthchecks` and `check-wolf-image-updates.sh`.
+  `scripts/monitoring/healthchecks-textfile.sh` uses it too, from
+  `kv/hosts/zangetsu/healthchecks-read`; the read-write `HEALTHCHECKS_API_KEY`
+  stays in the `.env` for `tf healthchecks` and `check-wolf-image-updates.sh`.
 - Leftover: fields `grafana_user`/`grafana_password` in
   `kv/hosts/zangetsu/homepage` and the Grafana user `homepage`, unused since
   the Grafana widget was removed.

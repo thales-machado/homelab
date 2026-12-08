@@ -21,7 +21,7 @@ services:
       # homepage:3000: Uptime Kuma's internal monitor hostname (see
       # setup-uptime-kuma.py). Without it, Next.js 16.3+ 400s with
       # "Host validation failed".
-      - HOMEPAGE_ALLOWED_HOSTS=homepage.thalespm.me,homepage.lan.thalespm.me,homepage:3000
+      - HOMEPAGE_ALLOWED_HOSTS=homepage.lan.thalespm.me,homepage:3000
       # No admin login here: a widget gets a credential of its own, read-only,
       # or is left without numbers (Grafana and qBittorrent, which have none).
       # Per-service tokens
@@ -44,18 +44,13 @@ services:
       # .env: two hosts, two independent .env files.
       - HOMEPAGE_VAR_WATCHTOWER_ZANGETSU_TOKEN=${WATCHTOWER_HTTP_API_TOKEN}
       - HOMEPAGE_VAR_WATCHTOWER_URAHARA_TOKEN=${WATCHTOWER_URAHARA_HTTP_API_TOKEN}
-    depends_on:
-      dockflare:
-        condition: service_healthy
     networks:
       - cloudflare-net
       - dockflare-internal
     labels:
-      dockflare.enable: "true"
+      # LAN only (homepage.lan.thalespm.me): almost every link on it points
+      # to *.lan.thalespm.me, which does not open outside the house anyway.
       com.centurylinklabs.watchtower.enable: "true"
-      dockflare.hostname: "homepage.thalespm.me"
-      dockflare.service: "http://homepage:3000"
-      dockflare.access.group: "homelab-admin"
       traefik.enable: "true"
       traefik.http.routers.homepage.rule: "Host(`homepage.lan.thalespm.me`)"
       traefik.http.routers.homepage.entrypoints: "websecure"

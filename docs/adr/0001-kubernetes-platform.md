@@ -77,7 +77,11 @@ CI fails if the committed table differs from the generated one. A rule that
 depends on remembering will drift; a pipeline that refuses the commit will
 not.
 
-**Secrets.** SOPS with age. The key lives outside the cluster, so it survives
+**Secrets.** Superseded on 2026-12-05 by
+[ADR 0002](0002-secrets-openbao.md): OpenBao, not SOPS. The original text
+follows.
+
+SOPS with age. The key lives outside the cluster, so it survives
 the rebuild. Sealed Secrets was rejected because its key lives in the cluster.
 Vault was rejected as operational weight: a stateful service that needs
 unsealing, backup, and becomes another bootstrap dependency.

@@ -200,7 +200,7 @@ scrape_configs:
       module: [http_2xx]
     static_configs:
       - targets:
-          - https://homepage.thalespm.me
+          - https://thalespm.me
           - https://vaultwarden.thalespm.me
     relabel_configs:
       - source_labels: [__address__]

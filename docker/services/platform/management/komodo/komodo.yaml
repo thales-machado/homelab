@@ -99,16 +99,13 @@ services:
       traefik.http.routers.komodo.tls.certresolver: "cloudflare"
       traefik.http.routers.komodo.middlewares: "crowdsec@file,security-headers@file"
       traefik.http.services.komodo.loadbalancer.server.port: "9120"
-      # Public because GitHub cannot reach *.lan.thalespm.me (split-horizon).
+      # The UI is LAN only (komodo.lan.thalespm.me): Komodo deploys
+      # production, so it is not on the internet. Only the deploy webhook is
+      # public, because CI calls it from GitHub's runners; Komodo validates its
+      # HMAC signature. No Cloudflare Access: nothing else of the host is routed.
       dockflare.enable: "true"
-      dockflare.hostname: "komodo.thalespm.me"
-      dockflare.service: "http://komodo-core:9120"
-      dockflare.access.group: "homelab-admin"
-      # The listener bypasses Access (GitHub cannot do MFA); Komodo validates
-      # the HMAC signature itself.
       dockflare.0.hostname: "komodo.thalespm.me"
       dockflare.0.path: "/listener"
       dockflare.0.service: "http://komodo-core:9120"
-      dockflare.0.access.group: "public-default-bypass"
     networks:
       - cloudflare-net

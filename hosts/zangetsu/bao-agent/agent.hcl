@@ -107,6 +107,12 @@ template {
   perms       = "0600"
 }
 
+template {
+  source      = "/config/templates/ops-healthchecks.env.ctmpl"
+  destination = "/env/ops-healthchecks.env"
+  perms       = "0600"
+}
+
 # Database passwords: 0600 like the env files. postgres-exporter runs as
 # keydrop (user 1000:1000 in its fragment) to read it.
 template {
