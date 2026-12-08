@@ -331,3 +331,14 @@ and Kuma keeps probing the old one: on 2026-12-06 Dozzle moved from
 Child inaccessible". Kuma 1.23 has a setting to turn NSCD off (Settings >
 General, key `nscd` in the `setting` table); `scripts/setup/setup-uptime-kuma.py`
 should set it, so the fix stays in code.
+
+## Traefik's cross-host.yml is not applied by the deploy (2026-12-08)
+
+`cross-host.yml` reaches Traefik only through
+`scripts/setup/setup-traefik-config.sh`, run by hand; a push that changes it
+deploys nothing (incident 2026-12-08, n8n). A single-file bind mount from the
+repo would not work either (git replaces the file, the mount keeps the old
+inode). Options: mount the repo's `dynamic/` directory and render
+`middlewares.yml` (which carries the CrowdSec key) through bao-agent into a
+second directory Traefik also watches, or run the script from a Komodo
+post-deploy hook.

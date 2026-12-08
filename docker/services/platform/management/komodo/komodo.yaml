@@ -102,10 +102,13 @@ services:
       # The UI is LAN only (komodo.lan.thalespm.me): Komodo deploys
       # production, so it is not on the internet. Only the deploy webhook is
       # public, because CI calls it from GitHub's runners; Komodo validates its
-      # HMAC signature. No Cloudflare Access: nothing else of the host is routed.
+      # HMAC signature. The bypass group stays until the old Access app of the
+      # whole host is gone (DockFlare removes it only after its grace period,
+      # and it would cover /listener meanwhile, blocking every deploy).
       dockflare.enable: "true"
       dockflare.0.hostname: "komodo.thalespm.me"
       dockflare.0.path: "/listener"
       dockflare.0.service: "http://komodo-core:9120"
+      dockflare.0.access.group: "public-default-bypass"
     networks:
       - cloudflare-net
