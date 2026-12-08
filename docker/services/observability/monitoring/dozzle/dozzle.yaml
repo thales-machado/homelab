@@ -21,5 +21,5 @@ services:
       traefik.http.routers.dozzle.rule: "Host(`dozzle.lan.thalespm.me`)"
       traefik.http.routers.dozzle.entrypoints: "websecure"
       traefik.http.routers.dozzle.tls.certresolver: "cloudflare"
-      traefik.http.routers.dozzle.middlewares: "crowdsec@file,security-headers@file"
+      traefik.http.routers.dozzle.middlewares: "crowdsec@file,authentik@docker,security-headers@file"
       traefik.http.services.dozzle.loadbalancer.server.port: "8080"
