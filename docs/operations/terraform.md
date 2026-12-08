@@ -74,3 +74,8 @@ ssh -t keydrop@192.168.15.214 'bash -ic "tf healthchecks plan"'
 `locals.tf`, every `variable` in `variables.tf` and every `output` in
 `outputs.tf`**, one of each per module, whatever else the module has.
 Resources are grouped by subject in their own files.
+
+**No heredoc (`<<EOT`) in a resource.** Text that is code or a document of its
+own (a policy, an expression, a script) goes in a file under the module
+(`policies/`, `oidc/`...) and is read with `file()` or `templatefile()` in
+`locals.tf`; the resource references the local.

@@ -59,6 +59,12 @@ tf() {
 
   # One credential per project: a run never carries a secret it has no use for.
   case "$proj" in
+    authentik)
+      # The bootstrap token bao-agent renders for the container; the API is
+      # reached on the Docker network (cloudflare-net), never through the tunnel.
+      local akenv="${envf%/.env}/env/authentik.env"
+      extra+=(-e "AUTHENTIK_URL=http://authentik-server:9000"
+              -e "AUTHENTIK_TOKEN=$(grep '^AUTHENTIK_BOOTSTRAP_TOKEN=' "$akenv" | cut -d= -f2-)") ;;
     healthchecks)
       extra+=(-e "HEALTHCHECKSIO_API_KEY=$(grep '^HEALTHCHECKS_API_KEY=' "$envf" | cut -d= -f2-)") ;;
     cloudflare)
