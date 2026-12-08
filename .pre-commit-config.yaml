@@ -42,3 +42,8 @@ repos:
         language: python
         pass_filenames: false
         files: ^(hosts/.*\.ya?ml|k8s/apps/.*|scripts/inventory/.*\.py|README\.md)$
+      - id: comments
+        name: comment blocks of at most 3 lines
+        entry: python scripts/checks/check-comments.py
+        language: python
+        files: \.(ya?ml|tf|hcl|sh|ctmpl)$

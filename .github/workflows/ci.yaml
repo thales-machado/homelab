@@ -117,6 +117,16 @@ jobs:
       - name: README service table matches the host include lists
         run: python scripts/inventory/inventory.py --check
 
+  comments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: comment blocks of at most 3 lines (docs/conventions/repo.md)
+        run: python scripts/checks/check-comments.py
+
   terraform:
     runs-on: ubuntu-latest
     steps:

@@ -33,9 +33,8 @@ sudo chmod 600 "$CRED_FILE"
 echo "✓ credentials file updated"
 
 # --- 2. enable this host's mounts ---
-# Fixed .mount, never automount: with RequiresMountsFor an idle unmount takes
-# Docker down. NEVER stop an active, correct .mount: through RequiresMountsFor
-# the stop reaches docker.service.
+# Fixed .mount, never automount, and never stop an active correct one: through
+# RequiresMountsFor an unmount takes docker.service down.
 UNITS_SRC="$REPO_DIR/hosts/$HOST_NAME/rootfs/etc/systemd/system"
 [ -d "$UNITS_SRC" ] || { echo "Error: no units for host $HOST_NAME in $UNITS_SRC"; exit 1; }
 

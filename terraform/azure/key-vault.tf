@@ -9,10 +9,8 @@ resource "azurerm_key_vault" "homelab" {
   sku_name                   = "standard"
   rbac_authorization_enabled = true
 
-  # Losing the unseal key loses every secret in OpenBao: under auto-unseal the
-  # recovery keys cannot decrypt the barrier. Purge protection keeps a deleted
-  # vault or key recoverable for the retention window, and it can never be
-  # turned off once enabled.
+  # Losing the unseal key loses every OpenBao secret. Purge protection keeps a
+  # deleted key recoverable, and can never be turned off once enabled.
   soft_delete_retention_days = 90
   purge_protection_enabled   = true
 

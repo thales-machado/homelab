@@ -27,10 +27,8 @@ resource "cloudflare_ruleset" "thalespm_me_waf" {
       }
     },
     {
-      # oidc.thalespm.me is the seireitei OIDC issuer (oidc-issuer.tf):
-      # Microsoft Entra ID fetches its JWKS from Azure datacenters outside
-      # Brazil to validate the cluster's tokens. Without this exception
-      # OpenBao cannot unseal (AADSTS50166); docs/services/openbao/README.md.
+      # oidc.thalespm.me is excepted: Entra ID fetches the JWKS from outside
+      # Brazil, or OpenBao cannot unseal (docs/services/openbao/README.md).
       description = "Geo Block - Outside Brazil"
       action      = "block"
       enabled     = true

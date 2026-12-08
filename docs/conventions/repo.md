@@ -2,7 +2,7 @@
 
 ## Local and CI checks
 
-`pre-commit` (`.pre-commit-config.yaml`) runs gitleaks, yamllint (`.yamllint.yml`), shellcheck, JSON validation and whitespace fixes on every commit; `pre-commit install` once per clone. CI mirrors it: `.github/workflows/ci.yaml` adds `docker compose config` for every host entry point against its `.env.example`, `python -m py_compile` and `terraform fmt -check`, and `.github/workflows/secrets.yml` runs gitleaks over the full history plus a weekly scheduled scan. The deploy lives in that same workflow and `needs:` the checks that decide what runs on a host (`yaml`, `compose`, `shell`, `python`), so broken YAML cannot reach the hosts while the checks are still running, which is what happened while the two were separate workflows racing the same push. `inventory`, `test` and `terraform fmt` do not gate it: a stale README table or a broken test of a script the deploy never runs must not block an urgent fix.
+`pre-commit` (`.pre-commit-config.yaml`) runs gitleaks, yamllint (`.yamllint.yml`), shellcheck, JSON validation, whitespace fixes, the README inventory and the comment length check on every commit; `pre-commit install` once per clone. CI mirrors it: `.github/workflows/ci.yaml` adds `docker compose config` for every host entry point against its `.env.example`, `python -m py_compile` and `terraform fmt -check`, and `.github/workflows/secrets.yml` runs gitleaks over the full history plus a weekly scheduled scan. The deploy lives in that same workflow and `needs:` the checks that decide what runs on a host (`yaml`, `compose`, `shell`, `python`), so broken YAML cannot reach the hosts while the checks are still running, which is what happened while the two were separate workflows racing the same push. `inventory`, `test` and `terraform fmt` do not gate it: a stale README table or a broken test of a script the deploy never runs must not block an urgent fix.
 
 `yamllint` is deliberately set to catch only real errors (syntax, duplicate keys, bad anchors), never formatting.
 
@@ -49,6 +49,9 @@ and has no other warning: a value that looks arbitrary and is not
 silently produces the wrong result (the missing leading `---` in the kubeadm
 config). What does not: restating the key below it, describing what the service
 is, or explaining a decision that `docs/` already explains.
+
+CI and pre-commit enforce the limit (`scripts/checks/check-comments.py`). A longer block is
+allowed only at the top of a file listed in `scripts/checks/comment-headers.txt`.
 
 Applies to docs too: a file that grows past what an operator reads at the
 keyboard is split by topic, leaving a link.

@@ -14,7 +14,8 @@ repository. Keep this file short: details live in `docs/` (start at `docs/README
   `docs/operations/terraform.md`).
 - `docs/README.md`: documentation index. A service `NAME` has its runbook in
   `docs/services/NAME/README.md`.
-- `docs/conventions/`: the rules, one file per topic. Read the topic of the task.
+- `docs/conventions/`: the rules, one file per topic. Read the topic of the task,
+  and always `repo.md` (naming, comments, layout), which applies to every task.
 - `docker/README.md`, `k8s/README.md`, `hosts/HOST/README.md`: how each place
   (runtime, cluster, host) is operated.
 

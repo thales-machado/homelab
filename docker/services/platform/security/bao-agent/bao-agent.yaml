@@ -29,8 +29,6 @@ services:
       - /opt/homelab/hosts/${NODE_HOSTNAME}/bao-agent:/config:ro
       - /opt/homelab/hosts/${NODE_HOSTNAME}/env:/env
       - /opt/apps/bao-agent:/auth:ro
-    # Host network: on urahara the seireitei Gateway address (192.168.15.241)
-    # is announced by the node itself, and a container on a Docker bridge there
-    # gets "no route to host" to it; the host's own stack reaches it. It also
-    # makes OpenBao see the host's LAN address, which the AppRole is bound to.
+    # Host network: a bridge on urahara gets "no route to host" to the Gateway
+    # (192.168.15.241, announced by that node); docs/conventions/exceptions.md.
     network_mode: host

@@ -43,11 +43,8 @@ apiServer:
     - 192.168.15.215
     - urahara
     - seireitei.lan.thalespm.me
-  # Workload Identity Federation (plan item 08): Entra ID validates the
-  # service-account tokens against a public issuer (terraform/cloudflare,
-  # oidc-issuer.tf). The first issuer signs new tokens; the second keeps the
-  # tokens already issued valid until they expire. jwks-uri is what the
-  # discovery endpoint advertises.
+  # Public issuer for Workload Identity Federation (terraform/cloudflare/oidc-issuer.tf).
+  # The first issuer signs new tokens; the second keeps already issued ones valid.
   extraArgs:
     - name: service-account-issuer
       value: https://oidc.thalespm.me/seireitei

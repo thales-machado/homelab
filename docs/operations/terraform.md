@@ -32,6 +32,11 @@ tf healthchecks output -json ping_urls
 zangetsu is the host where this is known to work, because Healthchecks runs
 there.
 
+The Cloudflare token (`CF_API_TOKEN`, one for the whole homelab) needs, on top
+of the tunnel and DNS permissions DockFlare and cfgate use: Zone Single
+Redirect edit, Zone WAF edit, Zone Settings edit, Workers Scripts edit (OIDC
+issuer), Workers R2 Storage edit and Account API Tokens edit (`r2-backup.tf`).
+
 ## Plan first, apply only what you meant
 
 Read the plan before every apply. Apply only when the plan contains exactly the
