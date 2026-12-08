@@ -47,3 +47,10 @@ repos:
         entry: python scripts/checks/check-comments.py
         language: python
         files: \.(ya?ml|tf|hcl|sh|ctmpl)$
+      - id: monitor-auth
+        name: monitors of apps behind Authentik use a health path
+        entry: python scripts/checks/check-monitor-auth.py
+        language: python
+        additional_dependencies: [pyyaml==6.0.2]
+        pass_filenames: false
+        files: ^(terraform/authentik/.*\.tf|docker/services/.*\.ya?ml|scripts/setup/setup-uptime-kuma\.py|scripts/checks/check-monitor-auth\.py)$

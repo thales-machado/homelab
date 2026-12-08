@@ -78,6 +78,9 @@ existing signed data. Never rotate it casually.
   `security-headers@file`. The middleware and the `/outpost.goauthentik.io/`
   route are labels on `authentik-server`. If the app can read the user from
   headers (Dozzle `forward-proxy`), point it at the `X-authentik-*` headers.
+- Fix the app's monitors in the same commit: health path on the container, never
+  `/` or the protected hostname (`docs/conventions/observability.md`; enforced by
+  `scripts/checks/check-monitor-auth.py`).
 - Check a binding without a browser:
   `GET /api/v3/core/applications/SLUG/check_access/?for_user=PK`.
 

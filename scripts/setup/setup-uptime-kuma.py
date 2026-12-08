@@ -20,10 +20,8 @@ from socketio.exceptions import TimeoutError as SocketTimeout
 from uptime_kuma_api.exceptions import Timeout as KumaTimeout
 from uptime_kuma_api import UptimeKumaApi, MonitorType, NotificationType, DockerType
 
-# api.get_monitors() hangs forever in production (any lib version), so the
-# monitor list is read from SQLite (read-only). Mutations still use the API,
-# except that delete_monitor() validates the id by calling get_monitors()
-# itself: see prune_stale_monitors().
+# api.get_monitors() hangs forever, so the monitor list is read from SQLite
+# (read-only); mutations still use the API. See docs/conventions/observability.md.
 KUMA_DB_PATH = os.getenv("UK_DB_PATH", "/app/data/kuma.db")
 
 # --- CONFIG (environment variables, with fallbacks) ---
@@ -81,7 +79,8 @@ MONITORS = [
     ("DockFlare Agent (urahara)", "192.168.15.215", "Network", 60, None, False, 2375),
 
     # --- Observability ---
-    ("Dozzle",           "http://dozzle:8080",            "Observability", 60),
+    # Every other path answers 401 without the Authentik headers.
+    ("Dozzle",           "http://dozzle:8080/healthcheck", "Observability", 60),
     ("Uptime Kuma",      "http://uptime-kuma:3001",       "Observability", 30),
     ("Grafana",           "http://grafana:3000/api/health", "Observability", 60),
     ("VictoriaMetrics",   "http://victoriametrics:8428/health", "Observability", 60),
@@ -123,9 +122,8 @@ MONITORS = [
 ]
 
 # --- DOCKER CONTAINERS ---
-# Docker Container monitors (running/healthy via each host's docker-socket-proxy),
-# only for containers with no other signal (no HTTP/TCP above, no `up` scrape).
-# Unhealthy counts as DOWN. Monitor name: "<container> (<host>)".
+# Running/healthy via each host's docker-socket-proxy, only for containers with
+# no other signal. Unhealthy counts as DOWN. Name: "<container> (<host>)".
 DOCKER_HOSTS = {
     # the proxy only lives on dockflare-internal (see uptime-kuma.yaml)
     "zangetsu": "http://docker-socket-proxy:2375",
@@ -328,10 +326,8 @@ def prune_stale_monitors(api):
     """Delete monitors that are no longer listed (never groups)."""
     current_names = {m[0] for m in MONITORS} | set(docker_monitor_names())
     existing = list_monitors_db()
-    # delete_monitor() checks the id against get_monitors() before deleting, so
-    # it inherits the hang and times out without deleting anything. Hand the
-    # library the SQLite listing instead; the delete itself is a plain emit and
-    # works. Found on 2026-11-19, removing the two lab monitors.
+    # delete_monitor() validates the id through the hanging get_monitors(): hand
+    # it the SQLite listing (docs/conventions/observability.md).
     api.get_monitors = lambda: [{"id": m["id"]} for m in existing]
     pruned = 0
     for m in existing:
