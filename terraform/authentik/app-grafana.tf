@@ -4,6 +4,7 @@ resource "authentik_provider_oauth2" "grafana" {
   name               = "grafana"
   client_id          = "grafana"
   client_type        = "public"
+  grant_types        = ["authorization_code", "refresh_token"]
   authorization_flow = data.authentik_flow.implicit_consent.id
   invalidation_flow  = data.authentik_flow.invalidation.id
   signing_key        = data.authentik_certificate_key_pair.default.id
