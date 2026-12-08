@@ -59,7 +59,7 @@ agent:
 | [compose.md](conventions/compose.md) | Writing or changing any Compose fragment (critical restrictions first) |
 | [env.md](conventions/env.md) | Adding a secret or a `.env` variable |
 | [new-service.md](conventions/new-service.md) | Adding a service (templates; `/new-service` has the full skeletons) |
-| [exceptions.md](conventions/exceptions.md) | A service breaks a rule on purpose (access group, network, Docker socket) |
+| [exceptions.md](conventions/exceptions.md) | A service breaks a rule on purpose (public exposure, network, Docker socket) |
 | [cross-host.md](conventions/cross-host.md) | Something on one host must reach a service on the other |
 | [dns.md](conventions/dns.md) | Editing `pihole-dns.yaml` |
 | [images.md](conventions/images.md) | Choosing a tag, Watchtower labels |

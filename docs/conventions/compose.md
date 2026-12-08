@@ -7,7 +7,7 @@
 - Never use named volumes.
 - Never hardcode secrets, and never inject a host's whole `.env` with `env_file`: each fragment gets its own `env/<service>.env` (see [env.md](env.md)).
 - New private service → `pihole-dns.yaml` entry + Traefik labels in its own yaml (or a `cross-host.yml` entry if it is not on zangetsu).
-- New public service → DockFlare labels + `depends_on: dockflare`, and an explicit decision on `dockflare.access.group`.
+- New public service → DockFlare labels + `depends_on: dockflare`, and an explicit reason in [exceptions.md](exceptions.md#public-services) (no Cloudflare Access).
 - New "both" service → all of the above, same container/port for DockFlare and Traefik.
 - **`include:` is the only source of truth for what runs.** It must match production exactly:
   - A service that moved hosts or was decommissioned has its line **removed**, not commented out. History belongs in git, and `include:` is the only statement of what a host actually runs.

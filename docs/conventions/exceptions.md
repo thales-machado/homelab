@@ -1,18 +1,17 @@
 # Intentional exceptions
 
-## Public services without `dockflare.access.group`
+## Public services
 
-Services where Cloudflare Access (MFA) would break normal use. Do not add an access group to them without revisiting the reason:
+Cloudflare Access is not used (removed 2026-12-08); the rules for exposure are
+in [new-service.md](new-service.md). Public on purpose, each with its reason:
 
 - `immich`: used from the mobile app by several people.
 - `vaultwarden`: shared password vault used by several people from native clients.
-- `it-tools`: stateless tools, nothing to protect.
-- `tandoor`: used from a mobile app (kitshn) and by non-admin accounts; protected by native login rate limiting (Tandoor 2.6.1+) and strong per-account passwords instead of platform MFA.
+- `it-tools`, `openspeedtest`: stateless tools anyone may use, nothing to protect.
+- `tandoor`: used from a mobile app (kitshn) and by non-admin accounts; native login rate limiting (Tandoor 2.6.1+) and strong per-account passwords.
 - `thalesmachado-net`: public portfolio site, must be reachable without login.
 - `n8n` `/webhook` and `/webhook-test`: the only public routes of n8n (the editor is LAN only, split horizon); n8n validates each webhook with its own token/path.
 - `komodo` `/listener`: the only public route of Komodo (UI is LAN only); CI's deploy webhook, authenticated by its HMAC signature.
-
-Rule: a public service is never given `homelab-admin` by assumption. If no access group is chosen, the label is omitted and the service is added to this list.
 
 ## Network exceptions
 

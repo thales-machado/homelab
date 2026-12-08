@@ -42,9 +42,9 @@ repository. Keep this file short: details live in `docs/` (start at `docs/README
 - **Context stays in the repo**: a decision, an incident or a procedure is
   written to `docs/`, never only in a chat.
 - When a rule is missing, ask. Do not infer a convention from old code.
-- Never guess a service's internal port or a public service's
-  `dockflare.access.group`: find the port as `docs/conventions/compose.md` says, ask for the
-  group (no answer means no label).
+- Never guess a service's internal port, nor whether a service is public:
+  find the port as `docs/conventions/compose.md` says; ask before making
+  anything public (`docs/conventions/exceptions.md`, "Public services").
 
 ## Agent permissions per service
 

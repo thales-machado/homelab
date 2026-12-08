@@ -3,7 +3,7 @@
 ## Edge: dual-path
 
 - **LAN (`*.lan.thalespm.me`)**: Pi-hole resolves `*.lan.thalespm.me` to the host IP (split-horizon, no public A record). Traefik terminates HTTPS with a public Let's Encrypt wildcard certificate (DNS-01 via Cloudflare). Details: `docs/architecture/ingress.md`.
-- **Internet (`*.thalespm.me`)**: DockFlare turns Docker labels into Cloudflare Tunnel routes. The Cloudflare Access group `homelab-admin` (GitHub login + MFA) protects sensitive services; `public-default-bypass` is used only for webhook paths.
+- **Internet (`*.thalespm.me`)**: DockFlare turns Docker labels into Cloudflare Tunnel routes. Only apps meant for the internet are public (Immich, Vaultwarden, Tandoor, the site, it-tools, OpenSpeedTest), plus single paths of LAN-only services (n8n `/webhook`, Komodo `/listener`). Cloudflare Access is not used since 2026-12-08; SSO comes with Authentik (plan item 09). A public name that also works inside the house (split horizon) is listed in [dns.md](../conventions/dns.md).
 
 Every network is declared **only** in the host's `compose.yaml` (`name`, `subnet`, `gateway`, `driver`). A service fragment only references the network by name.
 

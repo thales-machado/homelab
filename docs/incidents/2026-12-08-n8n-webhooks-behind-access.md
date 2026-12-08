@@ -27,8 +27,13 @@ included, with no bypass left.
 
 The whole-host Access app (`n8n.thalespm.me`) was deleted through the
 Cloudflare API (Thales's OK), which brought the webhooks back. The whole-host
-tunnel rule, still in its grace period and now without Access, was
-force-deleted in DockFlare.
+rule, still in its grace period and now without Access, was force-deleted in
+DockFlare, which removed it from DockFlare's state but left the ingress entry
+in the remote config of urahara's tunnel (an agent tunnel): the editor kept
+answering from the internet. A restart of the DockFlare controller did not
+push the config either. The entry was removed through the Cloudflare API
+(`cfd_tunnel/<id>/configurations`, version 24, the previous config saved
+first), at about 01:00 UTC.
 
 The same commit's `cross-host.yml` change (Traefik router for
 `n8n.thalespm.me`) had not reached Traefik either: that file is copied to
@@ -41,5 +46,8 @@ no deploy runs. It was run by hand (hot reload, no restart).
   paths' `access.group: public-default-bypass` until the host's own Access app
   is gone, then remove the bypass in a later change. Or delete the whole-host
   rule first (DockFlare's force delete) and only then touch the paths.
+- After removing a DockFlare rule, check the tunnel's remote config
+  (`cfd_tunnel/<id>/configurations`), not only DockFlare's UI: with agent
+  tunnels the ingress entry can stay behind.
 - A change to `cross-host.yml` needs `setup-traefik-config.sh` on zangetsu
   after the deploy (`docs/conventions/cross-host.md`).

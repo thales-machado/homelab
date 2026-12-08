@@ -51,14 +51,18 @@ Public service: same base plus
       dockflare.enable: "true"
       dockflare.hostname: "<name>.thalespm.me"
       dockflare.service: "http://<name>:<port>"
-      dockflare.access.group: "homelab-admin"   # set explicitly, or omit (see exceptions)
 ```
 
-Webhook path exempt from Cloudflare Access (rest of the host stays behind MFA):
+No `dockflare.access.group`: Cloudflare Access is not used (removed
+2026-12-08). An admin tool is not made public at all; a public app relies on
+its own login until SSO through Authentik (plan item 09).
+
+Only a path public, the rest of the service LAN only (webhooks, deploy hooks):
+the indexed rule alone, no `dockflare.hostname`.
 
 ```yaml
+      dockflare.enable: "true"
       dockflare.0.hostname: "<name>.thalespm.me"
       dockflare.0.path: "/webhook"
       dockflare.0.service: "http://<name>:<port>"
-      dockflare.0.access.group: "public-default-bypass"
 ```

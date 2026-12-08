@@ -11,7 +11,7 @@ Examples:
 
 Format: `<service-name> <host> <private|public|both|export> <active|standby> [host-port:<port>]`
 
-Follow `docs/conventions/` strictly (`compose.md`, `dns.md`, `exceptions.md`, `images.md`): the rules for the internal port, `pihole-dns.yaml` ordering, `dockflare.access.group` and the mandatory conventions all apply exactly as written there. This file only holds the YAML skeletons and the steps specific to each variant.
+Follow `docs/conventions/` strictly (`compose.md`, `dns.md`, `exceptions.md`, `images.md`): the rules for the internal port, `pihole-dns.yaml` ordering, public exposure and the mandatory conventions all apply exactly as written there. This file only holds the YAML skeletons and the steps specific to each variant.
 
 1. Identify the official image most used for this service, and **check its latest release for real** before pinning an exact tag (see `docs/conventions/images.md`). Never guess.
 2. Find the internal port as described in `docs/conventions/compose.md`. Never guess.
@@ -98,11 +98,10 @@ services:
       com.centurylinklabs.watchtower.enable: "true"
       dockflare.hostname: "<name>.thalespm.me"
       dockflare.service: "http://<name>:<port>"
-      dockflare.access.group: "<ask the user; omit this label if they do not say>"
 ```
 
 - Write the fragment to `docker/services/<category>/<name>/<name>.yaml`.
-- Ask which `dockflare.access.group` to use. If the user does not say, omit the label; never assume `homelab-admin` (see `docs/conventions/exceptions.md`).
+- No `dockflare.access.group` (Cloudflare Access is not used). Ask why the service must be public and add it, with that reason, to "Public services" in `docs/conventions/exceptions.md`. An admin tool is not made public.
 - If it has a useful UI, add it to `docker/services/utilities/homepage/config/services.yaml` in the right group.
 
 ### BOTH (private and public)
@@ -117,20 +116,17 @@ The PUBLIC skeleton plus the PRIVATE skeleton's Traefik `labels` block (or its `
 - Add a scrape job to `prometheus.yml`.
 - No Traefik, no Pi-hole, no DockFlare, no Homepage.
 
-### Webhook (a path bypassing Cloudflare Access)
+### Webhook (only a path public)
 
-When the service needs a public path without MFA, for example to receive webhooks:
+When a LAN-only service needs one public path, for example to receive webhooks:
+the indexed rule alone, no `dockflare.hostname`, so nothing else is routed.
 
 ```yaml
 labels:
   dockflare.enable: "true"
-  dockflare.hostname: "<name>.thalespm.me"
-  dockflare.service: "http://<name>:<port>"
-  dockflare.access.group: "homelab-admin"
   dockflare.0.hostname: "<name>.thalespm.me"
   dockflare.0.path: "/webhook"
   dockflare.0.service: "http://<name>:<port>"
-  dockflare.0.access.group: "public-default-bypass"
 ```
 
 ## Activation
