@@ -55,6 +55,7 @@ services:
     volumes:
       - /opt/apps/authentik/data:/data
       - /opt/apps/authentik/templates:/templates
+      - /opt/homelab/docker/services/platform/security/authentik/blueprints:/blueprints/custom:ro
     networks:
       - cloudflare-net
     labels:
@@ -86,5 +87,6 @@ services:
     volumes:
       - /opt/apps/authentik/data:/data
       - /opt/apps/authentik/templates:/templates
+      - /opt/homelab/docker/services/platform/security/authentik/blueprints:/blueprints/custom:ro
     networks:
       - cloudflare-net

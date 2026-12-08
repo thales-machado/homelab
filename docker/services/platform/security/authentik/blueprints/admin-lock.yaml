@@ -1,0 +1,41 @@
+# Superusers log in only from the house or Tailscale (ADR 0003). A blueprint, not
+# Terraform: the provider cannot bind a policy to a stage binding (issue #453).
+version: 1
+metadata:
+  name: homelab - superuser login only from inside
+entries:
+  - model: authentik_stages_deny.denystage
+    id: deny-stage
+    identifiers:
+      name: deny-superuser-from-internet
+    attrs:
+      deny_message: Admin login is only allowed from the home network.
+
+  # Requests through the Cloudflare tunnel always carry Cf-Connecting-Ip.
+  - model: authentik_policies_expression.expressionpolicy
+    id: superuser-from-internet
+    identifiers:
+      name: superuser-from-internet
+    attrs:
+      expression: |
+        user = request.context.get("pending_user")
+        via_tunnel = bool(request.http_request.headers.get("Cf-Connecting-Ip"))
+        return bool(user and user.is_superuser and via_tunnel)
+
+  # Order 15: after identification (10), before the password stage (20).
+  - model: authentik_flows.flowstagebinding
+    id: deny-binding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
+      stage: !KeyOf deny-stage
+    attrs:
+      order: 15
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf deny-binding
+      policy: !KeyOf superuser-from-internet
+    attrs:
+      order: 0

@@ -46,10 +46,22 @@ existing signed data. Never rotate it casually.
   the normal login is broken.
 - **No e-mail** (decision 2026-12-08): password recovery is done by `akadmin`.
 - **Admin only from inside.** The WAF rule on `/if/admin` hides the UI but does
-  not stop the admin API (`/api/v3/...`). The control is in Authentik (part b):
-  Thales's daily user is not a superuser, and an expression policy on the
-  authentication flow refuses superuser logins from outside `192.168.15.0/24`.
-  `bootstrap_token` is deleted once Terraform has its own token.
+  not stop the admin API (`/api/v3/...`). The control is in Authentik: a deny
+  stage in the default authentication flow refuses a superuser whose request came
+  through the tunnel (it carries `Cf-Connecting-Ip`). It is the blueprint
+  `docker/services/platform/security/authentik/blueprints/admin-lock.yaml`,
+  mounted in `/blueprints/custom` and applied by Authentik itself, because the
+  Terraform provider cannot bind a policy to a stage binding (provider issue #453).
+  Thales's daily user is not a superuser, so it logs in from anywhere.
+  `bootstrap_token` is replaced by a Terraform service account token, then revoked.
+
+## Configuration as code
+
+- Blueprints (`blueprints/` next to the fragment): what the Terraform provider
+  cannot express. A blueprint is validated before the push with
+  `Importer.from_string(...).validate()` in `ak shell` (a dry run).
+- Terraform (`terraform/authentik/`, through `tf authentik`): providers,
+  applications, groups.
 
 ## First start (once)
 
