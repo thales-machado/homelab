@@ -19,7 +19,7 @@ SUFFIX = ".lan.thalespm.me"
 # Public names that also resolve locally (split horizon): inside the house they
 # reach Traefik, outside they reach only what the Cloudflare Tunnel routes.
 # Each one is a decision (docs/conventions/dns.md), so the list lives here.
-SPLIT_HORIZON = {"n8n.thalespm.me"}
+SPLIT_HORIZON = {"auth.thalespm.me", "n8n.thalespm.me"}
 LABEL = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?$")
 BANNER = re.compile(r"^\s*# --- (.+) ---\s*$")
 DOMAIN_LINE = re.compile(r"^\s*-\s*domain:\s*(\S+)\s*$")

@@ -68,6 +68,7 @@ agent:
 
 ## Services
 
+- [authentik](services/authentik/README.md)
 - [cfgate](services/cfgate/README.md)
 - [homepage](services/homepage/README.md)
 - [komodo](services/komodo/README.md)
@@ -94,6 +95,7 @@ agent:
 
 - [0001 Kubernetes platform](adr/0001-kubernetes-platform.md)
 - [0002 Secrets in OpenBao](adr/0002-secrets-openbao.md)
+- [0003 Identity with Authentik](adr/0003-identity-authentik.md)
 
 ## Incidents
 

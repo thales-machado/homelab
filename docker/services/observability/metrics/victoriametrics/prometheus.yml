@@ -33,6 +33,10 @@ scrape_configs:
         labels:
           auth_module: tandoor
           server: tandoor
+      - targets: ["authentik-db:5432/authentik"]
+        labels:
+          auth_module: authentik
+          server: authentik
       - targets: ["komodo-postgres:5432/postgres"]
         labels:
           auth_module: komodo
@@ -102,6 +106,10 @@ scrape_configs:
   - job_name: "unpoller"
     static_configs:
       - targets: ["unpoller:9130"]
+
+  - job_name: "authentik"
+    static_configs:
+      - targets: ["authentik-server:9300", "authentik-worker:9300"]
 
   - job_name: "loki"
     static_configs:

@@ -1,0 +1,88 @@
+# IdP of the homelab (plan item 09, ADR 0003). Runbook: docs/services/authentik/README.md.
+services:
+  authentik-db:
+    image: postgres:16-alpine
+    container_name: authentik-db
+    restart: unless-stopped
+    cpus: 0.50
+    mem_limit: 256m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d authentik"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    volumes:
+      - /opt/apps/authentik/db:/var/lib/postgresql/data
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_USER=${AUTHENTIK_DB_USER}
+      - POSTGRES_PASSWORD=${AUTHENTIK_DB_PASSWORD}
+      - POSTGRES_DB=authentik
+    # No Watchtower label: databases are never auto-updated.
+    networks:
+      - cloudflare-net
+
+  authentik-server:
+    # Pinned, updated by hand (runbook): every login of the homelab depends on it.
+    image: ghcr.io/goauthentik/server:2026.11.0
+    container_name: authentik-server
+    command: server
+    restart: unless-stopped
+    cpus: 1.00
+    mem_limit: 640m
+    pids_limit: 256
+    shm_size: 512mb
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+      dockflare:
+        condition: service_healthy
+    environment: &authentik-env
+      - TZ=${TZ}
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY}
+      - AUTHENTIK_POSTGRESQL__HOST=authentik-db
+      - AUTHENTIK_POSTGRESQL__NAME=authentik
+      - AUTHENTIK_POSTGRESQL__USER=${AUTHENTIK_DB_USER}
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${AUTHENTIK_DB_PASSWORD}
+      - AUTHENTIK_BOOTSTRAP_PASSWORD=${AUTHENTIK_BOOTSTRAP_PASSWORD}
+      - AUTHENTIK_BOOTSTRAP_TOKEN=${AUTHENTIK_BOOTSTRAP_TOKEN}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=false
+      - AUTHENTIK_DISABLE_STARTUP_ANALYTICS=true
+    volumes:
+      - /opt/apps/authentik/data:/data
+      - /opt/apps/authentik/templates:/templates
+    networks:
+      - cloudflare-net
+    labels:
+      dockflare.enable: "true"
+      dockflare.hostname: "auth.thalespm.me"
+      dockflare.service: "http://authentik-server:9000"
+      # Same name inside the house (split horizon, docs/conventions/dns.md).
+      traefik.enable: "true"
+      traefik.http.routers.authentik.rule: "Host(`auth.thalespm.me`)"
+      traefik.http.routers.authentik.entrypoints: "websecure"
+      traefik.http.routers.authentik.tls.certresolver: "cloudflare"
+      traefik.http.routers.authentik.middlewares: "crowdsec@file,security-headers@file"
+      traefik.http.services.authentik.loadbalancer.server.port: "9000"
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:2026.11.0
+    container_name: authentik-worker
+    command: worker
+    restart: unless-stopped
+    cpus: 0.50
+    mem_limit: 384m
+    pids_limit: 256
+    shm_size: 512mb
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+    environment: *authentik-env
+    # No Docker socket: only the embedded outpost is used.
+    volumes:
+      - /opt/apps/authentik/data:/data
+      - /opt/apps/authentik/templates:/templates
+    networks:
+      - cloudflare-net

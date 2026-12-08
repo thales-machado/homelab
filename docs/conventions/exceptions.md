@@ -10,6 +10,7 @@ in [new-service.md](new-service.md). Public on purpose, each with its reason:
 - `it-tools`, `openspeedtest`: stateless tools anyone may use, nothing to protect.
 - `tandoor`: used from a mobile app (kitshn) and by non-admin accounts; native login rate limiting (Tandoor 2.6.1+) and strong per-account passwords.
 - `thalesmachado-net`: public portfolio site, must be reachable without login.
+- `authentik` (`auth.thalespm.me`): the IdP; public apps send the browser there to log in. Its admin UI (`/if/admin`) is blocked from the internet by the WAF.
 - `n8n` `/webhook` and `/webhook-test`: the only public routes of n8n (the editor is LAN only, split horizon); n8n validates each webhook with its own token/path.
 - `komodo` `/listener`: the only public route of Komodo (UI is LAN only); CI's deploy webhook, authenticated by its HMAC signature.
 

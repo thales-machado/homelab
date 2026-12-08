@@ -59,6 +59,7 @@ not an oversight.
 
 | Service | Runtime | Host | Category |
 |---|---|---|---|
+| `authentik` | docker | `zangetsu` | `platform` |
 | `autoheal` | docker | `urahara`, `zangetsu` | `platform` |
 | `bao-agent` | docker | `urahara`, `zangetsu` | `platform` |
 | `blackbox-exporter` | docker | `zangetsu` | `observability` |

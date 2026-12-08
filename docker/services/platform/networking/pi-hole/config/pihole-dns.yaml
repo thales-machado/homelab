@@ -16,6 +16,8 @@ records:
     ip: 192.168.15.214
 
   # --- Platform - Security ---
+  - domain: auth.thalespm.me
+    ip: 192.168.15.214
   - domain: vaultwarden.lan.thalespm.me
     ip: 192.168.15.214
 

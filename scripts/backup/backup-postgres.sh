@@ -53,6 +53,8 @@ PGPASSWORD="${PAPERLESS_DBPASS}" backup_db "192.168.15.215" "${PAPERLESS_DBUSER}
 PGPASSWORD="${IMMICH_DBPASS}" backup_db "192.168.15.215" "${IMMICH_DBUSER}" "${IMMICH_DB_NAME}" "/opt/apps/immich" 5433 || FAIL=1
 # tandoor-db on urahara (192.168.15.215:5434; 5432/5433 already taken)
 PGPASSWORD="${TANDOOR_DBPASS}" backup_db "192.168.15.215" "${TANDOOR_DBUSER}" "${TANDOOR_DB_NAME}" "/opt/apps/tandoor" 5434 || FAIL=1
+# authentik-db on zangetsu (same Docker network as this job)
+PGPASSWORD="${AUTHENTIK_DBPASS}" backup_db "authentik-db" "${AUTHENTIK_DBUSER}" "authentik" "/opt/apps/authentik" || FAIL=1
 # komodo-postgres on zangetsu (Komodo's FerretDB backend); default database "postgres"
 PGPASSWORD="${DB_PASSWORD}" backup_db "komodo-postgres" "${DB_USER}" "postgres" "/opt/apps/komodo" || FAIL=1
 # evolution-db on urahara (192.168.15.215:5435; 5432/5433/5434 already taken)

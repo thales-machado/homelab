@@ -27,6 +27,14 @@ resource "cloudflare_ruleset" "thalespm_me_waf" {
       }
     },
     {
+      # Hides Authentik's admin UI from the internet. Not the control: admin
+      # rights are limited to internal IPs in Authentik (runbook).
+      description = "Block - Authentik admin from the internet"
+      action      = "block"
+      enabled     = true
+      expression  = "(http.host eq \"auth.thalespm.me\" and starts_with(http.request.uri.path, \"/if/admin\"))"
+    },
+    {
       # oidc.thalespm.me is excepted: Entra ID fetches the JWKS from outside
       # Brazil, or OpenBao cannot unseal (docs/services/openbao/README.md).
       description = "Geo Block - Outside Brazil"

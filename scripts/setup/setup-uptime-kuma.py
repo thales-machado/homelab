@@ -57,6 +57,7 @@ MONITORS = [
     # sys/health answers 200 only when initialized, unsealed and active: a
     # sealed OpenBao (Azure unreachable at boot) is 503 and alerts.
     ("OpenBao",          "https://bao.lan.thalespm.me/v1/sys/health", "Security", 60),
+    ("Authentik",        "http://authentik-server:9000/-/health/live/", "Security", 60),
 
     # --- Automation ---
     ("N8N",              "http://192.168.15.215:8097/healthz", "Automation", 60),
@@ -113,6 +114,7 @@ MONITORS = [
     # --- External / Public ---
     ("N8N (public)",          "https://n8n.thalespm.me",          "External", 120),
     ("Vaultwarden (public)",  "https://vaultwarden.thalespm.me",  "External", 120),
+    ("Authentik (public)",    "https://auth.thalespm.me/-/health/live/", "External", 120),
     # no cluster desde 2026-11-23, servido pelo tunel do cfgate
     ("thalesmachado.net",     "https://thalesmachado.net",        "External", 60),
     # canary permanente: separa o caminho publico (tunel) da aplicacao, para um

@@ -1,0 +1,78 @@
+---
+service: authentik
+runtime: docker
+host: zangetsu
+compose: docker/services/platform/security/authentik/
+backup: postgres dump zangetsu 02:35 (authentik-db) + restic zangetsu 02:40
+agent:
+  restart: approval
+  update: approval
+  config: approval
+  data: never
+---
+
+# Authentik (identity provider)
+
+The single login of the homelab ([ADR 0003](../../adr/0003-identity-authentik.md)).
+`https://auth.thalespm.me`, the same name inside the house and outside:
+
+- **Outside:** Cloudflare Tunnel (DockFlare). The WAF blocks `/if/admin` from the
+  internet (`terraform/cloudflare/waf.tf`).
+- **Inside and over Tailscale:** Pi-hole answers the name with Traefik's address
+  (split horizon, `docs/conventions/dns.md`); Tailscale has a split DNS entry for
+  it. The admin UI works only this way.
+
+Containers: `authentik-server` (web, port 9000, metrics 9300), `authentik-worker`
+(background tasks, metrics 9300) and `authentik-db` (Postgres 16). No Redis
+(removed upstream in 2025.10) and no Docker socket (only the embedded outpost).
+
+## Secrets
+
+In OpenBao, namespace `homelab`, rendered by bao-agent into `env/authentik.env`:
+
+| Path | Fields |
+|---|---|
+| `kv/hosts/zangetsu/authentik` | `secret_key`, `bootstrap_password`, `bootstrap_token` |
+| `kv/hosts/zangetsu/authentik-db` | `user`, `password` (also read by postgres-backup and postgres-exporter) |
+
+`secret_key` signs sessions and tokens: changing it logs everyone out and breaks
+existing signed data. Never rotate it casually.
+
+## Logins
+
+- **Thales:** his own user, passkey plus TOTP as backup and recovery codes.
+- **`akadmin`, break-glass:** created on first start with `bootstrap_password`;
+  the copy lives in Vaultwarden ("Homelab - Authentik akadmin"). Used only when
+  the normal login is broken.
+- **No e-mail** (decision 2026-12-08): password recovery is done by `akadmin`.
+- **Admin only from inside.** The WAF rule on `/if/admin` hides the UI but does
+  not stop the admin API (`/api/v3/...`). The control is in Authentik (part b):
+  Thales's daily user is not a superuser, and an expression policy on the
+  authentication flow refuses superuser logins from outside `192.168.15.0/24`.
+  `bootstrap_token` is deleted once Terraform has its own token.
+
+## First start (once)
+
+1. Create the directories owned by the container user (1000):
+   `sudo install -d -o 1000 -g 1000 /opt/apps/authentik/{data,templates}` and
+   `sudo install -d /opt/apps/authentik/db`.
+2. The secrets exist in OpenBao and `env/authentik.env` is rendered **before** the
+   push that adds the `include:` line (a missing env file fails the host's whole
+   deploy).
+3. Log in at `https://auth.thalespm.me/if/flow/initial-setup/` from the house as
+   `akadmin`, create the personal user, register the passkey, then log in with it.
+
+## Update
+
+Pinned tag, never Watchtower. Read the release notes of every version in between
+(authentik migrates the database on start), take a dump first
+(`backup-postgres.sh` or the DAG), then change the tag in both services and
+recreate them. Downgrade is not supported: the way back is the dump.
+
+## When something breaks
+
+| Symptom | Fix |
+|---|---|
+| Login loop or 403 behind Traefik | check the `Host` and that `auth.thalespm.me` resolves to `192.168.15.214` inside (Pi-hole) |
+| Outside works, inside does not (or the reverse) | split horizon: Pi-hole record, Tailscale split DNS entry, zone without IPv6 |
+| Authentik down | apps keep their local break-glass logins (Komodo, Dagu, Grafana, Argo CD, OpenBao userpass) |
