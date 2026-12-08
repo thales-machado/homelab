@@ -8,8 +8,16 @@ services:
     pids_limit: 64
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /opt/apps/dozzle/data:/data
     environment:
       - TZ=${TZ}
+      # Authentik owns the login (authentik@docker below). Dozzle trusts these
+      # headers, so it must never publish a port of its own.
+      - DOZZLE_AUTH_PROVIDER=forward-proxy
+      - DOZZLE_AUTH_HEADER_USER=X-authentik-username
+      - DOZZLE_AUTH_HEADER_EMAIL=X-authentik-email
+      - DOZZLE_AUTH_HEADER_NAME=X-authentik-name
+      - DOZZLE_AUTH_LOGOUT_URL=https://dozzle.lan.thalespm.me/outpost.goauthentik.io/sign_out
       # Agent Mode brings urahara's logs in here (no second Dozzle needed
       # there); "urahara" shows as a collapsible sidebar group.
       - DOZZLE_REMOTE_AGENT=192.168.15.215:7007|urahara

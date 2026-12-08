@@ -66,6 +66,21 @@ existing signed data. Never rotate it casually.
 - Terraform (`terraform/authentik/`, through `tf authentik`): providers,
   applications, groups.
 
+## Protecting an app
+
+- **Access:** the group `homelab-admins` (not an Authentik superuser) is bound to
+  every admin app. Add a person to the group, not to each app.
+- **OIDC** when the app supports it (Grafana): the app keeps its local login as
+  break-glass.
+- **Forward-auth** when it does not (Dozzle): a `authentik_provider_proxy` in mode
+  `forward_single`, listed in the embedded outpost (`outpost.tf`), plus
+  `authentik@docker` in the app's router, between `crowdsec@file` and
+  `security-headers@file`. The middleware and the `/outpost.goauthentik.io/`
+  route are labels on `authentik-server`. If the app can read the user from
+  headers (Dozzle `forward-proxy`), point it at the `X-authentik-*` headers.
+- Check a binding without a browser:
+  `GET /api/v3/core/applications/SLUG/check_access/?for_user=PK`.
+
 ## First start (once)
 
 1. Create the directories owned by the container user (1000):
@@ -91,3 +106,4 @@ recreate them. Downgrade is not supported: the way back is the dump.
 | Login loop or 403 behind Traefik | check the `Host` and that `auth.thalespm.me` resolves to `192.168.15.214` inside (Pi-hole) |
 | Outside works, inside does not (or the reverse) | split horizon: Pi-hole record, Tailscale split DNS entry, zone without IPv6 |
 | Authentik down | apps keep their local break-glass logins (Komodo, Dagu, Grafana, Argo CD, OpenBao userpass) |
+| Authentik down, forward-auth app (Dozzle) locked | no local login: remove `authentik@docker` from the app's router and push |
