@@ -16,6 +16,10 @@ DEFAULT = Path(__file__).resolve().parents[2] / "docker/services/platform/networ
 LAN = ipaddress.ip_network("192.168.15.0/24")
 DHCP_POOL = (ipaddress.ip_address("192.168.15.20"), ipaddress.ip_address("192.168.15.119"))
 SUFFIX = ".lan.thalespm.me"
+# Public names that also resolve locally (split horizon): inside the house they
+# reach Traefik, outside they reach only what the Cloudflare Tunnel routes.
+# Each one is a decision (docs/conventions/dns.md), so the list lives here.
+SPLIT_HORIZON = {"n8n.thalespm.me"}
 LABEL = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?$")
 BANNER = re.compile(r"^\s*# --- (.+) ---\s*$")
 DOMAIN_LINE = re.compile(r"^\s*-\s*domain:\s*(\S+)\s*$")
@@ -40,8 +44,10 @@ def check(path: Path) -> list[str]:
             continue
         domain, ip = str(r["domain"]), str(r["ip"])
         where = f"{where} ({domain})"
-        if not domain.endswith(SUFFIX) or not all(LABEL.match(p) for p in domain[: -len(SUFFIX)].split(".")):
-            errors.append(f"{where}: domain must be lowercase labels ending in {SUFFIX}")
+        if domain in SPLIT_HORIZON:
+            pass
+        elif not domain.endswith(SUFFIX) or not all(LABEL.match(p) for p in domain[: -len(SUFFIX)].split(".")):
+            errors.append(f"{where}: domain must be lowercase labels ending in {SUFFIX} (or be in SPLIT_HORIZON)")
         if domain in seen:
             errors.append(f"{where}: duplicate of record {seen[domain]}")
         seen.setdefault(domain, i)

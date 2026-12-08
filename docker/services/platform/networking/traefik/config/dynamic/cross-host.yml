@@ -67,7 +67,10 @@ http:
       middlewares: ["crowdsec", "security-headers"]
       service: homeassistant
     n8n:
-      rule: "Host(`n8n.lan.thalespm.me`)"
+      # n8n.thalespm.me too (split horizon, docs/conventions/dns.md): the
+      # editor answers on that name inside the house; outside, the tunnel
+      # routes only the webhook paths.
+      rule: "Host(`n8n.lan.thalespm.me`) || Host(`n8n.thalespm.me`)"
       entrypoints: ["websecure"]
       tls: { certresolver: cloudflare }
       middlewares: ["crowdsec", "security-headers"]

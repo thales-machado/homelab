@@ -53,6 +53,19 @@ setup() {
   [[ "$output" == *"ending in"* ]]
 }
 
+@test "a split-horizon public name passes" {
+  sed -i 's/b\.lan\.thalespm\.me/n8n.thalespm.me/' "$F"
+  run python3 "$CHECK" "$F"
+  [ "$status" -eq 0 ]
+}
+
+@test "a public name not in the split-horizon list fails" {
+  sed -i 's/b\.lan\.thalespm\.me/b.thalespm.me/' "$F"
+  run python3 "$CHECK" "$F"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"SPLIT_HORIZON"* ]]
+}
+
 @test "unsorted entries inside a banner fail" {
   sed -i 's/a\.lan/c.lan/' "$F"
   run python3 "$CHECK" "$F"

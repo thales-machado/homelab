@@ -76,6 +76,8 @@ records:
     ip: 192.168.15.214
   - domain: n8n.lan.thalespm.me
     ip: 192.168.15.214
+  - domain: n8n.thalespm.me
+    ip: 192.168.15.214
 
   # --- Integration ---
   - domain: evo-api.lan.thalespm.me
