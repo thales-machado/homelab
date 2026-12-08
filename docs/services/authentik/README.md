@@ -71,7 +71,10 @@ existing signed data. Never rotate it casually.
 - **Access:** the group `homelab-admins` (not an Authentik superuser) is bound to
   every admin app. Add a person to the group, not to each app.
 - **OIDC** when the app supports it (Grafana): the app keeps its local login as
-  break-glass.
+  break-glass. Public client with PKCE (no secret to store), strict redirect URI
+  with `redirect_uri_type = "authorization"` (Authentik returns it; without it
+  every plan shows a change). Grafana: `GF_AUTH_GENERIC_OAUTH_*` in its fragment,
+  login attribute = e-mail so the SSO user never merges into the local admin.
 - **Forward-auth** when it does not (Dozzle): a `authentik_provider_proxy` in mode
   `forward_single`, listed in the embedded outpost (`outpost.tf`), plus
   `authentik@docker` in the app's router, between `crowdsec@file` and
