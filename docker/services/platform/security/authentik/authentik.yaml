@@ -42,6 +42,8 @@ services:
     environment: &authentik-env
       - TZ=${TZ}
       - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY}
+      # Required since 2026.11: the server exits without it.
+      - AUTHENTIK_WEB__BASE_URL=https://auth.thalespm.me
       - AUTHENTIK_POSTGRESQL__HOST=authentik-db
       - AUTHENTIK_POSTGRESQL__NAME=authentik
       - AUTHENTIK_POSTGRESQL__USER=${AUTHENTIK_DB_USER}

@@ -241,6 +241,12 @@ and checked against `git rev-parse HEAD` on the host, failing if they differ),
 or the sync job moves into `ci.yaml` after the zangetsu deploy and waits for
 the host's HEAD to reach the SHA before triggering.
 
+Happened again on 2026-12-07 (n8n.thalespm.me) and 2026-12-08
+(auth.thalespm.me). A second problem showed up with split-horizon names: after
+the record was applied, Pi-hole kept serving the public answer it had cached
+from an earlier query, until `pihole reloaddns` on both instances. The sync
+should end with a cache flush (`reloaddns`) on each Pi-hole it changed.
+
 ## Several databases share one credential, DB_USER/DB_PASSWORD (2026-12-05)
 
 immich and tandoor on urahara and komodo (FerretDB's Postgres) on zangetsu
