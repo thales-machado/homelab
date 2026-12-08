@@ -32,7 +32,8 @@ In OpenBao, namespace `homelab`, rendered by bao-agent into `env/authentik.env`:
 
 | Path | Fields |
 |---|---|
-| `kv/hosts/zangetsu/authentik` | `secret_key`, `bootstrap_password`, `bootstrap_token` |
+| `kv/hosts/zangetsu/authentik` | `secret_key`, `bootstrap_password` |
+| `kv/hosts/zangetsu/authentik-terraform` | `token` of the service account `terraform` (rendered into `env/ops-authentik.env` for `tf authentik`) |
 | `kv/hosts/zangetsu/authentik-db` | `user`, `password` (also read by postgres-backup and postgres-exporter) |
 
 `secret_key` signs sessions and tokens: changing it logs everyone out and breaks
@@ -53,7 +54,9 @@ existing signed data. Never rotate it casually.
   mounted in `/blueprints/custom` and applied by Authentik itself, because the
   Terraform provider cannot bind a policy to a stage binding (provider issue #453).
   Thales's daily user is not a superuser, so it logs in from anywhere.
-  `bootstrap_token` is replaced by a Terraform service account token, then revoked.
+  Terraform runs as the service account `terraform` (superuser group
+  `terraform`); its token was created once through the API, so it is not in the
+  state. The bootstrap token was revoked.
 
 ## Configuration as code
 

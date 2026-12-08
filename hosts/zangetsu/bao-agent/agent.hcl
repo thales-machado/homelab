@@ -114,6 +114,12 @@ template {
 }
 
 template {
+  source      = "/config/templates/ops-authentik.env.ctmpl"
+  destination = "/env/ops-authentik.env"
+  perms       = "0600"
+}
+
+template {
   source      = "/config/templates/ops-healthchecks.env.ctmpl"
   destination = "/env/ops-healthchecks.env"
   perms       = "0600"
