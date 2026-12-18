@@ -144,6 +144,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: hashicorp/setup-terraform@v3
       - run: terraform fmt -check -recursive terraform
+      - name: no single-line object (docs/operations/terraform.md)
+        run: "! grep -rnP --include='*.tf' '\\{[^{}]*[^=!<>]=(?![=>])[^{}]*\\}' terraform"
 
   deploy-zangetsu:
     needs: [yaml, compose, shell, python, monitors]

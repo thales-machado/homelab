@@ -110,7 +110,7 @@ services:
       traefik.http.routers.dockflare.rule: "Host(`dockflare.lan.thalespm.me`)"
       traefik.http.routers.dockflare.entrypoints: "websecure"
       traefik.http.routers.dockflare.tls.certresolver: "cloudflare"
-      traefik.http.routers.dockflare.middlewares: "crowdsec@file,security-headers@file"
+      traefik.http.routers.dockflare.middlewares: "crowdsec@file,authentik@docker,security-headers@file"
       traefik.http.services.dockflare.loadbalancer.server.port: "5000"
 
   redis:

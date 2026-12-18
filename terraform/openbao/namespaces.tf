@@ -9,10 +9,12 @@ resource "vault_namespace" "homelab" {
 # One KV v2 mount for the homelab: kv/<seireitei|host|shared>/<service>, so a
 # policy is a path and every secret keeps its versions.
 resource "vault_mount" "homelab_kv" {
-  namespace   = vault_namespace.homelab.path
-  path        = "kv"
-  type        = "kv"
-  options     = { version = "2" }
+  namespace = vault_namespace.homelab.path
+  path      = "kv"
+  type      = "kv"
+  options = {
+    version = "2"
+  }
   description = "Homelab secrets: kv/<seireitei|host|shared>/<service>"
 }
 

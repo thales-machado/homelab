@@ -85,13 +85,13 @@ MONITORS = [
     ("Grafana",           "http://grafana:3000/api/health", "Observability", 60),
     ("VictoriaMetrics",   "http://victoriametrics:8428/health", "Observability", 60),
     ("Loki",              "http://loki:3100/ready",       "Observability", 60),
-    ("Scrutiny",          "http://scrutiny:8080",         "Observability", 60),
-    ("Healthchecks",      "http://healthchecks:8000",     "Observability", 60),
+    ("Scrutiny",          "http://scrutiny:8080/api/health", "Observability", 60),
+    ("Healthchecks",      "http://healthchecks:8000/api/v3/status/", "Observability", 60),
     # Crowdsec LAPI needs X-Api-Key on every route: TCP check.
     ("Crowdsec",         "192.168.15.215",                "Observability", 60, None, False, 8082),
 
     # --- Utilities ---
-    ("Homepage",         "http://homepage:3000",          "Utilities",     60),
+    ("Homepage",         "http://homepage:3000/api/healthcheck", "Utilities",     60),
     # no cluster desde 2026-11-23: pelo hostname, exercitando DNS + Gateway + TLS
     ("OpenSpeedTest",    "https://speedtest.lan.thalespm.me", "Utilities",  60),
     ("IT-Tools",         "https://it-tools.lan.thalespm.me",  "Utilities",  60),

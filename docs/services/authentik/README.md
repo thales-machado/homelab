@@ -76,8 +76,11 @@ existing signed data. Never rotate it casually.
   every plan shows a change) and explicit `grant_types` (left out, the provider
   sends an empty list and every login fails with "Invalid grant_type"). Grafana: `GF_AUTH_GENERIC_OAUTH_*` in its fragment,
   login attribute = e-mail so the SSO user never merges into the local admin.
-- **Forward-auth** when it does not (Dozzle): a `authentik_provider_proxy` in mode
-  `forward_single`, listed in the embedded outpost (`outpost.tf`), plus
+- **Forward-auth** when it does not (Dozzle, Homepage...): one entry in
+  `local.forward_auth_apps` (`terraform/authentik/locals.tf`) creates the
+  `forward_single` provider, the application, the group binding and the outpost
+  entry; `skip_path_regex` leaves out paths machines call with their own secret
+  (Healthchecks `/ping/` and `/api/`). Plus
   `authentik@docker` in the app's router, between `crowdsec@file` and
   `security-headers@file`. The middleware and the `/outpost.goauthentik.io/`
   route are labels on `authentik-server`. If the app can read the user from
@@ -113,4 +116,5 @@ recreate them. Downgrade is not supported: the way back is the dump.
 | Login loop or 403 behind Traefik | check the `Host` and that `auth.thalespm.me` resolves to `192.168.15.214` inside (Pi-hole) |
 | Outside works, inside does not (or the reverse) | split horizon: Pi-hole record, Tailscale split DNS entry, zone without IPv6 |
 | Authentik down | apps keep their local break-glass logins (Komodo, Dagu, Grafana, Argo CD, OpenBao userpass) |
+| New forward-auth app answers 404 right after `tf apply` | the embedded outpost has not reloaded: its websocket reconnects with a backoff of up to 300s (seen 2026-12-18). Wait for `loaded application` with the host in `docker logs authentik-server`, then test |
 | Authentik down, forward-auth app (Dozzle) locked | no local login: remove `authentik@docker` from the app's router and push |

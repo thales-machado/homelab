@@ -19,11 +19,16 @@ resource "cloudflare_r2_bucket_lifecycle" "backup" {
   bucket_name = cloudflare_r2_bucket.backup.name
   rules = [
     {
-      id         = "abort-stale-multipart"
-      enabled    = true
-      conditions = { prefix = "" }
+      id      = "abort-stale-multipart"
+      enabled = true
+      conditions = {
+        prefix = ""
+      }
       abort_multipart_uploads_transition = {
-        condition = { max_age = 86400, type = "Age" }
+        condition = {
+          max_age = 86400
+          type    = "Age"
+        }
       }
     }
   ]
@@ -36,8 +41,12 @@ resource "cloudflare_account_token" "backup" {
   name       = "homelab-backup-restic"
   policies = [
     {
-      effect            = "allow"
-      permission_groups = [{ id = data.cloudflare_account_api_token_permission_groups_list.r2_object_write.result[0].id }]
+      effect = "allow"
+      permission_groups = [
+        {
+          id = data.cloudflare_account_api_token_permission_groups_list.r2_object_write.result[0].id
+        }
+      ]
       resources = jsonencode({
         "com.cloudflare.edge.r2.bucket.${var.cloudflare_account_id}_default_${local.backup_bucket}" = "*"
       })

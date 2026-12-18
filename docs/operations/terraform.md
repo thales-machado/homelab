@@ -79,3 +79,8 @@ Resources are grouped by subject in their own files.
 own (a policy, an expression, a script) goes in a file under the module
 (`policies/`, `oidc/`...) and is read with `file()` or `templatefile()` in
 `locals.tf`; the resource references the local.
+
+**No single-line object or map with attributes.** `{ a = 1, b = 2 }` is written
+one attribute per line, inside a resource, a list or `locals.tf` alike; this
+includes a one-attribute object such as `options = { version = "2" }`. Then run
+`terraform fmt` (CI runs `fmt -check`), which aligns the `=`.

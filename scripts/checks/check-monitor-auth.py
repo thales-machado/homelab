@@ -20,14 +20,16 @@ FRAGMENTS = ROOT / "docker/services"
 KUMA = ROOT / "scripts/setup/setup-uptime-kuma.py"
 PROMETHEUS = ROOT / "docker/services/observability/metrics/victoriametrics/prometheus.yml"
 
-APP_URL = re.compile(r'^\s*(?:meta_launch_url|external_host)\s*=\s*"(https?://[^"]+)"', re.M)
+APP_URL = re.compile(r'^\s*(?:meta_launch_url|external_host)\s*=\s*"(https?://[^"$]+)"', re.M)
+APP_HOST = re.compile(r'\bhost\s*=\s*"([a-z0-9.-]+)"')
 HOST_RULE = re.compile(r"Host\(`([^`]+)`\)")
 
 
 def protected_hosts() -> set[str]:
     hosts = set()
     for tf in AUTHENTIK_TF.glob("*.tf"):
-        hosts |= {urlparse(u).hostname for u in APP_URL.findall(tf.read_text(encoding="utf-8"))}
+        text = tf.read_text(encoding="utf-8")
+        hosts |= {urlparse(u).hostname for u in APP_URL.findall(text)} | set(APP_HOST.findall(text))
     return hosts
 
 

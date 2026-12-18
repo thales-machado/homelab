@@ -40,5 +40,5 @@ services:
       traefik.http.routers.traefik-dashboard.tls.certresolver: "cloudflare"
       traefik.http.routers.traefik-dashboard.tls.domains[0].main: "lan.thalespm.me"
       traefik.http.routers.traefik-dashboard.tls.domains[0].sans: "*.lan.thalespm.me"
-      traefik.http.routers.traefik-dashboard.middlewares: "crowdsec@file,security-headers@file"
+      traefik.http.routers.traefik-dashboard.middlewares: "crowdsec@file,authentik@docker,security-headers@file"
       traefik.http.routers.traefik-dashboard.service: "api@internal"

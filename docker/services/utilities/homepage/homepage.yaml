@@ -55,5 +55,5 @@ services:
       traefik.http.routers.homepage.rule: "Host(`homepage.lan.thalespm.me`)"
       traefik.http.routers.homepage.entrypoints: "websecure"
       traefik.http.routers.homepage.tls.certresolver: "cloudflare"
-      traefik.http.routers.homepage.middlewares: "crowdsec@file,security-headers@file"
+      traefik.http.routers.homepage.middlewares: "crowdsec@file,authentik@docker,security-headers@file"
       traefik.http.services.homepage.loadbalancer.server.port: "3000"

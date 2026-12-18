@@ -36,7 +36,7 @@ services:
       traefik.http.routers.healthchecks.rule: "Host(`healthchecks.lan.thalespm.me`)"
       traefik.http.routers.healthchecks.entrypoints: "websecure"
       traefik.http.routers.healthchecks.tls.certresolver: "cloudflare"
-      traefik.http.routers.healthchecks.middlewares: "crowdsec@file,security-headers@file"
+      traefik.http.routers.healthchecks.middlewares: "crowdsec@file,authentik@docker,security-headers@file"
       traefik.http.services.healthchecks.loadbalancer.server.port: "8000"
     networks:
       - cloudflare-net

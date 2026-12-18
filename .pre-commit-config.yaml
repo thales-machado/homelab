@@ -54,3 +54,9 @@ repos:
         additional_dependencies: [pyyaml==6.0.2]
         pass_filenames: false
         files: ^(terraform/authentik/.*\.tf|docker/services/.*\.ya?ml|scripts/setup/setup-uptime-kuma\.py|scripts/checks/check-monitor-auth\.py)$
+      # docs/operations/terraform.md: one attribute per line, never { a = 1 }.
+      - id: tf-single-line-object
+        name: no single-line Terraform object
+        language: pygrep
+        entry: '\{[^{}]*[^=!<>]=(?![=>])[^{}]*\}'
+        files: \.tf$

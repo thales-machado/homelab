@@ -26,5 +26,5 @@ services:
       traefik.http.routers.scrutiny.rule: "Host(`scrutiny.lan.thalespm.me`)"
       traefik.http.routers.scrutiny.entrypoints: "websecure"
       traefik.http.routers.scrutiny.tls.certresolver: "cloudflare"
-      traefik.http.routers.scrutiny.middlewares: "crowdsec@file,security-headers@file"
+      traefik.http.routers.scrutiny.middlewares: "crowdsec@file,authentik@docker,security-headers@file"
       traefik.http.services.scrutiny.loadbalancer.server.port: "8080"
