@@ -13,6 +13,7 @@ Usage (needs the API and kuma.db mounted read-only, see get_monitors() below):
     python:3-slim sh -c "pip install -q uptime-kuma-api && python3 /s/setup-uptime-kuma.py"
 """
 
+import inspect
 import os
 import sqlite3
 import sys
@@ -342,6 +343,18 @@ def prune_stale_monitors(api):
     return pruned
 
 
+def ensure_no_dns_cache(api):
+    """NSCD keeps a recreated container's old IP for an hour: false DOWN.
+    set_settings() resets every field it is not given, so send them all back."""
+    settings = api.get_settings()
+    if not settings.get("nscd") and not settings.get("dnsCache"):
+        return
+    settings.update(nscd=False, dnsCache=False)
+    accepted = inspect.signature(api.set_settings).parameters
+    mutate(api.set_settings, **{k: v for k, v in settings.items() if k in accepted and k != "password"})
+    print("  🔧 NSCD and DNS cache turned off")
+
+
 def main():
     reset = "--reset" in sys.argv
 
@@ -356,6 +369,8 @@ def main():
     print(f"🔑 Logging in as '{UPTIME_KUMA_USER}'...")
     api.login(UPTIME_KUMA_USER, UPTIME_KUMA_PASS)
     print("✅ Logged in!\n")
+
+    ensure_no_dns_cache(api)
 
     if reset:
         print("🗑️  --reset: deleting every monitor...")
