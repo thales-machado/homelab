@@ -84,3 +84,14 @@ containers are added. At the ordinary 128 every deploy was silently lost
 temporarily unavailable`, and `docker exec` into the container failing with
 `unable to spawn stage-1`. Core was at 127/128 too. Checking is one command:
 `docker stats --no-stream --format '{{.Name}} {{.PIDs}}'`.
+
+## Core `init: true` and login
+
+- Core does not reap the `git` processes it spawns. On 2026-12-18 it held 509
+  zombies against `pids_limit: 512` (`sh: Cannot fork` on `docker exec`), six days
+  after its last start. `init: true` puts tini as PID 1, which reaps them; raising
+  `pids_limit` again would only move the date.
+- Login is through Authentik (OIDC, `KOMODO_OIDC_*`, only `homelab-admins`, made
+  admin). The local admin (`KOMODO_INIT_ADMIN_*`) stays as break-glass.
+- Both live in `komodo.yaml`, which no Stack deploys: they apply only with the
+  manual `docker compose -f komodo-core.yaml up -d` above.

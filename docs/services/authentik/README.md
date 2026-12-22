@@ -70,12 +70,17 @@ existing signed data. Never rotate it casually.
 
 - **Access:** the group `homelab-admins` (not an Authentik superuser) is bound to
   every admin app. Add a person to the group, not to each app.
-- **OIDC** when the app supports it (Grafana): the app keeps its local login as
-  break-glass. Public client with PKCE (no secret to store), strict redirect URI
-  with `redirect_uri_type = "authorization"` (Authentik returns it; without it
-  every plan shows a change) and explicit `grant_types` (left out, the provider
-  sends an empty list and every login fails with "Invalid grant_type"). Grafana: `GF_AUTH_GENERIC_OAUTH_*` in its fragment,
-  login attribute = e-mail so the SSO user never merges into the local admin.
+- **OIDC** when the app supports it for free (Grafana, Komodo): one entry in
+  `local.oidc_apps` (`terraform/authentik/locals.tf`). The app keeps its local
+  login as break-glass. Public client with PKCE (no secret to store), strict
+  redirect URI with `redirect_uri_type = "authorization"` (Authentik returns it;
+  without it every plan shows a change) and explicit `grant_types` (left out,
+  the provider sends an empty list and every login fails with "Invalid
+  grant_type"). Grafana: `GF_AUTH_GENERIC_OAUTH_*`, login attribute = e-mail so
+  the SSO user never merges into the local admin. Komodo: `KOMODO_OIDC_*`, with
+  `homelab-admins` as allowed and admin group.
+- **Paid SSO** (Dagu, Stirling-PDF): forward-auth in front of the app's own
+  login, which stays (two logins).
 - **Forward-auth** when it does not (Dozzle, Homepage...): one entry in
   `local.forward_auth_apps` (`terraform/authentik/locals.tf`) creates the
   `forward_single` provider, the application, the group binding and the outpost

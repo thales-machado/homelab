@@ -37,5 +37,29 @@ locals {
       host            = "traefik.lan.thalespm.me"
       skip_path_regex = null
     }
+
+    # Dagu's own SSO (OIDC or proxy headers) needs a paid license: its basic
+    # auth stays behind this one.
+    dagu = {
+      name            = "Dagu"
+      host            = "dagu.lan.thalespm.me"
+      skip_path_regex = null
+    }
+  }
+
+  # Apps with native OIDC: public client with PKCE (no secret to store), the
+  # app keeps its local login as break-glass.
+  oidc_apps = {
+    grafana = {
+      name          = "Grafana"
+      host          = "grafana.lan.thalespm.me"
+      redirect_path = "/login/generic_oauth"
+    }
+
+    komodo = {
+      name          = "Komodo"
+      host          = "komodo.lan.thalespm.me"
+      redirect_path = "/auth/oidc/callback"
+    }
   }
 }

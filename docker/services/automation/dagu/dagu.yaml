@@ -33,5 +33,5 @@ services:
       traefik.http.routers.dagu.rule: "Host(`dagu.lan.thalespm.me`)"
       traefik.http.routers.dagu.entrypoints: "websecure"
       traefik.http.routers.dagu.tls.certresolver: "cloudflare"
-      traefik.http.routers.dagu.middlewares: "crowdsec@file,security-headers@file"
+      traefik.http.routers.dagu.middlewares: "crowdsec@file,authentik@docker,security-headers@file"
       traefik.http.services.dagu.loadbalancer.server.port: "8080"

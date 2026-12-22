@@ -45,7 +45,7 @@ NOTIFICATION_WEBHOOK_URL = "http://192.168.15.215:8097/webhook/homelab-notify"
 # Container names work for zangetsu services; urahara services use IP:port.
 MONITORS = [
     # --- Management ---
-    ("Komodo",           "http://komodo-core:9120",       "Management",    60),
+    ("Komodo",           "http://komodo-core:9120/version", "Management",    60),
     ("DockFlare",        "http://dockflare:5000/ping",    "Management",    60),
     # Watchtower's HTTP API needs a token on every route: TCP check.
     ("Watchtower (zangetsu)", "watchtower",       "Management", 60, None, False, 8080),
@@ -60,7 +60,7 @@ MONITORS = [
 
     # --- Automation ---
     ("N8N",              "http://192.168.15.215:8097/healthz", "Automation", 60),
-    ("Dagu",              "http://dagu:8080",             "Automation",    60),
+    ("Dagu",              "http://dagu:8080/api/v1/health", "Automation",    60),
 
     # --- Integration ---
     ("Evolution API",    "http://192.168.15.215:8094",    "Integration",   60),

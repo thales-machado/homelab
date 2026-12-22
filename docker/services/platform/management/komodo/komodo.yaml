@@ -61,6 +61,9 @@ services:
     mem_limit: 512m
     # Also found at 127/128 on 2026-11-23, for the same reason as Periphery.
     pids_limit: 512
+    # Core does not reap its git children: 509 zombies filled pids_limit on
+    # 2026-12-18. tini as PID 1 reaps them.
+    init: true
     depends_on:
       - komodo-ferretdb
     # No depends_on: dockflare - cross-project depends_on does not work, and
@@ -81,6 +84,14 @@ services:
       - KOMODO_DATABASE_PASSWORD=${DB_PASSWORD}
       - KOMODO_HOST=https://komodo.lan.thalespm.me
       - KOMODO_LOCAL_AUTH=true
+      # Login through Authentik (terraform/authentik, local.oidc_apps); the
+      # local admin stays as break-glass. Only homelab-admins get in, as admin.
+      - KOMODO_OIDC_ENABLED=true
+      - KOMODO_OIDC_PROVIDER=https://auth.thalespm.me/application/o/komodo/
+      - KOMODO_OIDC_CLIENT_ID=komodo
+      - KOMODO_OIDC_GROUPS_CLAIM=groups
+      - KOMODO_OIDC_ALLOWED_GROUPS=homelab-admins
+      - KOMODO_OIDC_ADMIN_GROUPS=homelab-admins
       - KOMODO_INIT_ADMIN_USERNAME=${ADMIN_USER}
       - KOMODO_INIT_ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - KOMODO_JWT_SECRET=${KOMODO_JWT_SECRET}
