@@ -59,6 +59,30 @@ locals {
       intercept_header_auth = false
       send_basic_auth       = true
     }
+
+    rclone = {
+      name                  = "rclone"
+      host                  = "rclone.lan.thalespm.me"
+      skip_path_regex       = null
+      intercept_header_auth = true
+      send_basic_auth       = false
+    }
+
+    stirling = {
+      name                  = "Stirling-PDF"
+      host                  = "stirling.lan.thalespm.me"
+      skip_path_regex       = null
+      intercept_header_auth = true
+      send_basic_auth       = false
+    }
+
+    wolf = {
+      name                  = "Wolf"
+      host                  = "wolf.lan.thalespm.me"
+      skip_path_regex       = null
+      intercept_header_auth = true
+      send_basic_auth       = false
+    }
   }
 
   # Apps with native OIDC: public client with PKCE (no secret to store), the
