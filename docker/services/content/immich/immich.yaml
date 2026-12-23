@@ -27,6 +27,9 @@ services:
     # 512m OOM-looped Postgres after an Immich version upgrade (2026-11-27).
     mem_limit: 2048m
     pids_limit: 128
+    # Immich v4 rebuilds the HNSW indexes in parallel and needs more than
+    # Docker's default 64MB /dev/shm ("could not resize shared memory segment").
+    shm_size: 512mb
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d immich"]
       interval: 30s
@@ -51,7 +54,9 @@ services:
     # (deliberate, database).
 
   immich-server:
-    image: ghcr.io/immich-app/immich-server:release
+    # Pinned: Watchtower took ":release" from v3 to v4 (a major with database
+    # changes) on 2026-12-22 and Immich went down. Update by hand (README).
+    image: ghcr.io/immich-app/immich-server:v4.0.1
     container_name: immich-server
     restart: unless-stopped
     cpus: 2.00
@@ -94,10 +99,10 @@ services:
       dockflare.enable: "true"
       dockflare.hostname: "immich.thalespm.me"
       dockflare.service: "http://immich-server:2283"
-      com.centurylinklabs.watchtower.enable: "true"
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:release
+    # Same version as immich-server, always.
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
     container_name: immich-machine-learning
     restart: unless-stopped
     cpus: 4.00
@@ -109,5 +114,3 @@ services:
       - TZ=${TZ}
     networks:
       - cloudflare-net
-    labels:
-      com.centurylinklabs.watchtower.enable: "true"
