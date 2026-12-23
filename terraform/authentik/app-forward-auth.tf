@@ -1,12 +1,15 @@
 resource "authentik_provider_proxy" "forward_auth" {
-  for_each              = local.forward_auth_apps
-  name                  = each.key
-  mode                  = "forward_single"
-  external_host         = "https://${each.value.host}"
-  skip_path_regex       = each.value.skip_path_regex
-  intercept_header_auth = each.value.intercept_header_auth
-  authorization_flow    = data.authentik_flow.implicit_consent.id
-  invalidation_flow     = data.authentik_flow.invalidation.id
+  for_each                      = local.forward_auth_apps
+  name                          = each.key
+  mode                          = "forward_single"
+  external_host                 = "https://${each.value.host}"
+  skip_path_regex               = each.value.skip_path_regex
+  intercept_header_auth         = each.value.intercept_header_auth
+  basic_auth_enabled            = each.value.send_basic_auth
+  basic_auth_username_attribute = each.value.send_basic_auth ? "${each.key}_username" : null
+  basic_auth_password_attribute = each.value.send_basic_auth ? "${each.key}_password" : null
+  authorization_flow            = data.authentik_flow.implicit_consent.id
+  invalidation_flow             = data.authentik_flow.invalidation.id
 }
 
 resource "authentik_application" "forward_auth" {

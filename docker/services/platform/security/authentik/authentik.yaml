@@ -72,6 +72,11 @@ services:
       traefik.http.middlewares.authentik.forwardauth.address: "http://authentik-server:9000/outpost.goauthentik.io/auth/traefik"
       traefik.http.middlewares.authentik.forwardauth.trustForwardHeader: "true"
       traefik.http.middlewares.authentik.forwardauth.authResponseHeaders: "X-authentik-username,X-authentik-groups,X-authentik-email,X-authentik-name,X-authentik-uid"
+      # Same, plus the Authorization header the outpost builds for apps whose
+      # provider sends HTTP basic auth (Dagu). Only for those routers.
+      traefik.http.middlewares.authentik-basic.forwardauth.address: "http://authentik-server:9000/outpost.goauthentik.io/auth/traefik"
+      traefik.http.middlewares.authentik-basic.forwardauth.trustForwardHeader: "true"
+      traefik.http.middlewares.authentik-basic.forwardauth.authResponseHeaders: "Authorization,X-authentik-username,X-authentik-groups,X-authentik-email,X-authentik-name,X-authentik-uid"
       # The outpost's callback path, on every protected host.
       traefik.http.routers.authentik-outpost.rule: "PathPrefix(`/outpost.goauthentik.io/`)"
       traefik.http.routers.authentik-outpost.priority: "1000"

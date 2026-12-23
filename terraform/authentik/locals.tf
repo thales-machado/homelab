@@ -1,13 +1,13 @@
 locals {
-  # Apps with no OIDC of their own, behind Traefik's authentik@docker middleware.
-  # skip_path_regex: paths that machines call and that carry their own secret.
-  # intercept_header_auth = false when the app's own basic auth must reach it.
+  # Apps behind Traefik's authentik@docker middleware; the per-app fields are
+  # explained in docs/services/authentik/README.md ("Protecting an app").
   forward_auth_apps = {
     dozzle = {
       name                  = "Dozzle"
       host                  = "dozzle.lan.thalespm.me"
       skip_path_regex       = null
       intercept_header_auth = true
+      send_basic_auth       = false
     }
 
     homepage = {
@@ -15,6 +15,7 @@ locals {
       host                  = "homepage.lan.thalespm.me"
       skip_path_regex       = null
       intercept_header_auth = true
+      send_basic_auth       = false
     }
 
     scrutiny = {
@@ -22,6 +23,7 @@ locals {
       host                  = "scrutiny.lan.thalespm.me"
       skip_path_regex       = null
       intercept_header_auth = true
+      send_basic_auth       = false
     }
 
     healthchecks = {
@@ -29,6 +31,7 @@ locals {
       host                  = "healthchecks.lan.thalespm.me"
       skip_path_regex       = "^/(ping|api)/"
       intercept_header_auth = true
+      send_basic_auth       = false
     }
 
     dockflare = {
@@ -36,6 +39,7 @@ locals {
       host                  = "dockflare.lan.thalespm.me"
       skip_path_regex       = null
       intercept_header_auth = true
+      send_basic_auth       = false
     }
 
     traefik = {
@@ -43,15 +47,17 @@ locals {
       host                  = "traefik.lan.thalespm.me"
       skip_path_regex       = null
       intercept_header_auth = true
+      send_basic_auth       = false
     }
 
-    # Dagu's own SSO (OIDC or proxy headers) needs a paid license: its basic
-    # auth stays behind this one, so its Authorization header must pass through.
+    # Dagu's own SSO (OIDC or proxy headers) needs a paid license: Authentik
+    # sends Dagu's basic auth instead (router uses authentik-basic@docker).
     dagu = {
       name                  = "Dagu"
       host                  = "dagu.lan.thalespm.me"
       skip_path_regex       = null
       intercept_header_auth = false
+      send_basic_auth       = true
     }
   }
 

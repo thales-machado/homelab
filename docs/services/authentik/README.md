@@ -80,7 +80,15 @@ existing signed data. Never rotate it casually.
   the SSO user never merges into the local admin. Komodo: `KOMODO_OIDC_*`, with
   `homelab-admins` as allowed and admin group.
 - **Paid SSO** (Dagu, Stirling-PDF): forward-auth in front of the app's own
-  login, which stays (two logins).
+  login. For an app with HTTP basic auth (Dagu), the outpost logs in for the
+  user: `send_basic_auth = true` in the map, router on `authentik-basic@docker`
+  (it also passes `Authorization` upstream), and
+  `scripts/setup/authentik-basic-auth.sh APP USER` copies the app's
+  `ADMIN_USER`/`ADMIN_PASSWORD` (rendered from OpenBao) to the user attributes
+  `APP_username`/`APP_password`. Rerun it after rotating that password.
+- Map fields: `skip_path_regex` leaves out paths machines call with their own
+  secret; `intercept_header_auth = false` lets a client's own `Authorization`
+  reach the app.
 - **Forward-auth** when it does not (Dozzle, Homepage...): one entry in
   `local.forward_auth_apps` (`terraform/authentik/locals.tf`) creates the
   `forward_single` provider, the application, the group binding and the outpost
