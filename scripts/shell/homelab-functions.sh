@@ -64,7 +64,9 @@ tf() {
       # reached on the Docker network, never through the tunnel.
       local akenv="${envf%/.env}/env/ops-authentik.env"
       extra+=(-e "AUTHENTIK_URL=http://authentik-server:9000"
-              -e "AUTHENTIK_TOKEN=$(grep '^AUTHENTIK_TF_TOKEN=' "$akenv" | cut -d= -f2-)") ;;
+              -e "AUTHENTIK_TOKEN=$(grep '^AUTHENTIK_TF_TOKEN=' "$akenv" | cut -d= -f2-)")
+      local tfvar
+      while IFS= read -r tfvar; do extra+=(-e "$tfvar"); done < <(grep '^TF_VAR_' "$akenv") ;;
     healthchecks)
       extra+=(-e "HEALTHCHECKSIO_API_KEY=$(grep '^HEALTHCHECKS_API_KEY=' "$envf" | cut -d= -f2-)") ;;
     cloudflare)

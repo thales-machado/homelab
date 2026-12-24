@@ -85,19 +85,59 @@ locals {
     }
   }
 
-  # Apps with native OIDC: public client with PKCE (no secret to store), the
-  # app keeps its local login as break-glass.
+  # Apps with native OIDC; the app keeps its local login. confidential = the
+  # app needs a client secret (kv/hosts/urahara/<key>-oidc, var.oidc_client_secrets).
   oidc_apps = {
     grafana = {
-      name          = "Grafana"
-      host          = "grafana.lan.thalespm.me"
-      redirect_path = "/login/generic_oauth"
+      name         = "Grafana"
+      host         = "grafana.lan.thalespm.me"
+      confidential = false
+      redirect_uris = [
+        "https://grafana.lan.thalespm.me/login/generic_oauth",
+      ]
     }
 
     komodo = {
-      name          = "Komodo"
-      host          = "komodo.lan.thalespm.me"
-      redirect_path = "/auth/oidc/callback"
+      name         = "Komodo"
+      host         = "komodo.lan.thalespm.me"
+      confidential = false
+      redirect_uris = [
+        "https://komodo.lan.thalespm.me/auth/oidc/callback",
+      ]
+    }
+
+    # Public app; also used by people outside homelab-admins, who keep their
+    # local login. app.immich:// is the mobile app's callback.
+    immich = {
+      name         = "Immich"
+      host         = "immich.thalespm.me"
+      confidential = true
+      redirect_uris = [
+        "https://immich.thalespm.me/auth/login",
+        "https://immich.thalespm.me/user-settings",
+        "https://immich.lan.thalespm.me/auth/login",
+        "https://immich.lan.thalespm.me/user-settings",
+        "app.immich:///oauth-callback",
+      ]
+    }
+
+    paperless = {
+      name         = "Paperless-ngx"
+      host         = "paperless.lan.thalespm.me"
+      confidential = true
+      redirect_uris = [
+        "https://paperless.lan.thalespm.me/accounts/oidc/authentik/login/callback/",
+      ]
+    }
+
+    tandoor = {
+      name         = "Tandoor"
+      host         = "tandoor.thalespm.me"
+      confidential = true
+      redirect_uris = [
+        "https://tandoor.thalespm.me/accounts/oidc/authentik/login/callback/",
+        "https://tandoor.lan.thalespm.me/accounts/oidc/authentik/login/callback/",
+      ]
     }
   }
 }

@@ -93,6 +93,8 @@ The second command returns a `barcode` (base64 PNG) and a `url`
 or asked for at the prompt, which leaves nothing on disk.
 
 ```bash
+# In the ROOT namespace: the admin policy lives there, not in "homelab"
+# (creating it inside "homelab" answers "Policy admin does not exist").
 bao login -method=userpass username=<ADMIN_USER>           # or the UI console:
 bao token create -policy=admin -ttl=1h -field=token         # write auth/token/create policies=admin ttl=1h
 ssh -t keydrop@192.168.15.214 'bash -ic "tf openbao plan"'  # paste it when asked

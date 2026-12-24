@@ -55,3 +55,17 @@ path "kv/data/hosts/urahara/immich-db" {
 path "kv/data/hosts/urahara/tandoor-db" {
   capabilities = ["read"]
 }
+
+# OIDC client secrets of urahara apps: Terraform (terraform/authentik) sets
+# them on Authentik.
+path "kv/data/hosts/urahara/immich-oidc" {
+  capabilities = ["read"]
+}
+
+path "kv/data/hosts/urahara/paperless-oidc" {
+  capabilities = ["read"]
+}
+
+path "kv/data/hosts/urahara/tandoor-oidc" {
+  capabilities = ["read"]
+}

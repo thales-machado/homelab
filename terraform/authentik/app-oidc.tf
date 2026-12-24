@@ -2,17 +2,18 @@ resource "authentik_provider_oauth2" "oidc" {
   for_each           = local.oidc_apps
   name               = each.key
   client_id          = each.key
-  client_type        = "public"
+  client_type        = each.value.confidential ? "confidential" : "public"
+  client_secret      = each.value.confidential ? var.oidc_client_secrets[each.key] : null
   grant_types        = ["authorization_code", "refresh_token"]
   authorization_flow = data.authentik_flow.implicit_consent.id
   invalidation_flow  = data.authentik_flow.invalidation.id
   signing_key        = data.authentik_certificate_key_pair.default.id
   property_mappings  = data.authentik_property_mapping_provider_scope.oidc.ids
   allowed_redirect_uris = [
-    {
+    for url in each.value.redirect_uris : {
       matching_mode     = "strict"
       redirect_uri_type = "authorization"
-      url               = "https://${each.value.host}${each.value.redirect_path}"
+      url               = url
     }
   ]
 }
