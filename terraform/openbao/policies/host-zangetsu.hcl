@@ -69,3 +69,7 @@ path "kv/data/hosts/urahara/paperless-oidc" {
 path "kv/data/hosts/urahara/tandoor-oidc" {
   capabilities = ["read"]
 }
+
+path "kv/data/hosts/urahara/stirling-oidc" {
+  capabilities = ["read"]
+}

@@ -123,6 +123,15 @@ locals {
       ]
     }
 
+    stirling = {
+      name         = "Stirling-PDF"
+      host         = "stirling.lan.thalespm.me"
+      confidential = true
+      redirect_uris = [
+        "https://stirling.lan.thalespm.me/login/oauth2/code/authentik",
+      ]
+    }
+
     tandoor = {
       name         = "Tandoor"
       host         = "tandoor.thalespm.me"
