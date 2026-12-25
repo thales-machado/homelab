@@ -86,6 +86,10 @@ services:
       - PAPERLESS_DBNAME=paperless
       - PAPERLESS_SECRET_KEY=${PAPERLESS_SECRET_KEY}
       - PAPERLESS_URL=${PAPERLESS_URL}
+      # Login through Authentik next to the local one (docs/services/authentik).
+      # Link the existing user once: My Profile > Connect new social account.
+      - PAPERLESS_APPS=allauth.socialaccount.providers.openid_connect
+      - PAPERLESS_SOCIALACCOUNT_PROVIDERS=${PAPERLESS_SOCIALACCOUNT_PROVIDERS}
     depends_on:
       paperless-db:
         condition: service_healthy

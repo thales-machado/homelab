@@ -56,6 +56,12 @@ services:
       - POSTGRES_USER=${DB_USER}
       - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_DB=tandoor
+      # Login through Authentik next to the local one, linked to the existing
+      # user by e-mail; ENABLE_SIGNUP stays off, so nobody new gets an account.
+      - SOCIAL_PROVIDERS=allauth.socialaccount.providers.openid_connect
+      - SOCIALACCOUNT_PROVIDERS=${SOCIALACCOUNT_PROVIDERS}
+      - SOCIALACCOUNT_EMAIL_AUTHENTICATION=1
+      - SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT=1
     volumes:
       - /opt/apps/tandoor/static:/opt/recipes/staticfiles
       - /opt/apps/tandoor/media:/opt/recipes/mediafiles
