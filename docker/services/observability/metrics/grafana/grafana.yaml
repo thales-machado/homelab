@@ -7,7 +7,9 @@ services:
     # 1g, not 512m: p99 at 439MiB and a 510MiB peak on 2026-10-23, 99.7% of the
     # old ceiling. Never OOM-killed, but with no margin left for a spike.
     mem_limit: 1g
-    pids_limit: 128
+    # 256, not 128: the bundled backend plugins (gpx_*) held 125/128 threads on
+    # 2026-12-22 and docker exec could no longer start.
+    pids_limit: 256
     user: "0:0"
     volumes:
       - /opt/apps/grafana:/var/lib/grafana

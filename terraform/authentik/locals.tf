@@ -60,25 +60,18 @@ locals {
       send_basic_auth       = true
     }
 
+    # rclone's rc API (and its GUI) only speaks HTTP basic auth.
     rclone = {
       name                  = "rclone"
       host                  = "rclone.lan.thalespm.me"
       skip_path_regex       = null
-      intercept_header_auth = true
-      send_basic_auth       = false
+      intercept_header_auth = false
+      send_basic_auth       = true
     }
 
     stirling = {
       name                  = "Stirling-PDF"
       host                  = "stirling.lan.thalespm.me"
-      skip_path_regex       = null
-      intercept_header_auth = true
-      send_basic_auth       = false
-    }
-
-    wolf = {
-      name                  = "Wolf"
-      host                  = "wolf.lan.thalespm.me"
       skip_path_regex       = null
       intercept_header_auth = true
       send_basic_auth       = false

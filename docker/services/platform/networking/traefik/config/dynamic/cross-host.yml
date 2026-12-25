@@ -7,7 +7,7 @@ http:
       rule: "Host(`rclone.lan.thalespm.me`)"
       entrypoints: ["websecure"]
       tls: { certresolver: cloudflare }
-      middlewares: ["crowdsec", "authentik@docker", "security-headers"]
+      middlewares: ["crowdsec", "authentik-basic@docker", "security-headers"]
       service: rclone
     # SPA fallback: rclone's --rc-files 404s on any non-file path, but the
     # GUI routes by path. replacePath keeps the query string the GUI reads.
@@ -16,7 +16,7 @@ http:
       priority: 100
       entrypoints: ["websecure"]
       tls: { certresolver: cloudflare }
-      middlewares: ["crowdsec", "authentik@docker", "security-headers", "rclone-spa-index"]
+      middlewares: ["crowdsec", "authentik-basic@docker", "security-headers", "rclone-spa-index"]
       service: rclone
     nas:
       rule: "Host(`nas.lan.thalespm.me`)"
@@ -75,11 +75,12 @@ http:
       tls: { certresolver: cloudflare }
       middlewares: ["crowdsec", "security-headers"]
       service: n8n
+    # No Authentik: the TV's Moonlight client opens the pairing page itself.
     wolf:
       rule: "Host(`wolf.lan.thalespm.me`)"
       entrypoints: ["websecure"]
       tls: { certresolver: cloudflare }
-      middlewares: ["crowdsec", "authentik@docker", "security-headers"]
+      middlewares: ["crowdsec", "security-headers"]
       service: wolf
 
   middlewares:

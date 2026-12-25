@@ -337,3 +337,17 @@ inode). Options: mount the repo's `dynamic/` directory and render
 `middlewares.yml` (which carries the CrowdSec key) through bao-agent into a
 second directory Traefik also watches, or run the script from a Komodo
 post-deploy hook.
+
+## Stateful apps auto-updated by Watchtower on floating tags (2026-12-25)
+
+On 2026-12-22 Watchtower moved Immich from v3 to v4 (`:release`), a major with
+database migrations, and Immich was down for 13h
+(`docs/incidents/2026-12-22-immich-v4-via-watchtower.md`). Immich is now pinned
+and out of Watchtower; these still carry the Watchtower label on a floating tag
+and keep data under `/opt/apps`: Vaultwarden, Paperless-ngx, Uptime Kuma (a
+2.x major will migrate its database), Grafana, Loki, VictoriaMetrics, Dagu,
+Pi-hole, Home Assistant (`:stable`), Healthchecks, CrowdSec, Homepage,
+qBittorrent, Stirling-PDF, Scrutiny, DockFlare, Tailscale. Decide per app: pin a
+version and update by hand (runbook with the steps, as `docs/services/immich/`),
+or keep Watchtower on a tag that cannot cross a major. Stateless ones (Dozzle,
+exporters, Alloy) can stay as they are.

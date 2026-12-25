@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Usage (on zangetsu): authentik-basic-auth.sh APP AUTHENTIK_USER
-# Copies ADMIN_USER/ADMIN_PASSWORD of env/APP.env to the user's attributes
-# APP_username/APP_password. Details: docs/services/authentik/README.md.
+# Usage (on zangetsu): authentik-basic-auth.sh APP AUTHENTIK_USER [ENV_NAME]
+# Copies ADMIN_USER/ADMIN_PASSWORD of env/ENV_NAME.env (default APP) to the
+# user's attributes APP_username/APP_password. See docs/services/authentik/.
 set -euo pipefail
 
 app=${1:?app}
 ak_user=${2:?authentik username}
 root=/opt/homelab/hosts/zangetsu
-app_env=$root/env/$app.env
+app_env=$root/env/${3:-$app}.env
 token=$(grep '^AUTHENTIK_TF_TOKEN=' "$root/env/ops-authentik.env" | cut -d= -f2-)
 app_user=$(grep '^ADMIN_USER=' "$app_env" | cut -d= -f2-)
 app_pass=$(grep '^ADMIN_PASSWORD=' "$app_env" | cut -d= -f2-)

@@ -79,6 +79,16 @@ existing signed data. Never rotate it casually.
   grant_type"). Grafana: `GF_AUTH_GENERIC_OAUTH_*`, login attribute = e-mail so
   the SSO user never merges into the local admin. Komodo: `KOMODO_OIDC_*`, with
   `homelab-admins` as allowed and admin group.
+- **Confidential clients** (Immich, Paperless, Tandoor): `confidential = true`
+  in the map; the secret lives in `kv/hosts/urahara/<app>-oidc` and reaches
+  Terraform as `TF_VAR_oidc_client_secrets` (`ops-authentik.env`) and the app
+  through its own env template. Immich takes its OAuth settings in its UI.
+- **django-allauth apps** (Paperless, Tandoor): auto-connect by e-mail only
+  trusts a *verified* address, so an existing local user is linked once by
+  hand: log in locally, then `/accounts/3rdparty/` (Tandoor) or My Profile >
+  Connect (Paperless). Tandoor's `ENABLE_SIGNUP=0` does not stop a social
+  signup: on 2026-12-25 a first Authentik login created a second, empty user
+  and space. Only `homelab-admins` pass the binding, so nobody else can.
 - **Paid SSO** (Dagu, Stirling-PDF): forward-auth in front of the app's own
   login. For an app with HTTP basic auth (Dagu), the outpost logs in for the
   user: `send_basic_auth = true` in the map, router on `authentik-basic@docker`
