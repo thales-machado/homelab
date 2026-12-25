@@ -42,11 +42,12 @@ http:
       tls: { certresolver: cloudflare }
       middlewares: ["crowdsec", "security-headers"]
       service: paperless
+    # No forward-auth: Stirling logs in through Authentik itself (OIDC).
     stirling:
       rule: "Host(`stirling.lan.thalespm.me`)"
       entrypoints: ["websecure"]
       tls: { certresolver: cloudflare }
-      middlewares: ["crowdsec", "authentik@docker", "security-headers"]
+      middlewares: ["crowdsec", "security-headers"]
       service: stirling
     tandoor:
       rule: "Host(`tandoor.lan.thalespm.me`)"

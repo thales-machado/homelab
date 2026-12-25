@@ -68,14 +68,6 @@ locals {
       intercept_header_auth = false
       send_basic_auth       = true
     }
-
-    stirling = {
-      name                  = "Stirling-PDF"
-      host                  = "stirling.lan.thalespm.me"
-      skip_path_regex       = null
-      intercept_header_auth = true
-      send_basic_auth       = false
-    }
   }
 
   # Apps with native OIDC; the app keeps its local login. confidential = the

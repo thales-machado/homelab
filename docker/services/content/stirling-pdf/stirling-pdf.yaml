@@ -19,6 +19,17 @@ services:
       - SECURITY_ENABLELOGIN=true
       - SECURITY_INITIALLOGIN_USERNAME=${ADMIN_USER}
       - SECURITY_INITIALLOGIN_PASSWORD=${ADMIN_PASSWORD}
+      # Login through Authentik (terraform/authentik, local.oidc_apps). An SSO
+      # user is its own account (keyed by e-mail): a local user cannot link.
+      - SECURITY_OAUTH2_ENABLED=true
+      - SECURITY_OAUTH2_PROVIDER=authentik
+      - SECURITY_OAUTH2_ISSUER=https://auth.thalespm.me/application/o/stirling/
+      - SECURITY_OAUTH2_CLIENTID=stirling
+      - SECURITY_OAUTH2_CLIENTSECRET=${STIRLING_OIDC_CLIENT_SECRET}
+      - SECURITY_OAUTH2_SCOPES=openid, profile, email
+      - SECURITY_OAUTH2_USEASUSERNAME=email
+      - SECURITY_OAUTH2_AUTOCREATEUSER=true
+      - SECURITY_OAUTH2_REDIRECTBASEURL=https://stirling.lan.thalespm.me
       - INSTALL_BOOK_AND_ADVANCED_HTML_OPS=false
       # Default 96m Metaspace causes OOM on Stirling 2.x
       - JAVA_CUSTOM_OPTS=-XX:MaxMetaspaceSize=256m
