@@ -12,7 +12,10 @@ http:
       plugin:
         crowdsec-bouncer:
           enabled: true
-          crowdsecMode: live
+          # stream + -1: with the LAPI (urahara) down, keep the last decisions and
+          # let requests through, instead of 403 on every route (live mode).
+          crowdsecMode: stream
+          updateMaxFailure: -1
           crowdsecLapiScheme: http
           crowdsecLapiHost: "192.168.15.215:8082"
           crowdsecLapiKey: "__CROWDSEC_BOUNCER_KEY__"

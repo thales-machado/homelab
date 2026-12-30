@@ -57,6 +57,9 @@ PC rebooted. SSH from Windows to both hosts worked the whole time.
   2026-12-30 09:23 local stopped all of Docker on urahara. The disk left that
   list, and its bare mount point is immutable, so without it only Wolf, Samba
   and qBittorrent fail.
+- The CrowdSec bouncer moved from `live` to `stream` mode with
+  `updateMaxFailure: -1`, so the LAPI on urahara being down no longer blocks
+  every route on zangetsu (found while testing the vendored plugin offline).
 - Recovery on the day: Thales rebooted urahara (mounts and Docker came up on
   that boot), then `docker restart traefik` on zangetsu loaded the plugin.
 

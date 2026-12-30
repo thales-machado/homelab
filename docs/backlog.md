@@ -338,12 +338,3 @@ qBittorrent, Stirling-PDF, Scrutiny, DockFlare, Tailscale. Decide per app: pin a
 version and update by hand (runbook with the steps, as `docs/services/immich/`),
 or keep Watchtower on a tag that cannot cross a major. Stateless ones (Dozzle,
 exporters, Alloy) can stay as they are.
-
-## CrowdSec LAPI on urahara is a single point of failure for zangetsu's routes (2026-12-30)
-
-The bouncer runs in `crowdsecMode: live` against the LAPI at
-`192.168.15.215:8082`. With the LAPI unreachable it answers 403 to every
-request (seen in an offline test of the vendored plugin), so urahara down
-means every `crowdsec@file` route on zangetsu, `auth.thalespm.me` included,
-blocked. Options to weigh: `stream` mode (keeps the last decision list in
-memory, `updateMaxFailure` controls when it gives up), or the LAPI on zangetsu.
