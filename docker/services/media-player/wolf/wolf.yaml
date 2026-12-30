@@ -18,9 +18,8 @@ services:
       - WOLF_RENDER_NODE=/dev/dri/renderD128
       # Beta test only: upstream asked for debug logs of the freeze.
       - WOLF_LOG_LEVEL=DEBUG
-      # Zero-copy off: on this AMD iGPU the DMABuf path freezes the whole
-      # session. Costs one buffer copy per frame, which this host can afford.
-      # Symptom, evidence and upstream issues: docs/services/wolf/README.md.
+      # Zero-copy off: no proven benefit (the freeze it was meant to fix came
+      # from the Dolphin core, wolf README). Test alone before removing.
       - WOLF_USE_ZERO_COPY=FALSE
     volumes:
       - /opt/apps/wolf:/etc/wolf:rw

@@ -112,30 +112,32 @@ Wolf-UI, WolfRetroarch and WolfES-DE are created by Wolf itself through the Dock
 - Pairing: Wolf logs `Insert pin at http://192.168.15.215:47989/pin/#<secret>`; open that URL and type the PIN Moonlight shows. It is also published as `wolf.lan.thalespm.me` (`cross-host.yml`). Wolf rewrites `config.toml` when pairing.
 - Wolf's app containers show up in Komodo but disappear on their own when the session closes.
 
-## The session freezes: zero-copy DMABuf on this AMD iGPU
+## GameCube games freeze: a deadlock in the Dolphin core
 
-Symptom: the picture freezes, the controller and the keyboard stop responding, and the only way out is to close Moonlight, **stop** the app from Wolf's menu and start it again — reopening ES-DE without stopping it brings the frozen game back. It hit both RetroArch and standalone Dolphin, every system, several times an hour.
+Symptom: the picture freezes minutes (or seconds) into a GameCube game, the controller does nothing, Moonlight keeps reporting a perfect 60 fps because Wolf keeps sending the last frame, and nothing is logged anywhere. Sound may go on: it is ES-DE behind the game, not the game. Stopping the app from Wolf's menu is the way out.
 
-It is not a performance problem, although it looks like one. Measured on the host during a freeze: CPU 4% median across 16 threads, load 0.6, GPU 7%, 18 GB of memory free, no swap, no cgroup throttling, the ROM disk reading 32 MB in two minutes, `dmesg` clean of any amdgpu, DRM, ring-timeout or GPU-reset line. Moonlight's own overlay was perfect at the same moment: 60.04 fps end to end, 0.00% frames dropped, 1 ms network latency, 0.18 ms decode — because Wolf keeps encoding and sending the last, unchanging frame.
+Cause: `dolphin_libretro.so` from the RetroArch 1.22.2 stable pack (November 2025) deadlocks in dual core. RetroArch's main thread runs Dolphin's GPU loop inside `retro_run()`; the CPU thread asks it to stop at the end of each frame, and when that request arrives before the loop has started it is lost. Both then wait forever: [libretro/dolphin#462](https://github.com/libretro/dolphin/issues/462), reported with the same game, fixed on 2026-10-23 by [#523](https://github.com/libretro/dolphin/pull/523). A busy CPU makes it more likely.
 
-What the freeze actually looks like: the app container stays `Up` while its CPU falls from 0.55 core to **0.02**, and every thread of every process in it — the emulator, ES-DE, and `sway`, the nested compositor — sits in `futex_wait_queue` or `poll`, state `S`, with no thread in `D` and none inside a DRM `ioctl`. The whole graphics chain is idle, waiting for a buffer that never comes back.
+Fix: `setup-wolf-retroarch.sh` installs a nightly core built after #523, pinned by sha256 like MAME's. Turning dual core off (`dolphin_main_cpu_thread`) is not a way out here: the emulator exited at boot with it, on both the old and the new core.
 
-Wolf logs the cause at every session start:
+Evidence (2026-12-30), Mario Kart: Double Dash!! running its intro and demos in throwaway containers, outside Wolf, on a headless `sway`:
 
-```
-basetransform: transform could not transform video/x-raw(memory:DMABuf),
-               format=DMA_DRM ... drm-format=AR24 in anything we support
-basetransform: warning: not negotiated
-dmabuf: gst_dmabuf_mem_unmap: Failed to synchronize DMABuf: Bad file descriptor (9)
-```
+| Core | Normal load | 8 CPU hogs on the same 2 cores |
+|---|---|---|
+| Stable pack 1.22.2 | froze in 9 of 9 runs (15 s to 5 min) | froze in 10 of 10 runs (about 20 s) |
+| Nightly 2026-12-30 (`2612-153`) | 14 full runs of 7 min, no freeze; 2 runs flagged (below) | 10 runs of 90 s, no freeze |
 
-This is a known upstream problem on AMD iGPUs: `games-on-whales/wolf#559` reports the same `not negotiated` on the DMABuf caps of `wolf_wayland_source`, and `#364` reports `WOLF_USE_ZERO_COPY: "FALSE"` as the workaround that avoids it. Hence `WOLF_USE_ZERO_COPY=FALSE` in `wolf.yaml`, which switches Wolf to the legacy pipeline (confirm with `docker logs wolf | grep -i pipeline` → `Using legacy pipeline on AMD`). The cost is one buffer copy per frame, and this host streams with the CPU at 4% and the GPU at 26%, so it has the headroom. Remove the variable once the zero-copy path is fixed upstream, and re-test a long session before trusting it. Confirmed on 11/11/2026: three freezes in the 35 minutes before the change (01:31, 01:34, 02:06), then 40 minutes of continuous play with no freeze, watched by a script that dumps every thread's state the moment the app's CPU collapses.
+Two nightly runs were flagged as frozen in the same second while sharing one audio server, before the test captured the threads, so what stopped them is unknown. With one audio server each, 12 runs in a row were clean.
 
-**v2026.12 freezes too** (2026-12-30, 13:14:44-13:14:52, 5 minutes into a session, `WOLF_USE_ZERO_COPY=FALSE`): app CPU from 77% to 2.5% of a core, `sway` idle in `epoll_wait`, nothing in Wolf's log. It came back without closing the app 65-80 s later, while the app's threads were being read through `/proc`; whether that woke it is unknown. So `WOLF_USE_ZERO_COPY=FALSE` is not a fix, and the 40 minutes of 11/11 were luck. The compositor, `gst-wayland-display`, is the same commit (`016b4fc`) in the 2026-09-29 `stable`, the 2026-11-07 `beta` and v2026.12, the three builds that froze. Our upstream report is `games-on-whales/wolf#576`, closed on 2026-11-28 for lack of debug logs. `#559` (no video with zero-copy on the Fedora image) was fixed in v2026.12 by `#560`, for hosts where the render node is not the first VA device.
+In a live frozen session, RetroArch's main thread was in a 100 ms timed wait and the `CPU thread` in an untimed one, both called from `dolphin_libretro.so`, and every GPU fence was signalled. Leaving fullscreen made `sway` draw ES-DE at full rate while the game stayed stuck, so `sway` and Wolf were working.
+
+Blamed before and cleared by those tests: zero-copy DMABuf, the age of Wolf's compositor (v2026.12 and the 2026-12-22 beta both froze) and `sway`'s direct scanout. Our report `games-on-whales/wolf#576` was not a Wolf bug. In November freezes were also noted on other systems and on standalone Dolphin; those were never captured, so look at them again if they return.
+
+`WOLF_USE_ZERO_COPY=FALSE` came from the zero-copy theory and has no proven benefit. It costs one buffer copy per frame. Test it on its own before removing it.
 
 ### Beta test (since 2026-12-30)
 
-`wolf.yaml` pins the `beta` of 2026-12-22 (`77e6276`), the first build with a newer compositor (`bad0b4d`, 192 commits later). `wolf-image-check` reports `wolf:stable` as different while this lasts. `WOLF_LOG_LEVEL=DEBUG` is on for the test: if it still freezes, reopen `#576` with those logs. Do not run `setup-wolf-config.sh` meanwhile: it was written for the v7 file and is untested on v8.
+`wolf.yaml` pins the `beta` of 2026-12-22 (`77e6276`) with `WOLF_LOG_LEVEL=DEBUG`. It was a test against the freeze above, which turned out not to be Wolf's, so it goes back to v2026.12 once the new Dolphin core passes a long session. `wolf-image-check` reports `wolf:stable` as different while this lasts. Do not run `setup-wolf-config.sh` meanwhile: it was written for the v7 file and is untested on v8.
 
 The beta migrates `config.toml` from v7 to v8, which v2026.12 may not read. To go back:
 
@@ -149,7 +151,7 @@ A DualSense can reach the app with only its `hidraw` node: Wolf waits a fixed 50
 
 ### `CAP_SYS_PTRACE` on the app containers
 
-While diagnosing the above, the ES-DE container was logging
+While diagnosing the freeze, the ES-DE container was logging
 
 ```
 amdgpu: os_same_file_description couldn't determine if two DRM fds reference
@@ -162,4 +164,4 @@ Docker's default seccomp profile allows `kcmp` only for a container that holds `
 
 ### Method note
 
-Four hypotheses died on the way here, each to the same mistake: reading `max` over a long window instead of the distribution. A single bad sample made the host look CPU-saturated (3 samples of 268 above 0.8, median 0.042) and made a disk burst look like sustained load. Use median, p95 and "how many samples crossed the threshold"; `max` alone tells you almost nothing.
+Every wrong theory came from looking at the outer layers (Wolf, GPU, `sway`) and reading correlation as cause. What settled it was asking which thread waits on what in the frozen process, then reproducing it without Wolf. With a frozen game, start there: `/proc/<pid>/task/*/syscall` and the libraries on each stack.

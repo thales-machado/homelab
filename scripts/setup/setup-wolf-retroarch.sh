@@ -26,7 +26,12 @@ INFO_TAG="v1.22.2"
 MAME_NIGHTLY_URL="https://buildbot.libretro.com/nightly/linux/x86_64/latest/mame_libretro.so.zip"
 MAME_NIGHTLY_SHA256="4f4ccc4b6e6d3ed5129246cd0e0c7d84b73a9d01c45d648ae496bb81f3fa7c06"
 MAME_NIGHTLY_CACHE_NAME="mame_libretro-nightly-2026-10-04.so.zip"  # MAME 0.289 (9069f393)
-DOLPHIN_TAG="2609"
+# Dolphin: the stable pack's core deadlocks in dual core (libretro/dolphin#462,
+# fixed in #523). Nightly under the same rules as MAME; see the wolf README.
+DOLPHIN_NIGHTLY_URL="https://buildbot.libretro.com/nightly/linux/x86_64/latest/dolphin_libretro.so.zip"
+DOLPHIN_NIGHTLY_SHA256="a11c47202c796924a65ce01f71996f675c442e6ce912cda9e925090169841137"
+DOLPHIN_NIGHTLY_CACHE_NAME="dolphin_libretro-nightly-2026-12-30.so.zip"  # 2612-153 (cbca99b2)
+DOLPHIN_TAG="2612"
 SHADERS_COMMIT="f8e23ff880668f0f0e837a05a316534d82a7f31b"
 # LRPS2 GameIndex.yaml: per-game fixes; without it some games render broken.
 GAMEINDEX_COMMIT="6eabf2242d451ee2e6d52b1e3f10efb77143ed05"
@@ -158,6 +163,13 @@ sudo test -f "$PROFILE/cores/mame_libretro.so" || {
   exit 1
 }
 echo "✓ mame core (nightly) extracted"
+
+# --- Dolphin core (nightly, replaces the one from the stable pack) ---
+download "$DOLPHIN_NIGHTLY_URL" "$CACHE/$DOLPHIN_NIGHTLY_CACHE_NAME" "$DOLPHIN_NIGHTLY_SHA256"
+sudo docker run --rm --entrypoint 7z \
+  -v "$CACHE:/in:ro" -v "$PROFILE/cores:/out" "$RA_IMAGE" \
+  e -y -mmt=1 -o/out "/in/$DOLPHIN_NIGHTLY_CACHE_NAME" dolphin_libretro.so >/dev/null
+echo "✓ dolphin core (nightly) extracted"
 
 # --- Dolphin Sys (codehandler.bin etc.; the core requires the folder) ---
 TMP_DIR="$(mktemp -d)"
