@@ -92,7 +92,10 @@ existing signed data. Never rotate it casually.
 - **Argo CD**: public client with PKCE, straight to Authentik (no Dex),
   `configs.cm.oidc.config` in `k8s/argocd/values.yaml`. RBAC maps the group
   `homelab-admins` to `role:admin`; the local account `keydrop` is break-glass.
-  Applied with `helm upgrade` (Argo does not manage itself).
+  Applied with `helm upgrade` (Argo does not manage itself). The `keydrop`
+  account had been added with `kubectl patch`; Helm 4's server-side apply
+  refused to take those fields over until `--force-conflicts` (2026-12-30).
+  Change argocd-cm/argocd-rbac-cm only through the values file.
 - **Stirling-PDF**: OIDC only (`SECURITY_LOGINMETHOD=oauth2`), no local
   user since 2026-12-30. The SSO user `thalespm@gmail.com` holds `ROLE_ADMIN`.
 - **Paid SSO** (Dagu, rclone): forward-auth in front of the app's own
