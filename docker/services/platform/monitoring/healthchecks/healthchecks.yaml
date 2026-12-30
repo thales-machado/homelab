@@ -21,8 +21,6 @@ services:
       - DB_NAME=/data/hc.sqlite
       - SECRET_KEY=${HEALTHCHECKS_SECRET_KEY}
       - DEFAULT_FROM_EMAIL=noreply@healthchecks.lan.thalespm.me
-      - SUPERUSER_EMAIL=${ADMIN_EMAIL}
-      - SUPERUSER_PASSWORD=${ADMIN_PASSWORD}
     volumes:
       - /opt/apps/healthchecks:/data
     # Published on zangetsu's LAN: the restic-backup-urahara/restic-prune-urahara
