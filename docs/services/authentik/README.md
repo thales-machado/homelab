@@ -89,7 +89,9 @@ existing signed data. Never rotate it casually.
   Connect (Paperless). Tandoor's `ENABLE_SIGNUP=0` does not stop a social
   signup: on 2026-12-25 a first Authentik login created a second, empty user
   and space. Only `homelab-admins` pass the binding, so nobody else can.
-- **Paid SSO** (Dagu, Stirling-PDF): forward-auth in front of the app's own
+- **Stirling-PDF**: OIDC only (`SECURITY_LOGINMETHOD=oauth2`), no local
+  user since 2026-12-30. The SSO user `thalespm@gmail.com` holds `ROLE_ADMIN`.
+- **Paid SSO** (Dagu): forward-auth in front of the app's own
   login. For an app with HTTP basic auth (Dagu), the outpost logs in for the
   user: `send_basic_auth = true` in the map, router on `authentik-basic@docker`
   (it also passes `Authorization` upstream), and

@@ -17,10 +17,9 @@ services:
       - TZ=${TZ}
       - DOCKER_ENABLE_SECURITY=true
       - SECURITY_ENABLELOGIN=true
-      - SECURITY_INITIALLOGIN_USERNAME=${ADMIN_USER}
-      - SECURITY_INITIALLOGIN_PASSWORD=${ADMIN_PASSWORD}
-      # Login through Authentik (terraform/authentik, local.oidc_apps). An SSO
-      # user is its own account (keyed by e-mail): a local user cannot link.
+      # Authentik only (terraform/authentik, local.oidc_apps): no local user.
+      # An SSO user is keyed by e-mail; the admin is thalespm@gmail.com.
+      - SECURITY_LOGINMETHOD=oauth2
       - SECURITY_OAUTH2_ENABLED=true
       - SECURITY_OAUTH2_PROVIDER=authentik
       - SECURITY_OAUTH2_ISSUER=https://auth.thalespm.me/application/o/stirling/
