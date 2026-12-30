@@ -131,7 +131,21 @@ dmabuf: gst_dmabuf_mem_unmap: Failed to synchronize DMABuf: Bad file descriptor 
 
 This is a known upstream problem on AMD iGPUs: `games-on-whales/wolf#559` reports the same `not negotiated` on the DMABuf caps of `wolf_wayland_source`, and `#364` reports `WOLF_USE_ZERO_COPY: "FALSE"` as the workaround that avoids it. Hence `WOLF_USE_ZERO_COPY=FALSE` in `wolf.yaml`, which switches Wolf to the legacy pipeline (confirm with `docker logs wolf | grep -i pipeline` → `Using legacy pipeline on AMD`). The cost is one buffer copy per frame, and this host streams with the CPU at 4% and the GPU at 26%, so it has the headroom. Remove the variable once the zero-copy path is fixed upstream, and re-test a long session before trusting it. Confirmed on 11/11/2026: three freezes in the 35 minutes before the change (01:31, 01:34, 02:06), then 40 minutes of continuous play with no freeze, watched by a script that dumps every thread's state the moment the app's CPU collapses.
 
-**Open question.** Our upstream report, `games-on-whales/wolf#576`, says the freeze also happened with `WOLF_USE_ZERO_COPY=FALSE`, on the 2026-09-29 `stable` and on the 2026-11-07 `beta`, which contradicts the confirmation above. Upstream closed it on 2026-11-28 for lack of debug logs. If v2026.12 still freezes, reopen it with `WOLF_LOG_LEVEL=DEBUG` logs. `#559` (no video with zero-copy on the Fedora image) was fixed in v2026.12 by `#560`, for hosts where the render node is not the first VA device; urahara has a single GPU, so keep the variable until zero-copy is tested here.
+**v2026.12 freezes too** (2026-12-30, 13:14:44-13:14:52, 5 minutes into a session, `WOLF_USE_ZERO_COPY=FALSE`): app CPU from 77% to 2.5% of a core, `sway` idle in `epoll_wait`, nothing in Wolf's log. It came back without closing the app 65-80 s later, while the app's threads were being read through `/proc`; whether that woke it is unknown. So `WOLF_USE_ZERO_COPY=FALSE` is not a fix, and the 40 minutes of 11/11 were luck. The compositor, `gst-wayland-display`, is the same commit (`016b4fc`) in the 2026-09-29 `stable`, the 2026-11-07 `beta` and v2026.12, the three builds that froze. Our upstream report is `games-on-whales/wolf#576`, closed on 2026-11-28 for lack of debug logs. `#559` (no video with zero-copy on the Fedora image) was fixed in v2026.12 by `#560`, for hosts where the render node is not the first VA device.
+
+### Beta test (since 2026-12-30)
+
+`wolf.yaml` pins the `beta` of 2026-12-22 (`77e6276`), the first build with a newer compositor (`bad0b4d`, 192 commits later). `wolf-image-check` reports `wolf:stable` as different while this lasts. `WOLF_LOG_LEVEL=DEBUG` is on for the test: if it still freezes, reopen `#576` with those logs. Do not run `setup-wolf-config.sh` meanwhile: it was written for the v7 file and is untested on v8.
+
+The beta migrates `config.toml` from v7 to v8, which v2026.12 may not read. To go back:
+
+1. Close every session and `docker stop wolf`.
+2. `sudo cp -p /opt/apps/wolf/cfg/config.toml.bak-20261230-pre-beta /opt/apps/wolf/cfg/config.toml` (a client paired during the test has to pair again).
+3. Put `sha256:1e90e85a0527ea399e239efc9a1331d7fd702045c8540ec8cf0c816fdf090aa8` (v2026.12) back in `wolf.yaml`, remove `WOLF_LOG_LEVEL` and push.
+
+### Controller dead when a session opens
+
+A DualSense can reach the app with only its `hidraw` node: Wolf waits a fixed 50 ms after creating the virtual pad, and the `/dev/input` nodes can take longer. Seen on 2026-12-30. Turn the controller off and on, without closing Moonlight.
 
 ### `CAP_SYS_PTRACE` on the app containers
 

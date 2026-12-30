@@ -1,8 +1,8 @@
 services:
   wolf:
-    # v2026.12, pinned by digest: "stable" moves on the 1st of each month and
-    # there is no version tag. An update needs a stream test (wolf README).
-    image: ghcr.io/games-on-whales/wolf@sha256:1e90e85a0527ea399e239efc9a1331d7fd702045c8540ec8cf0c816fdf090aa8
+    # TEST: beta of 2026-12-22 (77e6276), newer compositor against the session
+    # freeze. Back to v2026.12: wolf README, "Beta test".
+    image: ghcr.io/games-on-whales/wolf@sha256:0b0455751c24ca8076c0731860d44cd98bd5574730884cba149500b4170b2cff
     container_name: wolf
     restart: unless-stopped
     cpus: 1.00
@@ -16,6 +16,8 @@ services:
     environment:
       - TZ=${TZ}
       - WOLF_RENDER_NODE=/dev/dri/renderD128
+      # Beta test only: upstream asked for debug logs of the freeze.
+      - WOLF_LOG_LEVEL=DEBUG
       # Zero-copy off: on this AMD iGPU the DMABuf path freezes the whole
       # session. Costs one buffer copy per frame, which this host can afford.
       # Symptom, evidence and upstream issues: docs/services/wolf/README.md.
