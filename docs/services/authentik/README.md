@@ -96,6 +96,12 @@ existing signed data. Never rotate it casually.
   account had been added with `kubectl patch`; Helm 4's server-side apply
   refused to take those fields over until `--force-conflicts` (2026-12-30).
   Change argocd-cm/argocd-rbac-cm only through the values file.
+- **Healthchecks**: forward-auth plus its own login (shared admin password).
+  Never set `REMOTE_USER_HEADER` while it is reachable without Traefik: it
+  logs in whoever sends the e-mail header, and `192.168.15.214:8000` (17 Dagu
+  DAGs ping it) plus `healthchecks:8000` on `cloudflare-net` skip the outpost
+  that overwrites that header. First move every ping to the Traefik hostname
+  and drop the port.
 - **Stirling-PDF**: OIDC only (`SECURITY_LOGINMETHOD=oauth2`), no local
   user since 2026-12-30. The SSO user `thalespm@gmail.com` holds `ROLE_ADMIN`.
 - **Paid SSO** (Dagu, rclone): forward-auth in front of the app's own
