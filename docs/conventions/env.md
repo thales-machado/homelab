@@ -29,7 +29,11 @@ leak, a rotation or a policy touches one service only. `kv/shared/<name>` is the
 exception and needs one of these reasons:
 
 - **The human admin login** (`kv/shared/admin`): one password on purpose, not
-  one per service.
+  one per service. Decision of Thales (2026-12-30): every UI a person logs in
+  to outside Authentik (Pi-hole, the break-glass logins of Grafana, Komodo,
+  Argo CD and OpenBao userpass, Dagu and rclone's basic auth) uses this one
+  password, so Vaultwarden keeps a single entry. Any other credential those
+  apps need (an API key, a machine-to-machine secret) is per service.
 - **One credential issued by a service to its callers, when that service can
   issue only one**: Evolution API's global key, n8n's webhook secret that
   Grafana signs with, a host's Watchtower API token that Homepage reads.

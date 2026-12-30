@@ -11,7 +11,6 @@ services:
     group_add:
       - "1001"
     environment:
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
       - N8N_EDITOR_BASE_URL=https://n8n.thalespm.me

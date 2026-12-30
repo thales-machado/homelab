@@ -21,8 +21,9 @@ that support it, forward-auth in Traefik for the rest).
     lock away the passwords needed to fix it, and SSO does not replace its master
     password;
   - break-glass logins of the tools that repair the rest (Komodo, Dagu, Grafana,
-    Argo CD, OpenBao userpass), per ADR 0001's rule; each with its own random
-    password instead of the shared admin one;
+    Argo CD, OpenBao userpass), per ADR 0001's rule. Planned with a random
+    password each; on 2026-12-30 Thales kept the shared admin password for
+    every UI login outside Authentik instead (`docs/conventions/env.md`);
   - external accounts (Azure, Cloudflare, GitHub).
 - **Public at `auth.thalespm.me`**, because public apps (Immich, Tandoor) send
   the browser there and their access must not depend on Tailscale. Inside the
@@ -49,5 +50,7 @@ that support it, forward-auth in Traefik for the rest).
 - One more critical service, with its own database, backup and monitor. If it is
   down, the break-glass logins are the way in.
 - Each app gets an OIDC client whose secret lives in OpenBao, one path per app.
-- `kv/shared/admin` stops being a daily login once every app is migrated.
+- `kv/shared/admin` stops being a daily login once every app is migrated, and
+  stays as the one password of the UI logins outside Authentik (decision of
+  2026-12-30); it is not retired.
 - The agent of item 10 gets its own identity in Authentik, scoped and revocable.
