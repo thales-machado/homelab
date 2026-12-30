@@ -9,14 +9,31 @@ global:
     seccompProfile:
       type: RuntimeDefault
 
-# Single node, no SSO: dex/notifications just cost memory. ApplicationSet
-# itself can't be disabled (chart 10.18.2 has no `enabled` key for it).
+# Single node: dex/notifications just cost memory (SSO goes straight to
+# Authentik, configs.cm below). ApplicationSet can't be disabled (no key).
 dex:
   enabled: false
 notifications:
   enabled: false
 
 configs:
+  # Public client with PKCE (terraform/authentik, local.oidc_apps): no secret.
+  # Local keydrop stays as break-glass (password in argocd-secret, set by hand).
+  cm:
+    url: https://argocd.lan.thalespm.me
+    accounts.keydrop: apiKey, login
+    oidc.config: |
+      name: Authentik
+      issuer: https://auth.thalespm.me/application/o/argocd/
+      clientID: argocd
+      enablePKCEAuthentication: true
+      requestedScopes: ["openid", "profile", "email"]
+  rbac:
+    policy.default: ""
+    policy.csv: |
+      g, homelab-admins, role:admin
+      g, keydrop, role:admin
+    scopes: "[groups]"
   params:
     # TLS is terminated by the Gateway once it exists; until then this avoids a
     # self-signed certificate on every port-forward.

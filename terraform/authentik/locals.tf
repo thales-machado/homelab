@@ -82,6 +82,15 @@ locals {
       ]
     }
 
+    argocd = {
+      name         = "Argo CD"
+      host         = "argocd.lan.thalespm.me"
+      confidential = false
+      redirect_uris = [
+        "https://argocd.lan.thalespm.me/auth/callback",
+      ]
+    }
+
     komodo = {
       name         = "Komodo"
       host         = "komodo.lan.thalespm.me"

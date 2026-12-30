@@ -89,6 +89,10 @@ existing signed data. Never rotate it casually.
   Connect (Paperless). Tandoor's `ENABLE_SIGNUP=0` does not stop a social
   signup: on 2026-12-25 a first Authentik login created a second, empty user
   and space. Only `homelab-admins` pass the binding, so nobody else can.
+- **Argo CD**: public client with PKCE, straight to Authentik (no Dex),
+  `configs.cm.oidc.config` in `k8s/argocd/values.yaml`. RBAC maps the group
+  `homelab-admins` to `role:admin`; the local account `keydrop` is break-glass.
+  Applied with `helm upgrade` (Argo does not manage itself).
 - **Stirling-PDF**: OIDC only (`SECURITY_LOGINMETHOD=oauth2`), no local
   user since 2026-12-30. The SSO user `thalespm@gmail.com` holds `ROLE_ADMIN`.
 - **Paid SSO** (Dagu, rclone): forward-auth in front of the app's own
