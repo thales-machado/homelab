@@ -30,7 +30,15 @@ def protected_hosts() -> set[str]:
     for tf in AUTHENTIK_TF.glob("*.tf"):
         text = tf.read_text(encoding="utf-8")
         hosts |= {urlparse(u).hostname for u in APP_URL.findall(text)} | set(APP_HOST.findall(text))
-    return hosts
+    return hosts - oidc_hosts()
+
+
+def oidc_hosts() -> set[str]:
+    """Hosts of local.oidc_apps: the app logs in by itself, so only "/" (its
+    login page) is a false result; a health path on the same host is fine."""
+    text = (AUTHENTIK_TF / "locals.tf").read_text(encoding="utf-8")
+    start = text.find("oidc_apps = {")
+    return set(APP_HOST.findall(text[start:])) if start != -1 else set()
 
 
 def labels_of(service: dict) -> dict:
@@ -83,13 +91,15 @@ def blackbox_urls() -> list[tuple[str, str]]:
 
 def main() -> int:
     hosts = protected_hosts()
-    containers = set().union(*(containers_by_host().get(h, set()) for h in hosts)) if hosts else set()
+    oidc = oidc_hosts()
+    containers = set().union(*(containers_by_host().get(h, set()) for h in hosts | oidc))
+    login_pages = oidc | containers
     errors = []
     for source, (name, url) in [("uptime-kuma", u) for u in kuma_urls()] + [("blackbox", u) for u in blackbox_urls()]:
         parsed = urlparse(url)
         if parsed.hostname in hosts:
             errors.append(f"{source} '{name}': {url} goes through Authentik; monitor the container's health path")
-        elif parsed.hostname in containers and parsed.path in ("", "/"):
+        elif parsed.hostname in login_pages and parsed.path in ("", "/"):
             errors.append(f"{source} '{name}': {url} is behind Authentik; use a health path that needs no login")
     for e in errors:
         print(f"monitor-auth: {e}")

@@ -59,7 +59,10 @@ a new one is generated from the keys only when nothing else can fix things.
 
 ## Logins
 
-- **Human:** userpass with TOTP enforced (`terraform/openbao/auth.tf`). The
+- **Human, daily:** OIDC through Authentik (method OIDC in the UI, or
+  `bao login -method=oidc`), role `admin`: only members of `homelab-admins`
+  get the `admin` policy, with Authentik's MFA. See "OIDC login" below.
+- **Human, break-glass:** userpass with TOTP enforced (`terraform/openbao/auth.tf`). The
   user and its password are created by hand, so the password never reaches the
   Terraform state; the identity that carries the `admin` policy, and the MFA,
   are in Terraform. The username is `ADMIN_USER` from the zangetsu `.env`.
@@ -83,6 +86,28 @@ The second command returns a `barcode` (base64 PNG) and a `url`
 (`otpauth://...`); add the `url` to the authenticator. Then log in through the UI
 (method Username) and, only when that works, revoke the root token:
 `bao token revoke <root token>`.
+
+### OIDC login (once, after `tf openbao apply` and `tf authentik apply`)
+
+Terraform creates the `oidc` mount (root namespace) and its `admin` role, and
+the confidential `openbao` client in Authentik. The mount's config holds the
+client secret, so it is written by hand, never by Terraform, from
+`kv/hosts/zangetsu/openbao-oidc` (field `client_secret`, also read by
+bao-agent on zangetsu for `terraform/authentik`):
+
+```bash
+# once, before the push that adds it to ops-authentik.env.ctmpl:
+openssl rand -hex 32 | bao kv put -ns=homelab kv/hosts/zangetsu/openbao-oidc client_secret=-
+# after both applies, in the ROOT namespace:
+bao write auth/oidc/config \
+  oidc_discovery_url=https://auth.thalespm.me/application/o/openbao/ \
+  oidc_client_id=openbao \
+  oidc_client_secret="$(bao kv get -ns=homelab -field=client_secret kv/hosts/zangetsu/openbao-oidc)" \
+  default_role=admin
+```
+
+Rotating the secret means `bao kv put`, waiting for bao-agent on zangetsu,
+`tf authentik apply`, and the `bao write` above again.
 
 ## Running Terraform
 

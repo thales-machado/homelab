@@ -115,6 +115,18 @@ locals {
       ]
     }
 
+    # Secret in kv/hosts/zangetsu/openbao-oidc; OpenBao's side is set by hand
+    # (docs/services/openbao/README.md). Second URI: `bao login -method=oidc`.
+    openbao = {
+      name         = "OpenBao"
+      host         = "bao.lan.thalespm.me"
+      confidential = true
+      redirect_uris = [
+        "https://bao.lan.thalespm.me/ui/vault/auth/oidc/oidc/callback",
+        "http://localhost:8250/oidc/callback",
+      ]
+    }
+
     paperless = {
       name         = "Paperless-ngx"
       host         = "paperless.lan.thalespm.me"

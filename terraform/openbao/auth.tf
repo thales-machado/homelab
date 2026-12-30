@@ -60,3 +60,37 @@ resource "vault_kubernetes_auth_backend_role" "openbao_backup" {
   token_ttl                        = 300
   token_max_ttl                    = 600
 }
+
+# Daily human login through Authentik (ADR 0003); userpass + TOTP above stays
+# as break-glass. auth/oidc/config holds the client secret, so it is written by
+# hand (docs/services/openbao/README.md, "OIDC login"), never by Terraform.
+resource "vault_auth_backend" "oidc" {
+  type = "oidc"
+  path = "oidc"
+
+  tune {
+    default_lease_ttl  = "8h"
+    max_lease_ttl      = "24h"
+    listing_visibility = "unauth"
+  }
+}
+
+resource "vault_jwt_auth_backend_role" "oidc_admin" {
+  backend         = vault_auth_backend.oidc.path
+  role_name       = "admin"
+  role_type       = "oidc"
+  user_claim      = "email"
+  groups_claim    = "groups"
+  bound_audiences = ["openbao"]
+  bound_claims = {
+    groups = "homelab-admins"
+  }
+  oidc_scopes = ["openid", "profile", "email"]
+  allowed_redirect_uris = [
+    "https://bao.lan.thalespm.me/ui/vault/auth/oidc/oidc/callback",
+    "http://localhost:8250/oidc/callback",
+  ]
+  token_policies = [vault_policy.admin.name]
+  token_ttl      = 28800
+  token_max_ttl  = 86400
+}
