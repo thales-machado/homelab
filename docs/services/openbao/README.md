@@ -97,7 +97,7 @@ bao-agent on zangetsu for `terraform/authentik`):
 
 ```bash
 # once, before the push that adds it to ops-authentik.env.ctmpl:
-openssl rand -hex 32 | bao kv put -ns=homelab kv/hosts/zangetsu/openbao-oidc client_secret=-
+openssl rand -hex 32 | tr -d '\n' | bao kv put -ns=homelab kv/hosts/zangetsu/openbao-oidc client_secret=-
 # after both applies, in the ROOT namespace:
 bao write auth/oidc/config \
   oidc_discovery_url=https://auth.thalespm.me/application/o/openbao/ \
@@ -106,7 +106,8 @@ bao write auth/oidc/config \
   default_role=admin
 ```
 
-Rotating the secret means `bao kv put`, waiting for bao-agent on zangetsu,
+`client_secret=-` keeps the trailing newline of stdin, hence the `tr`: with it,
+the rendered `TF_VAR_oidc_client_secrets` breaks into two lines. Rotating the secret means `bao kv put`, waiting for bao-agent on zangetsu,
 `tf authentik apply`, and the `bao write` above again.
 
 ## Running Terraform
