@@ -339,23 +339,6 @@ version and update by hand (runbook with the steps, as `docs/services/immich/`),
 or keep Watchtower on a tag that cannot cross a major. Stateless ones (Dozzle,
 exporters, Alloy) can stay as they are.
 
-## urahara does not power on after a power outage (2026-12-30)
-
-After the outage of 2026-12-27 urahara stayed off for three days, until Thales
-powered it on (docs/incidents/2026-12-30-power-outage-recovery.md). zangetsu
-and the NAS came back alone. Check the GMKtec K8 BIOS for "restore on AC power
-loss" / "power on after power failure" and set it to on; the same for the USB
-case of the 4 TB games disk, which also stayed off.
-
-## The 4 TB USB games disk can keep all of urahara's Docker down (2026-12-30)
-
-`docker.service.d/nas-mounts.conf` has `/mnt/games-4tb` in
-`RequiresMountsFor=`. If the USB case is off at boot, that mount fails and
-Docker does not start, so Immich, Paperless and everything else on urahara
-stays down for a disk only Wolf uses. Decide whether only Wolf should depend
-on it (for example a `wolf` that refuses to start without the mount) instead of
-all of Docker.
-
 ## CrowdSec LAPI on urahara is a single point of failure for zangetsu's routes (2026-12-30)
 
 The bouncer runs in `crowdsecMode: live` against the LAPI at

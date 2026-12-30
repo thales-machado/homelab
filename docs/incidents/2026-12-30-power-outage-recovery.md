@@ -13,9 +13,8 @@ failed until Traefik was restarted at 11:41 UTC. No data was lost.
 
 Three separate failures, each one hiding the next.
 
-1. **urahara did not power on by itself** after the power came back: it
-   waited for a human. Whether its BIOS has power-on-after-AC-loss is not
-   known yet (backlog).
+1. **urahara did not power on by itself** after the power came back: its BIOS
+   had `Advanced > Auto Power On = Power Off`, so it waited for a human.
 2. **The NAS mounts ran before the link was up.** The CIFS `.mount` units were
    ordered only `After=network-online.target`, which this host reaches before
    the RTL8125B 2.5GbE link negotiates (the same reason
@@ -48,6 +47,16 @@ PC rebooted. SSH from Windows to both hosts worked the whole time.
   (`docs/architecture/ingress.md`, "CrowdSec plugin").
 - The four CIFS mounts on urahara are ordered after
   `docker-network-delay.service`, which waits until the gateway answers.
+- urahara BIOS (NucBox K8 1.07): `Auto Power On` set to `Power On` on
+  2026-12-30. Every other setting was reviewed and kept. GMKtec publishes no
+  newer BIOS for the K8, and none is needed.
+- The next boot (same day, after the BIOS change) waited 26 s for the link,
+  then mounted the NAS on the first try and started Docker with no manual step.
+- The 4 TB games disk's USB case cannot power on by itself, and
+  `/mnt/games-4tb` was in Docker's `RequiresMountsFor=`: unplugging the case on
+  2026-12-30 09:23 local stopped all of Docker on urahara. The disk left that
+  list, and its bare mount point is immutable, so without it only Wolf, Samba
+  and qBittorrent fail.
 - Recovery on the day: Thales rebooted urahara (mounts and Docker came up on
   that boot), then `docker restart traefik` on zangetsu loaded the plugin.
 

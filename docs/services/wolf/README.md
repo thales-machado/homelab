@@ -37,6 +37,7 @@ Retro emulation streamed over Moonlight (Games on Whales): `docker/services/medi
   - `es_settings.xml` stores the ScreenScraper password in plain text: never version it, and `setup-wolf-esde.sh` refuses any credential key.
 - **Image updates are manual**: the monthly `wolf-image-check` DAG (Dagu, day 1 at 09:00) runs `scripts/monitoring/check-wolf-image-updates.sh`, compares the pinned digests with GHCR's and pings Healthchecks (the `wolf-image-check` check, created by the script through the API, which needs a write-enabled `HEALTHCHECKS_API_KEY`). A new digest becomes a `/fail`. Updating means changing the digest in `wolf.yaml` / `setup-wolf-config.sh`, re-running the scripts and testing a stream.
 - **Grafana alerts**: `container-restart` (cAdvisor on urahara) covers the wolf container, and `mount-retro-active` covers `/mnt/games-4tb`.
+- **`games-4tb` disk off (USB case)**: the case does not power on by itself after a power outage. Docker does not depend on the disk, so only Wolf, Samba and qBittorrent lose it. The bare mount point is immutable (`chattr +i /mnt/games-4tb`, set while unmounted), so nothing writes to the NVMe in its place: the qBittorrent bind `/mnt/games-4tb/downloads/qbittorrent` cannot be created, and Samba and Wolf see an empty folder. To recover, power on the case, then on urahara: `sudo systemctl start 'mnt-games\x2d4tb.mount'` and `docker restart samba qbittorrent wolf`, since a container keeps the empty folder it started with.
 
 ## `retro` moved from the NAS CIFS mount to the local `games-4tb` disk
 
