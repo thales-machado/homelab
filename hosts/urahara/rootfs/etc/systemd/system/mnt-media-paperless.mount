@@ -1,7 +1,8 @@
 [Unit]
 Description=Paperless media library (NAS)
-After=network-online.target
-Wants=network-online.target
+# network-online is reached before the 2.5GbE link is up: mount error(101).
+After=network-online.target docker-network-delay.service
+Wants=network-online.target docker-network-delay.service
 OnFailure=notify-paperless-mount-failure.service
 
 [Mount]

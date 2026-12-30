@@ -57,19 +57,6 @@ is a major upgrade with a schema migration, so it needs its own plan, and
 Watchtower will not do it on its own: upstream still points `:latest` at the
 1.x line.
 
-## CIFS mounts fail on the first attempt at boot, on urahara (2026-11-19)
-
-The reboot of 11-19 fired `OnFailure=` for `mnt-media-immich` and
-`mnt-media-paperless` at 19:02:49, and both were `active mounted` minutes
-later without anyone touching them. So the mount units try before the network
-is ready, fail, and something mounts them afterwards.
-
-That makes every reboot produce a mount-failure alert that is not real, which
-is the fastest way to teach yourself to ignore the one that is. Worth finding
-out what ordering they need (`After=network-online.target` is the obvious
-suspect, and the host already proved that target unreliable, see the Docker
-network delay in hosts/urahara/README.md) and what retries them today.
-
 ## Commit f284b56 has a placeholder subject
 
 It landed on `main` as `Generating commit message...`, the IDE's temporary text.
@@ -351,3 +338,29 @@ qBittorrent, Stirling-PDF, Scrutiny, DockFlare, Tailscale. Decide per app: pin a
 version and update by hand (runbook with the steps, as `docs/services/immich/`),
 or keep Watchtower on a tag that cannot cross a major. Stateless ones (Dozzle,
 exporters, Alloy) can stay as they are.
+
+## urahara does not power on after a power outage (2026-12-30)
+
+After the outage of 2026-12-27 urahara stayed off for three days, until Thales
+powered it on (docs/incidents/2026-12-30-power-outage-recovery.md). zangetsu
+and the NAS came back alone. Check the GMKtec K8 BIOS for "restore on AC power
+loss" / "power on after power failure" and set it to on; the same for the USB
+case of the 4 TB games disk, which also stayed off.
+
+## The 4 TB USB games disk can keep all of urahara's Docker down (2026-12-30)
+
+`docker.service.d/nas-mounts.conf` has `/mnt/games-4tb` in
+`RequiresMountsFor=`. If the USB case is off at boot, that mount fails and
+Docker does not start, so Immich, Paperless and everything else on urahara
+stays down for a disk only Wolf uses. Decide whether only Wolf should depend
+on it (for example a `wolf` that refuses to start without the mount) instead of
+all of Docker.
+
+## CrowdSec LAPI on urahara is a single point of failure for zangetsu's routes (2026-12-30)
+
+The bouncer runs in `crowdsecMode: live` against the LAPI at
+`192.168.15.215:8082`. With the LAPI unreachable it answers 403 to every
+request (seen in an offline test of the vendored plugin), so urahara down
+means every `crowdsec@file` route on zangetsu, `auth.thalespm.me` included,
+blocked. Options to weigh: `stream` mode (keeps the last decision list in
+memory, `updateMaxFailure` controls when it gives up), or the LAPI on zangetsu.

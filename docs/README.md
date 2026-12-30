@@ -109,3 +109,4 @@ agent:
 - [2026-11-26 Paperless answered 400 to clients using its IP](incidents/2026-11-26-paperless-rejected-ip-host.md)
 - [2026-11-28 urahara DAGs failed with SSH `key mismatch`](incidents/2026-11-28-dagu-ssh-known-hosts-mismatch.md)
 - [2026-12-02 Cilium dropped the pod MTU and the tunnel lost QUIC](incidents/2026-12-02-cilium-mtu-broke-tunnel-quic.md)
+- [2026-12-30 Power outage: urahara stayed down, LAN routes answered 404](incidents/2026-12-30-power-outage-recovery.md)

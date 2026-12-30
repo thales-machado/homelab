@@ -9,7 +9,7 @@ Pi-hole, and the `seireitei` Kubernetes node.
 | `etc/network/interfaces` | Static IP `192.168.15.215` on `eth0`; `eth1` unused | reboot |
 | `etc/systemd/network/10-eth{0,1}.link` | Names the two RTL8125B NICs by MAC. Swapped MACs here were the root cause of the 2026-10-27 boot with 31 containers and no network | reboot |
 | `etc/systemd/system/docker-network-delay.service` + `docker.service.d/network-delay-urahara.conf` | Docker waits until the gateway answers (max 120 s): `network-online.target` is reached before the 2.5GbE link negotiates | boot |
-| `etc/systemd/system/mnt-*.mount` | NAS (CIFS) mounts for Immich, Paperless, Restic and downloads, plus the local 4 TB games disk | `scripts/setup/setup-nas-mounts.sh` |
+| `etc/systemd/system/mnt-*.mount` | NAS (CIFS) mounts for Immich, Paperless, Restic and downloads, plus the local 4 TB games disk. The CIFS ones wait for `docker-network-delay.service` (incident 2026-12-30) | `scripts/setup/setup-nas-mounts.sh` |
 | `etc/systemd/system/notify-*-mount-failure.service` | `OnFailure=` of each mount, alerts through n8n | on mount failure |
 | `etc/systemd/system/docker.service.d/nas-mounts.conf` | Docker waits for the mounts (`RequiresMountsFor=`) | next Docker restart |
 | `etc/systemd/system/host-update-survey.{service,timer}` | Read-only survey of pending apt updates, published as node-exporter textfile metrics (`docs/operations/host-update.md`) | timer, daily 06:30 |

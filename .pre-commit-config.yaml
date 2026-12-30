@@ -1,5 +1,7 @@
 # Install once per clone: pip install pre-commit && pre-commit install
 # Run over everything: pre-commit run --all-files
+# Vendored upstream code stays byte for byte (docs/architecture/ingress.md).
+exclude: ^docker/services/platform/networking/traefik/plugins-local/
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1

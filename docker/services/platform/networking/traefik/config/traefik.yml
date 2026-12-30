@@ -41,14 +41,13 @@ certificatesResolvers:
           - "1.1.1.1:53"
           - "1.0.0.1:53"
 
-# CrowdSec plugin - must be referenced per router via
-# `traefik.http.routers.<name>.middlewares: crowdsec@file` (Traefik has no
-# native "apply to every router" at the entrypoint level, confirmed).
+# CrowdSec plugin, referenced per router as crowdsec@file. Local, not from the
+# catalog: a boot without internet left every such router answering 404
+# (docs/incidents/2026-12-30-power-outage-recovery.md).
 experimental:
-  plugins:
+  localPlugins:
     crowdsec-bouncer:
       moduleName: "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-      version: "v1.7.1"
 
 log:
   level: INFO

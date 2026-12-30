@@ -24,6 +24,8 @@ labels:
 
 **CrowdSec does not apply itself to every route.** The Traefik plugin (`maxlerebourg/crowdsec-bouncer-traefik-plugin`) needs the `crowdsec@file` middleware referenced on **each** router: Traefik has no native "apply to every router" at the entrypoint level.
 
+**CrowdSec plugin.** Vendored at `docker/services/platform/networking/traefik/plugins-local/src/github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/` and loaded with `experimental.localPlugins`: a catalog plugin is downloaded on every start, and a boot without internet left every `crowdsec@file` router answering 404 (incident 2026-12-30). The copy holds only the runtime files of the release archive (no tests, examples or CI files), and `testData` in `.traefik.yml` keeps only `Enabled: false`: Traefik refuses a manifest without `testData`, and upstream's sample LAPI key trips gitleaks. To update, download the release zip from GitHub, replace those files, and keep the `testData` edit. pre-commit skips the folder so upstream files stay byte for byte.
+
 **A private service outside zangetsu** (urahara) **or on an external host** (the NAS) cannot be discovered, because Traefik's Docker provider only sees the host it runs on. Those go in the file provider instead, `docker/services/platform/networking/traefik/config/dynamic/cross-host.yml`, one `router` plus `service` per entry pointing at IP:port. zangetsu still publishes no port for this; the documented exception is `dockflare`, which publishes 5000 so the remote DockFlare Agent can reach the master.
 
 `pihole.lan.thalespm.me` (`/` → `/admin/`) uses a `redirectRegex` middleware.
