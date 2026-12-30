@@ -91,13 +91,17 @@ existing signed data. Never rotate it casually.
   and space. Only `homelab-admins` pass the binding, so nobody else can.
 - **Stirling-PDF**: OIDC only (`SECURITY_LOGINMETHOD=oauth2`), no local
   user since 2026-12-30. The SSO user `thalespm@gmail.com` holds `ROLE_ADMIN`.
-- **Paid SSO** (Dagu): forward-auth in front of the app's own
-  login. For an app with HTTP basic auth (Dagu), the outpost logs in for the
+- **Paid SSO** (Dagu, rclone): forward-auth in front of the app's own
+  login. For an app with HTTP basic auth (Dagu, the rclone rc), the outpost logs in for the
   user: `send_basic_auth = true` in the map, router on `authentik-basic@docker`
   (it also passes `Authorization` upstream), and
   `scripts/setup/authentik-basic-auth.sh APP USER` copies the app's
   `ADMIN_USER`/`ADMIN_PASSWORD` (rendered from OpenBao) to the user attributes
   `APP_username`/`APP_password`. Rerun it after rotating that password.
+- **rclone GUI** (rclone-web): leave User and Password empty, the outpost
+  sends them. The GUI reads the rc address only from `?url=`, so Traefik
+  redirects `/` and `/login` to `/login?url=https://rclone.lan.thalespm.me`
+  (middleware `rclone-gui-url` in `cross-host.yml`).
 - Map fields: `skip_path_regex` leaves out paths machines call with their own
   secret; `intercept_header_auth = false` lets a client's own `Authorization`
   reach the app.
