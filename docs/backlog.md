@@ -12,6 +12,8 @@ job: at least one of the four pinned digests (`wolf`, `wolf-ui`, `retroarch`,
 scripts/monitoring/check-wolf-image-updates.sh` lists exactly which, without
 touching Healthchecks. Bumping them needs a real stream test, so it is a session
 of its own, and the reply to upstream issue #576 waits for it.
+2026-12-30: all four digests bumped in the repo (Wolf v2026.12). Delete this
+entry after the stream test passes (`docs/services/wolf/README.md`).
 
 ## Dead duplicates in zangetsu's ~/.bashrc (2026-11-19)
 

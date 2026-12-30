@@ -83,6 +83,13 @@ http:
       tls: { certresolver: cloudflare }
       middlewares: ["crowdsec", "security-headers"]
       service: wolf
+    # Admin UI with no login of its own: never drop authentik@docker.
+    wolf-den:
+      rule: "Host(`wolf-den.lan.thalespm.me`)"
+      entrypoints: ["websecure"]
+      tls: { certresolver: cloudflare }
+      middlewares: ["crowdsec", "authentik@docker", "security-headers"]
+      service: wolf-den
 
   middlewares:
     # "/" not "/index.html": Go's file server 301-redirects */index.html
@@ -145,6 +152,10 @@ http:
       loadBalancer:
         servers:
           - url: "http://192.168.15.215:47989"
+    wolf-den:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.15.215:8098"
 
   serversTransports:
     nas-insecure:

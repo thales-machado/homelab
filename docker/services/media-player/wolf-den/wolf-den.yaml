@@ -1,0 +1,42 @@
+services:
+  # Wolf Den has no login and can create containers with any host mount, so
+  # only this proxy is published, and it answers nobody but Traefik's host.
+  wolf-den-proxy:
+    # No Watchtower: recreating it alone cuts wolf-den off the network.
+    image: caddy:2.11.9-alpine
+    container_name: wolf-den-proxy
+    restart: unless-stopped
+    cpus: 0.25
+    mem_limit: 64m
+    pids_limit: 64
+    environment:
+      - TZ=${TZ}
+    ports:
+      - "192.168.15.215:8098:8098"
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - cloudflare-net
+
+  wolf-den:
+    # Pinned by digest with the rest of the Wolf stack (wolf-image-check).
+    image: ghcr.io/games-on-whales/wolf-den@sha256:c457b33e729a664009c30546d430693795ac8833aa81c13436feff4d64284a34
+    container_name: wolf-den
+    restart: unless-stopped
+    cpus: 0.50
+    mem_limit: 512m
+    # .NET thread pool plus one socat process per open API connection.
+    pids_limit: 256
+    network_mode: service:wolf-den-proxy
+    depends_on:
+      - wolf
+      - wolf-den-proxy
+    environment:
+      - TZ=${TZ}
+      # Loopback only: the way in is the proxy.
+      - ASPNETCORE_URLS=http://127.0.0.1:8080
+      - WOLF_SOCKET_PATH=/var/run/wolf/wolf.sock
+    volumes:
+      - /opt/apps/wolf-den:/app/wolf-den
+      # The folder, not wolf.sock: Wolf recreates the socket on every start.
+      - /opt/apps/wolf/run:/var/run/wolf:ro

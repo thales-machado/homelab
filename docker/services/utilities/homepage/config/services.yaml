@@ -260,3 +260,10 @@
         description: Retro Game Streaming
         server: urahara
         container: wolf
+
+    - Wolf Den:
+        icon: sunshine.png
+        href: https://wolf-den.lan.thalespm.me
+        description: Wolf Management
+        server: urahara
+        container: wolf-den

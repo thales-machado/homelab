@@ -106,6 +106,7 @@ not an oversight.
 | `victoriametrics` | docker | `zangetsu` | `observability` |
 | `watchtower` | docker | `urahara`, `zangetsu` | `platform` |
 | `wolf` | docker | `urahara` | `media-player` |
+| `wolf-den` | docker | `urahara` | `media-player` |
 
 <!-- inventory:end -->
 

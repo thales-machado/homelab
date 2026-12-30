@@ -40,6 +40,8 @@ records:
   # Plain SMB, no Traefik: points straight at urahara, no certificate.
   - domain: samba.lan.thalespm.me
     ip: 192.168.15.215
+  - domain: wolf-den.lan.thalespm.me
+    ip: 192.168.15.214
   # Moonlight pairing page through Traefik (cross-host.yml); the stream
   # itself goes straight to the urahara IP.
   - domain: wolf.lan.thalespm.me

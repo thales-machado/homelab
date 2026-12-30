@@ -99,6 +99,8 @@ MONITORS = [
     ("qBittorrent",      "http://192.168.15.215:8095",    "Utilities",     60),
     # Wolf: TCP on 47989 (pairing); the stream itself is UDP.
     ("Wolf",             "192.168.15.215",                "Utilities",     60, None, False, 47989),
+    # Its proxy only answers zangetsu, where Kuma runs.
+    ("Wolf Den",         "http://192.168.15.215:8098/Info", "Utilities",   60),
 
     # --- Content ---
     ("Immich",            "http://192.168.15.215:2283",   "Content",       60),

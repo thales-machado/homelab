@@ -13,13 +13,15 @@
 set -euo pipefail
 
 CONFIG="/opt/apps/wolf/cfg/config.toml"
-WOLFUI_IMAGE="ghcr.io/games-on-whales/wolf-ui@sha256:cd6de1158b29068e4a4d4ce6312976067517239be97200a391be758a6ddfcf9b"
-RA_IMAGE="ghcr.io/games-on-whales/retroarch@sha256:bbcf4523e589fc7177b522ce56ba9507c6530caaf1999e37b37062a189f18cf2"
-ESDE_IMAGE="ghcr.io/games-on-whales/es-de@sha256:f5d1037e9dd6ff7406e190e00457152d0a9dcb4adbc32fe2132585cb5bbe7829"
+WOLFUI_IMAGE="ghcr.io/games-on-whales/wolf-ui@sha256:1bdaf38f0fe2b6176fb8282477023513614e195b69fdf5c7a04fc2d7b70462f7"
+# Tag "fedora": upstream stopped building the Ubuntu "edge" images (2026-12-22).
+RA_IMAGE="ghcr.io/games-on-whales/retroarch@sha256:b67a4f6b0c7317e966bc692454666b16fbdb487dd26ad960cfdd39f7dc9f6f09"
+ESDE_IMAGE="ghcr.io/games-on-whales/es-de@sha256:5d6380336985226eb04e60d8339a4fc71e7508593e6b235ecce382f202d57c7d"
 RETRO_NAS="/mnt/games-4tb/retro"
 RA_PROFILE_CFG="/opt/apps/wolf/profile-data/user/WolfRetroarch/.config/retroarch"
 ESDE_MEDIA="/opt/apps/wolf/es-de-media"
 ESDE_PROFILE="/opt/apps/wolf/profile-data/user/WolfES-DE"
+DOLPHIN_CFG="$ESDE_PROFILE/dolphin-emu-standalone"
 EMU_NANO_CPUS=4000000000
 EMU_MEMORY_BYTES=3221225472
 UI_NANO_CPUS=1000000000
@@ -44,7 +46,7 @@ fi
 sudo install -d -o 1000 -g 1000 "$ESDE_MEDIA" "$RA_PROFILE_CFG"
 # Docker would create the ES-DE profile's .config as root when mounting
 # retroarch inside it, and the app (UID 1000) could not write sway/waybar.
-sudo install -d -o 1000 -g 1000 "$ESDE_PROFILE" "$ESDE_PROFILE/.config"
+sudo install -d -o 1000 -g 1000 "$ESDE_PROFILE" "$ESDE_PROFILE/.config" "$DOLPHIN_CFG"
 
 # Wolf rewrites config.toml when pairing a client and on startup; stopping it
 # first keeps it from overwriting the edit with its in-memory state.
@@ -59,6 +61,7 @@ sudo cp "$CONFIG" "$CONFIG.bak-$(date +%Y%m%d-%H%M%S)"
 
 sudo WOLFUI_IMAGE="$WOLFUI_IMAGE" RA_IMAGE="$RA_IMAGE" ESDE_IMAGE="$ESDE_IMAGE" \
   RETRO_NAS="$RETRO_NAS" RA_PROFILE_CFG="$RA_PROFILE_CFG" ESDE_MEDIA="$ESDE_MEDIA" \
+  DOLPHIN_CFG="$DOLPHIN_CFG" \
   EMU_NANO_CPUS="$EMU_NANO_CPUS" EMU_MEMORY_BYTES="$EMU_MEMORY_BYTES" \
   UI_NANO_CPUS="$UI_NANO_CPUS" UI_MEMORY_BYTES="$UI_MEMORY_BYTES" \
   CONFIG="$CONFIG" python3 - <<'PY'
@@ -98,6 +101,7 @@ APPS = {
             f"{os.environ['RA_PROFILE_CFG']}:/home/retro/.config/retroarch",
             f"{nas}/bios/mame:/bios-mame:ro",
             f"{os.environ['ESDE_MEDIA']}:/media",
+            f"{os.environ['DOLPHIN_CFG']}:/home/retro/.config/dolphin-emu",
         ],
         "nano_cpus": int(os.environ["EMU_NANO_CPUS"]),
         "memory": int(os.environ["EMU_MEMORY_BYTES"]),

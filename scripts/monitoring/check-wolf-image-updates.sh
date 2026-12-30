@@ -1,6 +1,6 @@
 #!/bin/sh
 # Compares the pinned digests of the Wolf stack (wolf, wolf-ui, retroarch,
-# es-de) with the current digest of each tag on GHCR and alerts via
+# es-de, wolf-den) with the current digest of each tag on GHCR and alerts via
 # Healthchecks when one changed. Updates nothing: the pins are deliberate and
 # bumping them requires a stream test.
 # The "wolf-image-check" check is declared in terraform/healthchecks; this
@@ -50,8 +50,9 @@ while read -r name tag file; do
 done <<EOF
 wolf stable docker/services/media-player/wolf/wolf.yaml
 wolf-ui main scripts/setup/setup-wolf-config.sh
-retroarch edge scripts/setup/setup-wolf-config.sh
-es-de edge scripts/setup/setup-wolf-config.sh
+retroarch fedora scripts/setup/setup-wolf-config.sh
+es-de fedora scripts/setup/setup-wolf-config.sh
+wolf-den stable docker/services/media-player/wolf-den/wolf-den.yaml
 EOF
 
 [ "$DRY_RUN" = "1" ] && exit 0

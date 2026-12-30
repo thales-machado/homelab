@@ -60,6 +60,14 @@ locals {
       send_basic_auth       = true
     }
 
+    wolf-den = {
+      name                  = "Wolf Den"
+      host                  = "wolf-den.lan.thalespm.me"
+      skip_path_regex       = null
+      intercept_header_auth = true
+      send_basic_auth       = false
+    }
+
     # rclone's rc API (and its GUI) only speaks HTTP basic auth.
     rclone = {
       name                  = "rclone"

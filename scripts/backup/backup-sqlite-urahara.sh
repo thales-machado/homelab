@@ -45,7 +45,8 @@ backup_db() {
 
 for db in \
     /opt/apps/home-assistant/config/home-assistant_v2.db \
-    /opt/apps/crowdsec/data/crowdsec.db
+    /opt/apps/crowdsec/data/crowdsec.db \
+    /opt/apps/wolf-den/database.db
 do
     backup_db "$db" || FAIL=1
 done

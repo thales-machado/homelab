@@ -30,6 +30,7 @@ include:
   - path: ../../docker/services/media-player/sync/rclone/rclone.yaml
     env_file: env/rclone.env
   - ../../docker/services/media-player/wolf/wolf.yaml
+  - ../../docker/services/media-player/wolf-den/wolf-den.yaml
   - path: ../../docker/services/observability/logs/grafana-alloy/grafana-alloy.yaml
     env_file: env/grafana-alloy.env
   - alloy-k8s-logs.yaml
