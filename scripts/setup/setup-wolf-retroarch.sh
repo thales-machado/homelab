@@ -288,7 +288,9 @@ for system, labels in wanted.items():
             continue
         entry = re.search(rf"<game>\s*<path>\./{re.escape(escape(game))}</path>.*?</game>", text, re.S)
         if not entry:
-            print(f"skipped: {system}/{game} is not in the gamelist")
+            # Not scraped yet; ES-DE fills in the name.
+            entry = f"\t<game>\n\t\t<path>./{escape(game)}</path>\n\t\t<altemulator>{escape(label)}</altemulator>\n\t</game>\n"
+            text = text.replace("</gameList>", entry + "</gameList>", 1)
             continue
         body = re.sub(r"\s*<altemulator>.*?</altemulator>", "", entry[0], flags=re.S)
         body = body.replace("</path>", f"</path>\n\t\t<altemulator>{escape(label)}</altemulator>", 1)
