@@ -53,6 +53,7 @@ scripts/backup/restore-test.sh
 scripts/monitoring/check-wolf-image-updates.sh
 scripts/monitoring/healthchecks-textfile.sh
 scripts/monitoring/host-update-survey.sh
+scripts/monitoring/stop-idle-wolf-sessions.sh
 scripts/networking/keepalived-check-pihole.sh
 scripts/networking/sync-pihole-dns.sh
 scripts/networking/tailscale-forward-rules.sh

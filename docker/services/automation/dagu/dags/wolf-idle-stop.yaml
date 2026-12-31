@@ -1,0 +1,20 @@
+name: wolf-idle-stop
+group: maintenance
+tags: [urahara, wolf]
+description: Closes the Wolf apps left open with nobody connected (scripts/monitoring/stop-idle-wolf-sessions.sh), run over SSH like restic-backup-urahara. Wolf has no idle timeout of its own
+
+schedule: "CRON_TZ=America/Sao_Paulo 0 6 * * *"
+
+steps:
+  - name: stop
+    action: ssh.run
+    with:
+      user: keydrop
+      host: 192.168.15.215
+      port: 22
+      key: /opt/homelab-ssh/id_ed25519
+      known_host_file: /opt/homelab-ssh/known_hosts
+      strict_host_key: true
+      # Explicit shell: see the comment in restic-backup-urahara.yaml
+      shell: /bin/sh
+      command: sh /opt/homelab/scripts/monitoring/stop-idle-wolf-sessions.sh

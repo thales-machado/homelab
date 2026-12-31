@@ -132,6 +132,9 @@ def make_patch_json(spec):
         host["NanoCpus"] = spec["nano_cpus"]
         host["Memory"] = spec["memory"]
         host["MemorySwap"] = spec["memory"]
+        # Wolf removes the container on a normal exit; this covers a host reboot
+        # or Wolf dying first, which left stopped containers behind.
+        host["AutoRemove"] = True
         # A crash wrote core dumps of up to 760 MB into the profile.
         host["Ulimits"] = [{"Name": "core", "Soft": 0, "Hard": 0}]
         # Docker's default seccomp profile allows kcmp only with

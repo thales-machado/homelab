@@ -16,7 +16,8 @@ BIOS_SRC="/mnt/games-4tb/retro/bios/pcsx2"
 APP_UID=1000
 APP_GID=1000
 
-RA_IMAGE="ghcr.io/games-on-whales/retroarch@sha256:bbcf4523e589fc7177b522ce56ba9507c6530caaf1999e37b37062a189f18cf2"
+# The image Wolf runs, here only for its 7za.
+RA_IMAGE="$(grep -oE 'ghcr.io/games-on-whales/retroarch@sha256:[0-9a-f]{64}' "$REPO_DIR/scripts/setup/setup-wolf-config.sh")"
 CORES_URL="https://buildbot.libretro.com/stable/1.22.2/linux/x86_64/RetroArch_cores.7z"
 CORES_SHA256="4b7ed8dc97d4bf035fce182c64b5658c7662e2e9e5d42129538afbd4b6096307"
 INFO_TAG="v1.22.2"
@@ -24,8 +25,8 @@ INFO_TAG="v1.22.2"
 # serves "latest" - cached by date, pinned by sha256. To bump: delete cache,
 # rerun, test, update sha256/date.
 MAME_NIGHTLY_URL="https://buildbot.libretro.com/nightly/linux/x86_64/latest/mame_libretro.so.zip"
-MAME_NIGHTLY_SHA256="4f4ccc4b6e6d3ed5129246cd0e0c7d84b73a9d01c45d648ae496bb81f3fa7c06"
-MAME_NIGHTLY_CACHE_NAME="mame_libretro-nightly-2026-10-04.so.zip"  # MAME 0.289 (9069f393)
+MAME_NIGHTLY_SHA256="c1b9fd748fe621b957f9738d6585adc957d6cedb0c97a9f7d55d516ec4776af5"
+MAME_NIGHTLY_CACHE_NAME="mame_libretro-nightly-2026-12-30.so.zip"  # MAME 0.289 (cc989eb6)
 # Dolphin: the stable pack's core deadlocks in dual core (libretro/dolphin#462,
 # fixed in #523). Nightly under the same rules as MAME; see the wolf README.
 DOLPHIN_NIGHTLY_URL="https://buildbot.libretro.com/nightly/linux/x86_64/latest/dolphin_libretro.so.zip"
@@ -136,10 +137,10 @@ PATTERNS=()
 for core in "${CORES[@]}"; do
   PATTERNS+=("${core}_libretro.so")
 done
-# 7z from the RetroArch image (p7zip-full): no new host dependency. -r
+# 7za from the RetroArch image: no new host dependency. -r
 # matches at any depth ("*/cores/" didn't). -mmt=1: multithreaded p7zip
 # intermittently CRC-fails on random files in the solid block.
-sudo docker run --rm --entrypoint 7z \
+sudo docker run --rm --entrypoint 7za \
   -v "$CACHE:/in:ro" -v "$PROFILE/cores:/out" "$RA_IMAGE" \
   e -y -r -mmt=1 -o/out /in/RetroArch_cores.7z "${PATTERNS[@]}" >/dev/null
 for core in "${CORES[@]}"; do
@@ -166,7 +167,7 @@ echo "✓ .info files extracted"
 
 # --- MAME core (nightly, see MAME_NIGHTLY_* at the top) ---
 download "$MAME_NIGHTLY_URL" "$CACHE/$MAME_NIGHTLY_CACHE_NAME" "$MAME_NIGHTLY_SHA256"
-sudo docker run --rm --entrypoint 7z \
+sudo docker run --rm --entrypoint 7za \
   -v "$CACHE:/in:ro" -v "$PROFILE/cores:/out" "$RA_IMAGE" \
   e -y -mmt=1 -o/out "/in/$MAME_NIGHTLY_CACHE_NAME" mame_libretro.so >/dev/null
 sudo test -f "$PROFILE/cores/mame_libretro.so" || {
@@ -177,7 +178,7 @@ echo "✓ mame core (nightly) extracted"
 
 # --- Dolphin core (nightly, replaces the one from the stable pack) ---
 download "$DOLPHIN_NIGHTLY_URL" "$CACHE/$DOLPHIN_NIGHTLY_CACHE_NAME" "$DOLPHIN_NIGHTLY_SHA256"
-sudo docker run --rm --entrypoint 7z \
+sudo docker run --rm --entrypoint 7za \
   -v "$CACHE:/in:ro" -v "$PROFILE/cores:/out" "$RA_IMAGE" \
   e -y -mmt=1 -o/out "/in/$DOLPHIN_NIGHTLY_CACHE_NAME" dolphin_libretro.so >/dev/null
 echo "✓ dolphin core (nightly) extracted"
@@ -186,7 +187,7 @@ echo "✓ dolphin core (nightly) extracted"
 download "$PSX_NIGHTLY_URL" "$CACHE/$PSX_NIGHTLY_CACHE_NAME" "$PSX_NIGHTLY_SHA256"
 download "$PSX_HW_NIGHTLY_URL" "$CACHE/$PSX_HW_NIGHTLY_CACHE_NAME" "$PSX_HW_NIGHTLY_SHA256"
 for zip in "$PSX_NIGHTLY_CACHE_NAME" "$PSX_HW_NIGHTLY_CACHE_NAME"; do
-  sudo docker run --rm --entrypoint 7z \
+  sudo docker run --rm --entrypoint 7za \
     -v "$CACHE:/in:ro" -v "$PROFILE/cores:/out" "$RA_IMAGE" \
     e -y -mmt=1 -o/out "/in/$zip" "${zip%%-nightly*}.so" >/dev/null
 done

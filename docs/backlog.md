@@ -10,11 +10,10 @@ GameCube sound stutters on the TV (Google TV, Wi-Fi). It is probably the TV's
 Wi-Fi: with a game open, pings from urahara to the TV stalled for 80 to 187 ms
 almost every second with no loss, while the gateway stayed under 9 ms and zangetsu
 under 3 ms. On urahara, the game's audio sink had one short gap (53 ms) in 135 s.
-Already tried with no effect: RetroArch `audio_latency` 64 to 128 (still 128 in the
-live `retroarch.cfg`, not in the repo) and `video_hard_sync` off.
+Already tried with no effect: RetroArch `audio_latency` 64 to 128 (back to 64 on
+2026-12-31) and `video_hard_sync` off.
 Next: compare with the PC client, then on the TV try a cable, the controller over
-USB, 5 GHz, and Wi-Fi scanning for location off, one at a time. If it is
-solved there, put `audio_latency` back to 64.
+USB, 5 GHz, and Wi-Fi scanning for location off, one at a time.
 
 ## Wolf v2026.12 with zero-copy still needs the full test (2026-12-30)
 
