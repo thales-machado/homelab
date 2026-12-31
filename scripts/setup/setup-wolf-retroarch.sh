@@ -260,7 +260,8 @@ sudo install -o "$APP_UID" -g "$APP_GID" -m 644 \
 echo "✓ per-core overrides applied"
 
 # --- Emulator ES-DE opens each system or game with ---
-sudo GAMELISTS="$ESDE_GAMELISTS" LIST="$ALT_EMULATORS" python3 - <<'PY'
+# As the app's user: the folder is writable by the app, so root must not follow it.
+sudo -u "#$APP_UID" GAMELISTS="$ESDE_GAMELISTS" LIST="$ALT_EMULATORS" python3 - <<'PY'
 import os
 import re
 import shutil
