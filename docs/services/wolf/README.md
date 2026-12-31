@@ -133,7 +133,7 @@ In a live frozen session, RetroArch's main thread was in a 100 ms timed wait and
 
 Blamed before and cleared by those tests: zero-copy DMABuf, the age of Wolf's compositor (v2026.12 and the 2026-12-22 beta both froze) and `sway`'s direct scanout. Our report `games-on-whales/wolf#576` was not a Wolf bug. In November freezes were also noted on other systems and on standalone Dolphin; those were never captured, so look at them again if they return.
 
-`WOLF_USE_ZERO_COPY=FALSE` came from the zero-copy theory and has no proven benefit. It costs one buffer copy per frame. Test it on its own before removing it.
+Zero-copy was off (`WOLF_USE_ZERO_COPY=FALSE`) from 2026-11-11 to 2026-12-30 because of that theory, and is back to Wolf's default, on. If the stream opens with no picture or Wolf logs `not negotiated`, put the variable back in `wolf.yaml`.
 
 ### Controller dead when a session opens
 

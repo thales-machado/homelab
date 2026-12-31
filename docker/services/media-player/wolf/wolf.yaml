@@ -15,9 +15,6 @@ services:
     environment:
       - TZ=${TZ}
       - WOLF_RENDER_NODE=/dev/dri/renderD128
-      # Zero-copy off: no proven benefit (the freeze it was meant to fix came
-      # from the Dolphin core, wolf README). Test alone before removing.
-      - WOLF_USE_ZERO_COPY=FALSE
     volumes:
       - /opt/apps/wolf:/etc/wolf:rw
       # Wolf expects this host path and passes it to the app containers
