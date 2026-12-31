@@ -4,16 +4,24 @@ Open items that are not conventions and not quirks: things known to be wrong or
 unfinished, with enough context to pick them up cold. Delete an entry when it is
 done; delete this file when it is empty.
 
-## Wolf image pins are behind (2026-11-01)
+## Choppy sound on the TV over Wi-Fi (2026-12-30)
 
-`wolf-image-check` has been down since 2026-11-01, which is the check doing its
-job: at least one of the four pinned digests (`wolf`, `wolf-ui`, `retroarch`,
-`es-de`) moved on GHCR, and `es-de` is roughly six months old. `DRY_RUN=1 sh
-scripts/monitoring/check-wolf-image-updates.sh` lists exactly which, without
-touching Healthchecks. Bumping them needs a real stream test, so it is a session
-of its own, and the reply to upstream issue #576 waits for it.
-2026-12-30: all four digests bumped in the repo (Wolf v2026.12). Delete this
-entry after the stream test passes (`docs/services/wolf/README.md`).
+GameCube sound stutters on the TV (Google TV, Wi-Fi). It is probably the TV's
+Wi-Fi: with a game open, pings from urahara to the TV stalled for 80 to 187 ms
+almost every second with no loss, while the gateway stayed under 9 ms and zangetsu
+under 3 ms. On urahara, the game's audio sink had one short gap (53 ms) in 135 s.
+Already tried with no effect: RetroArch `audio_latency` 64 to 128 (still 128 in the
+live `retroarch.cfg`, not in the repo) and `video_hard_sync` off.
+Next: compare with the PC client, then on the TV try a cable, the controller over
+USB, 5 GHz, and Wi-Fi scanning for location off, one at a time. If it is
+solved there, put `audio_latency` back to 64.
+
+## Wolf v2026.12 with zero-copy still needs the full test (2026-12-30)
+
+Images, the Dolphin core and zero-copy were updated on 2026-12-30. Mario Kart ran
+for a few minutes on this final combination with a normal picture. Missing: the rest
+of the table in `docs/services/wolf/updating.md`, above all a GameCube session of
+more than 40 minutes.
 
 ## Dead duplicates in zangetsu's ~/.bashrc (2026-11-19)
 
