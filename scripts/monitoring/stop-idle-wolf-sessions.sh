@@ -16,12 +16,17 @@ post() {
 lobbies="$(api http://localhost/api/v1/lobbies)"
 sessions="$(api http://localhost/api/v1/sessions)"
 
-if [ "$(echo "$lobbies" | jq '[.lobbies[] | select(.connected_sessions | length > 0)] | length')" != "0" ]; then
+# printf, not echo: the answers carry "\n", which dash's echo would expand.
+connected="$(printf '%s' "$lobbies" | jq '[.lobbies[].connected_sessions[]] | length')"
+lobby_ids="$(printf '%s' "$lobbies" | jq -r '.lobbies[].id')"
+session_ids="$(printf '%s' "$sessions" | jq -r '.sessions[].client_id')"
+
+if [ "$connected" -gt 0 ]; then
   echo "someone is connected, nothing to do"
   exit 0
 fi
 
-for id in $(echo "$lobbies" | jq -r '.lobbies[].id'); do
+for id in $lobby_ids; do
   echo "closing app $id"
   [ "$DRY_RUN" = "1" ] && continue
   # RetroArch writes its save state when told to quit; stopping the app kills it.
@@ -30,7 +35,7 @@ for id in $(echo "$lobbies" | jq -r '.lobbies[].id'); do
   post lobbies/stop "{\"lobby_id\":\"$id\"}"
 done
 
-for id in $(echo "$sessions" | jq -r '.sessions[].client_id'); do
+for id in $session_ids; do
   echo "closing session $id"
   [ "$DRY_RUN" = "1" ] && continue
   post sessions/stop "{\"session_id\":\"$id\"}"
