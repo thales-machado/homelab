@@ -40,11 +40,11 @@ GAMEINDEX_SHA256="371f2f310e652c955b0553480d227409efeed5a4cc1b1bbfc4e00c6d5c9f5d
 # One core per system. BIOS for swanstation/saturn/melonds/flycast/ppsspp is
 # not provisioned here. MAME is installed separately (see MAME_NIGHTLY_*).
 CORES=(
-  fceumm nestopia
+  mesen fceumm nestopia
   snes9x
   genesis_plus_gx picodrive
   gambatte mgba
-  pcsx_rearmed swanstation
+  mednafen_psx mednafen_psx_hw pcsx_rearmed swanstation
   mupen64plus_next
   melonds desmume
   ppsspp
@@ -57,7 +57,7 @@ CORES=(
 
 # 2D cores get Run-Ahead, CRT shader and auto save state (3D cores do not:
 # Run-Ahead doubles the cost). Names = corename from the .info.
-CORE_DIRS_2D=("Snes9x" "FCEUmm" "Nestopia" "Genesis Plus GX" "PicoDrive" "Gambatte" "mGBA")
+CORE_DIRS_2D=("Snes9x" "Mesen" "FCEUmm" "Nestopia" "Genesis Plus GX" "PicoDrive" "Gambatte" "mGBA")
 CORE_DIRS_SHADER_ONLY=("FinalBurn Neo")
 CFG_SRC="$REPO_DIR/docker/services/media-player/wolf/config/retroarch"
 CORE_OVR_SRC="$REPO_DIR/docker/services/media-player/wolf/config/core-overrides"

@@ -22,6 +22,8 @@ RA_PROFILE_CFG="/opt/apps/wolf/profile-data/user/WolfRetroarch/.config/retroarch
 ESDE_MEDIA="/opt/apps/wolf/es-de-media"
 ESDE_PROFILE="/opt/apps/wolf/profile-data/user/WolfES-DE"
 DOLPHIN_CFG="$ESDE_PROFILE/dolphin-emu-standalone"
+RA_OVERRIDES="/opt/homelab/docker/services/media-player/wolf/config/retroarch/retroarch-overrides.cfg"
+RA_DEFAULT="/opt/apps/wolf/retroarch-default.cfg"
 EMU_NANO_CPUS=4000000000
 EMU_MEMORY_BYTES=3221225472
 UI_NANO_CPUS=1000000000
@@ -48,6 +50,11 @@ sudo install -d -o 1000 -g 1000 "$ESDE_MEDIA" "$RA_PROFILE_CFG"
 # retroarch inside it, and the app (UID 1000) could not write sway/waybar.
 sudo install -d -o 1000 -g 1000 "$ESDE_PROFILE" "$ESDE_PROFILE/.config" "$DOLPHIN_CFG"
 
+# On start the images run "cp -u" of their own retroarch.cfg over ours. This file
+# is mounted in its place, and its old date keeps "cp -u" from replacing anything.
+sudo install -m 644 "$RA_OVERRIDES" "$RA_DEFAULT"
+sudo touch -d 2000-01-01 "$RA_DEFAULT"
+
 # Wolf rewrites config.toml when pairing a client and on startup; stopping it
 # first keeps it from overwriting the edit with its in-memory state.
 WAS_RUNNING=false
@@ -61,7 +68,7 @@ sudo cp "$CONFIG" "$CONFIG.bak-$(date +%Y%m%d-%H%M%S)"
 
 sudo WOLFUI_IMAGE="$WOLFUI_IMAGE" RA_IMAGE="$RA_IMAGE" ESDE_IMAGE="$ESDE_IMAGE" \
   RETRO_NAS="$RETRO_NAS" RA_PROFILE_CFG="$RA_PROFILE_CFG" ESDE_MEDIA="$ESDE_MEDIA" \
-  DOLPHIN_CFG="$DOLPHIN_CFG" \
+  DOLPHIN_CFG="$DOLPHIN_CFG" RA_DEFAULT="$RA_DEFAULT" \
   EMU_NANO_CPUS="$EMU_NANO_CPUS" EMU_MEMORY_BYTES="$EMU_MEMORY_BYTES" \
   UI_NANO_CPUS="$UI_NANO_CPUS" UI_MEMORY_BYTES="$UI_MEMORY_BYTES" \
   CONFIG="$CONFIG" python3 - <<'PY'
@@ -88,6 +95,7 @@ APPS = {
         "mounts": [
             f"{nas}/roms:/roms:ro",
             f"{nas}/bios/mame:/bios-mame:ro",
+            f"{os.environ['RA_DEFAULT']}:/cfg/retroarch.cfg:ro",
         ],
         "nano_cpus": int(os.environ["EMU_NANO_CPUS"]),
         "memory": int(os.environ["EMU_MEMORY_BYTES"]),
@@ -102,6 +110,7 @@ APPS = {
             f"{nas}/bios/mame:/bios-mame:ro",
             f"{os.environ['ESDE_MEDIA']}:/media",
             f"{os.environ['DOLPHIN_CFG']}:/home/retro/.config/dolphin-emu",
+            f"{os.environ['RA_DEFAULT']}:/cfg/retroarch/retroarch.cfg:ro",
         ],
         "nano_cpus": int(os.environ["EMU_NANO_CPUS"]),
         "memory": int(os.environ["EMU_MEMORY_BYTES"]),
@@ -123,6 +132,8 @@ def make_patch_json(spec):
         host["NanoCpus"] = spec["nano_cpus"]
         host["Memory"] = spec["memory"]
         host["MemorySwap"] = spec["memory"]
+        # A crash wrote core dumps of up to 760 MB into the profile.
+        host["Ulimits"] = [{"Name": "core", "Soft": 0, "Hard": 0}]
         # Docker's default seccomp profile allows kcmp only with
         # CAP_SYS_PTRACE; without it Mesa cannot compare DRM fds. Narrower
         # than seccomp=unconfined. See docs/services/wolf/README.md.

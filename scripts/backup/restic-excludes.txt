@@ -52,6 +52,7 @@
 /source/opt/apps/wolf/run/*
 /source/opt/apps/wolf/es-de-media/*
 /source/opt/apps/wolf/profile-data/*/*/.cache/*
+/source/opt/apps/wolf/profile-data/*/*/core.[0-9]*
 /source/opt/apps/wolf/profile-data/*/*/.config/retroarch/cores/*
 /source/opt/apps/wolf/profile-data/*/*/.config/retroarch/shaders/*
 /source/opt/apps/wolf/profile-data/*/*/.config/retroarch/system/dolphin-emu/*

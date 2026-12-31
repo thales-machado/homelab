@@ -33,10 +33,13 @@ Retro emulation streamed over Moonlight (Games on Whales): `docker/services/medi
 - **Tags**: RetroArch and ES-DE follow `fedora`. Upstream stopped building the Ubuntu images (`edge`) on 2026-12-22. Wolf UI follows `main`.
 - **Versioned config**: `docker/services/media-player/wolf/config/`.
   - `retroarch/retroarch-overrides.cfg`: controller combos (`input_quit_gamepad_combo=4`, Start+Select, and `input_menu_toggle_gamepad_combo=2`, L3+R3; the quit combo works with a single press, confirmed on the controller).
-  - `core-overrides/`: Run-Ahead of 1 frame, automatic save state and a CRT shader, only on the 2D cores (Snes9x, FCEUmm, Nestopia, Genesis Plus GX, PicoDrive, Gambatte, mGBA); FinalBurn Neo gets the shader only. PS2, GameCube, N64 and PSP get neither, since Run-Ahead would double the CPU cost.
+  - `core-overrides/`: Run-Ahead of 1 frame, automatic save state and a CRT shader, only on the 2D cores (Snes9x, Mesen, FCEUmm, Nestopia, Genesis Plus GX, PicoDrive, Gambatte, mGBA); FinalBurn Neo gets the shader only. PS2, GameCube, N64 and PSP get neither, since Run-Ahead would double the CPU cost.
+    The shader needs `video_shader_enable = "true"` in `retroarch-overrides.cfg`: with it off, RetroArch ignores every automatic preset.
   - `es-de/es-settings-overrides.txt`: updater `never`, screensaver `dim`, first controller only.
   - `es_settings.xml` stores the ScreenScraper password in plain text: never version it, and `setup-wolf-esde.sh` refuses any credential key.
 - **Updates are manual and always tested**: what is pinned, how a new version shows up, the procedure and the test list are in [updating.md](updating.md). The monthly `wolf-image-check` DAG (Dagu, day 1 at 09:00) compares the pinned digests with GHCR, checks the age of the nightly cores and pings Healthchecks (declared in `terraform/healthchecks`): a `/fail` means an update is available.
+- **The core must be the one ES-DE asks for.** Its defaults are Beetle PSX for PS1, Mesen for NES and PCEE2 for PS2. The first two are installed; PS2 is switched to LRPS2 by `setup-wolf-esde.sh`, in `gamelists/ps2/gamelist.xml`. Check the defaults again when the ES-DE image changes (`es_systems.xml` inside the AppImage).
+- **`retroarch.cfg` is protected from the images**, which run `cp -u` of their own copy over it on start. `setup-wolf-config.sh` mounts `/opt/apps/wolf/retroarch-default.cfg` in place of the image's file, dated 2000 so it never replaces an existing one.
 - **Grafana alerts**: `container-restart` (cAdvisor on urahara) covers the wolf container, and `mount-retro-active` covers `/mnt/games-4tb`.
 - **`games-4tb` disk off (USB case)**: the case does not power on by itself after a power outage. Docker does not depend on the disk, so only Wolf, Samba and qBittorrent lose it. The bare mount point is immutable (`chattr +i /mnt/games-4tb`, set while unmounted), so nothing writes to the NVMe in its place: the qBittorrent bind `/mnt/games-4tb/downloads/qbittorrent` cannot be created, and Samba and Wolf see an empty folder. To recover, power on the case, then on urahara: `sudo systemctl start 'mnt-games\x2d4tb.mount'` and `docker restart samba qbittorrent wolf`, since a container keeps the empty folder it started with.
 
@@ -107,7 +110,7 @@ Wolf-UI, WolfRetroarch and WolfES-DE are created by Wolf itself through the Dock
 
 - **Moonlight has to request 60 fps** (both the PC and the TV client). At 30 fps the game runs in slow motion and the audio is poor.
 - **LRPS2 (PS2) with Renderer on Auto gives a black screen with audio.** It has to be OpenGL, and the option only takes effect when the content is reopened.
-- Internal resolution: PS2 at 2x (GPU ~36%; 4x reached 83-94%, no headroom) and GameCube at 3x (GPU ~43%). Measured at 1080p60 HEVC, where the encoder (VCN) stays at ~29-36% regardless of the game.
+- Internal resolution: PS2 at 2x (GPU ~36%; 4x reached 83-94%, no headroom) and GameCube at 2x (3x took the GPU to ~43%). Measured at 1080p60 HEVC, where the encoder (VCN) stays at ~29-36% regardless of the game.
 - Performance overlay: `Ctrl+Alt+Shift+S` on the PC client; on Moonlight Android it is "Show performance overlay" in the settings. UniFi's DPI does not see this traffic (the TV and urahara are on the same subnet, so it never reaches the gateway).
 - Pairing: Wolf logs `Insert pin at http://192.168.15.215:47989/pin/#<secret>`; open that URL and type the PIN Moonlight shows. It is also published as `wolf.lan.thalespm.me` (`cross-host.yml`). Wolf rewrites `config.toml` when pairing.
 - Wolf's app containers show up in Komodo but disappear on their own when the session closes.

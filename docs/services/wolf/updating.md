@@ -42,14 +42,11 @@ GPU and `sway` were suspected first ([the freeze](README.md#gamecube-games-freez
 3. Merge the PR, or change the digest and push. The deploy recreates `wolf` and `wolf-den`.
 4. For Wolf UI, RetroArch or ES-DE: `bash /opt/homelab/scripts/setup/setup-wolf-config.sh`
    on urahara. It restarts Wolf.
-5. For RetroArch or ES-DE, before anyone opens them: `bash /opt/homelab/scripts/setup/setup-wolf-retroarch.sh`.
-   On start, the image copies its own `retroarch.cfg` over ours when the image's file is
-   newer. That sends `system_directory` to `~/bioses`, which does not exist, and the cores
-   lose their system files (`codehandler.bin missing`). The script restores our settings
-   and leaves our file newer.
+5. For ES-DE, check that the core it opens each system with is installed (README, "The
+   core must be the one ES-DE asks for").
 6. Run the tests below.
 
-Back: restore the old digest, push, run steps 4 and 5 again. If Wolf had migrated
+Back: restore the old digest, push, run step 4 again. If Wolf had migrated
 `config.toml`, stop it and restore the copy from step 2 before the push.
 
 ## A core
