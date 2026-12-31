@@ -33,7 +33,7 @@ Retro emulation streamed over Moonlight (Games on Whales): `docker/services/medi
 - **Tags**: RetroArch and ES-DE follow `fedora`. Upstream stopped building the Ubuntu images (`edge`) on 2026-12-22. Wolf UI follows `main`.
 - **Versioned config**: `docker/services/media-player/wolf/config/`.
   - `retroarch/retroarch-overrides.cfg`: controller combos (`input_quit_gamepad_combo=4`, Start+Select, and `input_menu_toggle_gamepad_combo=2`, L3+R3; the quit combo works with a single press, confirmed on the controller).
-  - `core-overrides/`: Run-Ahead of 1 frame, automatic save state and a CRT shader, only on the 2D cores (Snes9x, Mesen, FCEUmm, Nestopia, Genesis Plus GX, PicoDrive, Gambatte, mGBA); FinalBurn Neo gets the shader only. PS2, GameCube, N64 and PSP get neither, since Run-Ahead would double the CPU cost.
+  - `core-overrides/`: Run-Ahead of 1 frame, a save state on exit (not loaded on start, so a game always boots from the beginning; it is in the menu as slot Auto) and a CRT shader, only on the 2D cores (Snes9x, Mesen, FCEUmm, Nestopia, Genesis Plus GX, PicoDrive, Gambatte, mGBA); FinalBurn Neo gets the shader only. PS2, GameCube, N64 and PSP get neither, since Run-Ahead would double the CPU cost.
     The shader needs `video_shader_enable = "true"` in `retroarch-overrides.cfg`: with it off, RetroArch ignores every automatic preset.
   - `es-de/es-settings-overrides.txt`: updater `never`, screensaver `dim`, first controller only.
   - `es_settings.xml` stores the ScreenScraper password in plain text: never version it, and `setup-wolf-esde.sh` refuses any credential key.
