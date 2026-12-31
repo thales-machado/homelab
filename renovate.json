@@ -9,7 +9,9 @@
     "renovate",
     "homelab"
   ],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "enabledManagers": [
     "docker-compose",
     "argocd",
@@ -46,8 +48,28 @@
       "matchUpdateTypes": [
         "patch"
       ],
-      "automerge": true,
-      "automergeType": "pr"
+      "groupName": "docker patch updates",
+      "automerge": false
+    },
+    {
+      "description": "Wolf stack: digests come from the regex manager below, which knows the tag. One PR, tested by hand (docs/services/wolf/updating.md)",
+      "matchManagers": [
+        "docker-compose"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/games-on-whales/**"
+      ],
+      "enabled": false
+    },
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/games-on-whales/**"
+      ],
+      "groupName": "wolf stack",
+      "automerge": false
     },
     {
       "matchManagers": [
@@ -111,6 +133,18 @@
     ]
   },
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Wolf stack images pinned by digest, with the tag to follow in a trailing '# renovate: TAG'",
+      "managerFilePatterns": [
+        "/(^|/)docker/services/media-player/wolf(-den)?/.+\\.yaml$/",
+        "/(^|/)scripts/setup/setup-wolf-config\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?<depName>ghcr\\.io/games-on-whales/[a-z-]+)@(?<currentDigest>sha256:[a-f0-9]{64})\"?\\s+# renovate: (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
     {
       "customType": "regex",
       "description": "OpenBao KMS plugin image pinned by tag and digest inside the chart values (HCL string)",

@@ -1,8 +1,10 @@
 #!/bin/sh
 # Compares the pinned digests of the Wolf stack (wolf, wolf-ui, retroarch,
-# es-de, wolf-den) with the current digest of each tag on GHCR and alerts via
-# Healthchecks when one changed. Updates nothing: the pins are deliberate and
-# bumping them requires a stream test.
+# es-de, wolf-den) with the current digest of each tag on GHCR, and the age of
+# the RetroArch cores pinned to a nightly, and alerts via Healthchecks when a
+# digest changed or a core is older than CORE_MAX_DAYS. Updates nothing: the
+# pins are deliberate and bumping them requires the tests in
+# docs/services/wolf/updating.md.
 # The "wolf-image-check" check is declared in terraform/healthchecks; this
 # script only pings it, through HC_PING_URL from the DAG. It used to create
 # the check itself over the API on every run, which silently reverted whatever
@@ -13,6 +15,7 @@ set -eu
 REPO_DIR="${REPO_DIR:-/opt/homelab}"
 PING_URL="${HC_PING_URL:-}"
 DRY_RUN="${DRY_RUN:-0}"
+CORE_MAX_DAYS="${CORE_MAX_DAYS:-90}"
 ACCEPT="application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json"
 
 on_exit() {
@@ -55,10 +58,28 @@ es-de fedora scripts/setup/setup-wolf-config.sh
 wolf-den stable docker/services/media-player/wolf-den/wolf-den.yaml
 EOF
 
+# By age, not by "is there a newer one": the buildbot has a new nightly daily.
+cores="$(grep -oE '[a-z0-9_]+_libretro-nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}' "$REPO_DIR/scripts/setup/setup-wolf-retroarch.sh" | sort -u)"
+if [ -z "$cores" ]; then
+  echo "Error: no nightly core found in setup-wolf-retroarch.sh"
+  exit 1
+fi
+for pin in $cores; do
+  core="${pin%%_libretro*}"
+  day="${pin##*nightly-}"
+  age=$(( ($(date +%s) - $(date -d "$day" +%s)) / 86400 ))
+  if [ "$age" -gt "$CORE_MAX_DAYS" ]; then
+    echo "OLD: core ${core} is from ${day} (${age} days)"
+    updates="$updates core-${core}(${age}d)"
+  else
+    echo "ok: core ${core} is from ${day} (${age} days)"
+  fi
+done
+
 [ "$DRY_RUN" = "1" ] && exit 0
 
 if [ -n "$updates" ]; then
-  curl -fsS -m 10 -o /dev/null --data-raw "New digest on GHCR (update manually, with a stream test):$updates" "$PING_URL/fail"
+  curl -fsS -m 10 -o /dev/null --data-raw "Updates for Wolf (docs/services/wolf/updating.md, test before and after):$updates" "$PING_URL/fail"
 else
   curl -fsS -m 10 -o /dev/null "$PING_URL"
 fi

@@ -36,7 +36,7 @@ Retro emulation streamed over Moonlight (Games on Whales): `docker/services/medi
   - `core-overrides/`: Run-Ahead of 1 frame, automatic save state and a CRT shader, only on the 2D cores (Snes9x, FCEUmm, Nestopia, Genesis Plus GX, PicoDrive, Gambatte, mGBA); FinalBurn Neo gets the shader only. PS2, GameCube, N64 and PSP get neither, since Run-Ahead would double the CPU cost.
   - `es-de/es-settings-overrides.txt`: updater `never`, screensaver `dim`, first controller only.
   - `es_settings.xml` stores the ScreenScraper password in plain text: never version it, and `setup-wolf-esde.sh` refuses any credential key.
-- **Image updates are manual**: the monthly `wolf-image-check` DAG (Dagu, day 1 at 09:00) runs `scripts/monitoring/check-wolf-image-updates.sh`, compares the pinned digests with GHCR's and pings Healthchecks (the `wolf-image-check` check, declared in `terraform/healthchecks`). A new digest becomes a `/fail`. Updating means changing the digest in `wolf.yaml` / `setup-wolf-config.sh` / `wolf-den.yaml` and testing a stream, in this order: `docker pull` the new digests on urahara (several GB, and Wolf shows a download icon for an app whose image is missing), close every session, push (the deploy recreates `wolf`), then run `setup-wolf-config.sh`. Test one game for more than 40 minutes on the TV and on the PC (see the freeze section). To go back, restore the old digests and repeat.
+- **Updates are manual and always tested**: what is pinned, how a new version shows up, the procedure and the test list are in [updating.md](updating.md). The monthly `wolf-image-check` DAG (Dagu, day 1 at 09:00) compares the pinned digests with GHCR, checks the age of the nightly cores and pings Healthchecks (declared in `terraform/healthchecks`): a `/fail` means an update is available.
 - **Grafana alerts**: `container-restart` (cAdvisor on urahara) covers the wolf container, and `mount-retro-active` covers `/mnt/games-4tb`.
 - **`games-4tb` disk off (USB case)**: the case does not power on by itself after a power outage. Docker does not depend on the disk, so only Wolf, Samba and qBittorrent lose it. The bare mount point is immutable (`chattr +i /mnt/games-4tb`, set while unmounted), so nothing writes to the NVMe in its place: the qBittorrent bind `/mnt/games-4tb/downloads/qbittorrent` cannot be created, and Samba and Wolf see an empty folder. To recover, power on the case, then on urahara: `sudo systemctl start 'mnt-games\x2d4tb.mount'` and `docker restart samba qbittorrent wolf`, since a container keeps the empty folder it started with.
 
@@ -120,14 +120,14 @@ Cause: `dolphin_libretro.so` from the RetroArch 1.22.2 stable pack (November 202
 
 Fix: `setup-wolf-retroarch.sh` installs a nightly core built after #523, pinned by sha256 like MAME's. Turning dual core off (`dolphin_main_cpu_thread`) is not a way out here: the emulator exited at boot with it, on both the old and the new core.
 
-Evidence (2026-12-30), Mario Kart: Double Dash!! running its intro and demos in throwaway containers, outside Wolf, on a headless `sway`:
+Evidence (2026-12-30; `scripts/setup/test-wolf-core.sh` repeats this test), Mario Kart: Double Dash!! running its intro and demos in throwaway containers, outside Wolf, on a headless `sway`:
 
 | Core | Normal load | 8 CPU hogs on the same 2 cores |
 |---|---|---|
 | Stable pack 1.22.2 | froze in 9 of 9 runs (15 s to 5 min) | froze in 10 of 10 runs (about 20 s) |
 | Nightly 2026-12-30 (`2612-153`) | 14 full runs of 7 min, no freeze; 2 runs flagged (below) | 10 runs of 90 s, no freeze |
 
-Two nightly runs were flagged as frozen in the same second while sharing one audio server, before the test captured the threads, so what stopped them is unknown. With one audio server each, 12 runs in a row were clean.
+Two nightly runs were flagged as frozen in the same second while sharing one audio server, before the test captured the threads, so what stopped them is unknown. With one audio server each, 12 runs in a row were clean. After the core was installed, the game also ran for 60 minutes in a session opened by Wolf itself (no client connected), with no freeze.
 
 In a live frozen session, RetroArch's main thread was in a 100 ms timed wait and the `CPU thread` in an untimed one, both called from `dolphin_libretro.so`, and every GPU fence was signalled. Leaving fullscreen made `sway` draw ES-DE at full rate while the game stayed stuck, so `sway` and Wolf were working.
 
@@ -143,7 +143,7 @@ The beta migrates `config.toml` from v7 to v8, which v2026.12 may not read. To g
 
 1. Close every session and `docker stop wolf`.
 2. `sudo cp -p /opt/apps/wolf/cfg/config.toml.bak-20261230-pre-beta /opt/apps/wolf/cfg/config.toml` (a client paired during the test has to pair again).
-3. Put `sha256:1e90e85a0527ea399e239efc9a1331d7fd702045c8540ec8cf0c816fdf090aa8` (v2026.12) back in `wolf.yaml`, remove `WOLF_LOG_LEVEL` and push.
+3. Put `sha256:1e90e85a0527ea399e239efc9a1331d7fd702045c8540ec8cf0c816fdf090aa8` (v2026.12) back in `wolf.yaml` followed by `# renovate: stable`, remove `WOLF_LOG_LEVEL` and push.
 
 ### Controller dead when a session opens
 

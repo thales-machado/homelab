@@ -20,7 +20,7 @@ services:
 
   wolf-den:
     # Pinned by digest with the rest of the Wolf stack (wolf-image-check).
-    image: ghcr.io/games-on-whales/wolf-den@sha256:c457b33e729a664009c30546d430693795ac8833aa81c13436feff4d64284a34
+    image: ghcr.io/games-on-whales/wolf-den@sha256:c457b33e729a664009c30546d430693795ac8833aa81c13436feff4d64284a34  # renovate: stable
     container_name: wolf-den
     restart: unless-stopped
     cpus: 0.50

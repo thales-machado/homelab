@@ -13,10 +13,10 @@
 set -euo pipefail
 
 CONFIG="/opt/apps/wolf/cfg/config.toml"
-WOLFUI_IMAGE="ghcr.io/games-on-whales/wolf-ui@sha256:1bdaf38f0fe2b6176fb8282477023513614e195b69fdf5c7a04fc2d7b70462f7"
+WOLFUI_IMAGE="ghcr.io/games-on-whales/wolf-ui@sha256:1bdaf38f0fe2b6176fb8282477023513614e195b69fdf5c7a04fc2d7b70462f7"  # renovate: main
 # Tag "fedora": upstream stopped building the Ubuntu "edge" images (2026-12-22).
-RA_IMAGE="ghcr.io/games-on-whales/retroarch@sha256:b67a4f6b0c7317e966bc692454666b16fbdb487dd26ad960cfdd39f7dc9f6f09"
-ESDE_IMAGE="ghcr.io/games-on-whales/es-de@sha256:5d6380336985226eb04e60d8339a4fc71e7508593e6b235ecce382f202d57c7d"
+RA_IMAGE="ghcr.io/games-on-whales/retroarch@sha256:b67a4f6b0c7317e966bc692454666b16fbdb487dd26ad960cfdd39f7dc9f6f09"  # renovate: fedora
+ESDE_IMAGE="ghcr.io/games-on-whales/es-de@sha256:5d6380336985226eb04e60d8339a4fc71e7508593e6b235ecce382f202d57c7d"  # renovate: fedora
 RETRO_NAS="/mnt/games-4tb/retro"
 RA_PROFILE_CFG="/opt/apps/wolf/profile-data/user/WolfRetroarch/.config/retroarch"
 ESDE_MEDIA="/opt/apps/wolf/es-de-media"

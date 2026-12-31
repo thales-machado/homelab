@@ -70,6 +70,7 @@ scripts/setup/setup-wolf-config.sh
 scripts/setup/setup-wolf-esde.sh
 scripts/setup/setup-wolf-retroarch.sh
 scripts/setup/split-env.sh
+scripts/setup/test-wolf-core.sh
 scripts/shell/homelab-functions.sh
 terraform/azure/openbao-identity.tf
 terraform/cloudflare/oidc-issuer.tf
