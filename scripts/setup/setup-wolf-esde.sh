@@ -20,7 +20,6 @@ PROFILE="/opt/apps/wolf/profile-data/user/WolfES-DE"
 SETTINGS="$PROFILE/ES-DE/settings/es_settings.xml"
 OVERRIDES="$REPO_DIR/docker/services/media-player/wolf/config/es-de/es-settings-overrides.txt"
 FIND_RULES_SRC="$REPO_DIR/docker/services/media-player/wolf/config/es-de/es_find_rules.xml"
-PS2_GAMELIST="$PROFILE/ES-DE/gamelists/ps2/gamelist.xml"
 PCSX2_LAUNCH_SRC="$REPO_DIR/docker/services/media-player/wolf/config/es-de/pcsx2-launch.sh"
 
 if ! sudo test -f "$SETTINGS"; then
@@ -39,12 +38,6 @@ sudo install -d -o 1000 -g 1000 "$PROFILE/ES-DE/custom_systems" "$PROFILE/bin"
 sudo install -o 1000 -g 1000 -m 644 "$FIND_RULES_SRC" "$PROFILE/ES-DE/custom_systems/es_find_rules.xml"
 sudo install -o 1000 -g 1000 -m 755 "$PCSX2_LAUNCH_SRC" "$PROFILE/bin/pcsx2-launch.sh"
 echo "✓ es_find_rules.xml and pcsx2-launch.sh installed"
-
-# ES-DE's default PS2 core (PCEE2) is not installed; LRPS2 is.
-if sudo test -f "$PS2_GAMELIST" && ! sudo grep -q '<alternativeEmulator>' "$PS2_GAMELIST"; then
-  sudo sed -i '0,/<gameList>/s|<gameList>|<alternativeEmulator>\n\t<label>LRPS2</label>\n</alternativeEmulator>\n<gameList>|' "$PS2_GAMELIST"
-  echo "✓ PS2 opens with LRPS2"
-fi
 
 sudo cp -p "$SETTINGS" "$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
 

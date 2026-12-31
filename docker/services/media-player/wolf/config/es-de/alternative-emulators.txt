@@ -1,0 +1,20 @@
+# Emulators ES-DE uses instead of its default, by ES-DE's own label.
+# <system> <label>          the whole system
+# <system>/<file> <label>   one game, and it wins over the system
+# The mame folder is a MAME 2003 (0.78) romset: 361 of its 375 games open there and
+# the ones below only elsewhere (tested 2026-12-31). polepos opens nowhere.
+ps2 LRPS2
+mame MAME 2003
+mame/boogwing.zip MAME - Current
+mame/digdug.zip MAME - Current
+mame/galaga.zip MAME - Current
+mame/hvysmsh.zip MAME - Current
+mame/polepos2.zip MAME - Current
+mame/cabal.zip MAME 2010
+mame/ikari3nr.zip MAME 2010
+mame/progear.zip MAME 2010
+mame/vf.zip MAME 2010
+mame/bosco.zip MAME 2003-Plus
+mame/bubbobr1.zip MAME 2003-Plus
+mame/candance.zip MAME 2003-Plus
+mame/gnbarich.zip MAME 2003-Plus

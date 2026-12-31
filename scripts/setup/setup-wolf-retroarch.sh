@@ -59,7 +59,7 @@ CORES=(
   ppsspp
   flycast
   mednafen_saturn
-  fbneo
+  fbneo mame2003 mame2003_plus mame2010
   dolphin
   pcsx2
 )
@@ -72,6 +72,8 @@ CORE_DIRS_SHADER_ONLY=("FinalBurn Neo")
 CORE_DIRS_STICK=("Mupen64Plus-Next" "dolphin-emu")
 CFG_SRC="$REPO_DIR/docker/services/media-player/wolf/config/retroarch"
 CORE_OVR_SRC="$REPO_DIR/docker/services/media-player/wolf/config/core-overrides"
+ESDE_GAMELISTS="$WOLF_DIR/profile-data/user/WolfES-DE/ES-DE/gamelists"
+ALT_EMULATORS="$REPO_DIR/docker/services/media-player/wolf/config/es-de/alternative-emulators.txt"
 PAD_SRC="$REPO_DIR/docker/services/media-player/wolf/config"
 
 as_app() { sudo install -d -o "$APP_UID" -g "$APP_GID" "$@"; }
@@ -256,6 +258,47 @@ as_app "$PROFILE/autoconfig" "$PROFILE/autoconfig/udev"
 sudo install -o "$APP_UID" -g "$APP_GID" -m 644 \
   "$PAD_SRC/autoconfig/Wolf_X-Box_One_virtual_pad.cfg" "$PROFILE/autoconfig/udev/"
 echo "✓ per-core overrides applied"
+
+# --- Emulator ES-DE opens each system or game with ---
+sudo GAMELISTS="$ESDE_GAMELISTS" LIST="$ALT_EMULATORS" python3 - <<'PY'
+import os
+import re
+import shutil
+from xml.sax.saxutils import escape
+
+wanted = {}
+for raw in open(os.environ["LIST"], encoding="utf-8"):
+    line = raw.strip()
+    if line and not line.startswith("#"):
+        target, label = line.split(None, 1)
+        system, _, game = target.partition("/")
+        wanted.setdefault(system, {})[game] = label
+
+for system, labels in wanted.items():
+    path = f"{os.environ['GAMELISTS']}/{system}/gamelist.xml"
+    if not os.path.exists(path):
+        print(f"skipped: {system} has no gamelist yet")
+        continue
+    old = text = open(path, encoding="utf-8").read()
+    for game, label in labels.items():
+        if not game:
+            block = f"<alternativeEmulator>\n\t<label>{escape(label)}</label>\n</alternativeEmulator>\n"
+            text = re.sub(r"<alternativeEmulator>.*?</alternativeEmulator>\n?", "", text, flags=re.S)
+            text = text.replace("<gameList>", block + "<gameList>", 1)
+            continue
+        entry = re.search(rf"<game>\s*<path>\./{re.escape(escape(game))}</path>.*?</game>", text, re.S)
+        if not entry:
+            print(f"skipped: {system}/{game} is not in the gamelist")
+            continue
+        body = re.sub(r"\s*<altemulator>.*?</altemulator>", "", entry[0], flags=re.S)
+        body = body.replace("</path>", f"</path>\n\t\t<altemulator>{escape(label)}</altemulator>", 1)
+        text = text.replace(entry[0], body, 1)
+    if text != old:
+        shutil.copy2(path, path + ".bak")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    print(f"✓ {system}: {len(labels)} emulator choice(s)")
+PY
 
 sudo chown -R "$APP_UID:$APP_GID" "$WOLF_DIR/profile-data/user/WolfRetroarch"
 echo "OK - open RetroArch from Wolf UI and use Load Core/Load Content."
