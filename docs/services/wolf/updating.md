@@ -13,7 +13,7 @@ GPU and `sway` were suspected first ([the freeze](README.md#gamecube-games-freez
 | Wolf Den | `docker/services/media-player/wolf-den/wolf-den.yaml` | `stable` | Renovate PR, `wolf-image-check` |
 | Wolf UI | `scripts/setup/setup-wolf-config.sh` | `main` | Renovate PR, `wolf-image-check` |
 | RetroArch, ES-DE | `scripts/setup/setup-wolf-config.sh` | `fedora` | Renovate PR, `wolf-image-check` |
-| Dolphin and MAME cores | `scripts/setup/setup-wolf-retroarch.sh` | libretro nightly | `wolf-image-check`, when older than 90 days |
+| Dolphin, MAME and Beetle PSX cores | `scripts/setup/setup-wolf-retroarch.sh` | libretro nightly | `wolf-image-check`, when older than 90 days |
 | Other cores | `scripts/setup/setup-wolf-retroarch.sh` | RetroArch stable pack | nobody: look when RetroArch has a release |
 
 - Renovate opens one PR for all the images ("wolf stack") and never merges it. The
@@ -77,7 +77,8 @@ The build server keeps only today's nightly, so keep the file you tested.
 4. `bash /opt/homelab/scripts/setup/setup-wolf-retroarch.sh` on urahara.
 5. Run the tests below.
 
-MAME is the same with `mame_libretro.so.zip`, the `MAME_NIGHTLY_*` variables and a MAME ROM.
+MAME is the same with `mame_libretro.so.zip`, the `MAME_NIGHTLY_*` variables and a MAME ROM,
+and Beetle PSX with `mednafen_psx_libretro.so.zip`, `PSX_NIGHTLY_*` and a PS1 game.
 
 Back: copy `dolphin_libretro-previous.so` over the installed core, and revert the commit.
 Save states made by a newer core may not load in an older one; memory card saves do.

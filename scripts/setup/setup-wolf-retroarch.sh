@@ -32,6 +32,14 @@ DOLPHIN_NIGHTLY_URL="https://buildbot.libretro.com/nightly/linux/x86_64/latest/d
 DOLPHIN_NIGHTLY_SHA256="a11c47202c796924a65ce01f71996f675c442e6ce912cda9e925090169841137"
 DOLPHIN_NIGHTLY_CACHE_NAME="dolphin_libretro-nightly-2026-12-30.so.zip"  # 2612-153 (cbca99b2)
 DOLPHIN_TAG="2612"
+# Beetle PSX (ES-DE's default for PS1): only newer builds bring OpenBIOS, the
+# stable pack's stops at "Firmware is missing". Same rules as MAME.
+PSX_NIGHTLY_URL="https://buildbot.libretro.com/nightly/linux/x86_64/latest/mednafen_psx_libretro.so.zip"
+PSX_NIGHTLY_SHA256="59593805ee38c525a68122e03715cca823696156aaf427eff9f6cf303ded162d"
+PSX_NIGHTLY_CACHE_NAME="mednafen_psx_libretro-nightly-2026-12-30.so.zip"
+PSX_HW_NIGHTLY_URL="https://buildbot.libretro.com/nightly/linux/x86_64/latest/mednafen_psx_hw_libretro.so.zip"
+PSX_HW_NIGHTLY_SHA256="1176a32a82fe699a9d3f9d0a436eb55c6aa6c449556fd3e61665c876bb7f9ba9"
+PSX_HW_NIGHTLY_CACHE_NAME="mednafen_psx_hw_libretro-nightly-2026-12-30.so.zip"
 SHADERS_COMMIT="f8e23ff880668f0f0e837a05a316534d82a7f31b"
 # LRPS2 GameIndex.yaml: per-game fixes; without it some games render broken.
 GAMEINDEX_COMMIT="6eabf2242d451ee2e6d52b1e3f10efb77143ed05"
@@ -44,7 +52,7 @@ CORES=(
   snes9x
   genesis_plus_gx picodrive
   gambatte mgba
-  mednafen_psx mednafen_psx_hw pcsx_rearmed swanstation
+  pcsx_rearmed swanstation
   mupen64plus_next
   melonds desmume
   ppsspp
@@ -170,6 +178,18 @@ sudo docker run --rm --entrypoint 7z \
   -v "$CACHE:/in:ro" -v "$PROFILE/cores:/out" "$RA_IMAGE" \
   e -y -mmt=1 -o/out "/in/$DOLPHIN_NIGHTLY_CACHE_NAME" dolphin_libretro.so >/dev/null
 echo "✓ dolphin core (nightly) extracted"
+
+# --- Beetle PSX cores (nightly, see PSX_NIGHTLY_* at the top) ---
+download "$PSX_NIGHTLY_URL" "$CACHE/$PSX_NIGHTLY_CACHE_NAME" "$PSX_NIGHTLY_SHA256"
+download "$PSX_HW_NIGHTLY_URL" "$CACHE/$PSX_HW_NIGHTLY_CACHE_NAME" "$PSX_HW_NIGHTLY_SHA256"
+for zip in "$PSX_NIGHTLY_CACHE_NAME" "$PSX_HW_NIGHTLY_CACHE_NAME"; do
+  sudo docker run --rm --entrypoint 7z \
+    -v "$CACHE:/in:ro" -v "$PROFILE/cores:/out" "$RA_IMAGE" \
+    e -y -mmt=1 -o/out "/in/$zip" "${zip%%-nightly*}.so" >/dev/null
+done
+sudo tar -xzf "$CACHE/libretro-core-info-${INFO_TAG}.tar.gz" --strip-components=1 \
+  -C "$PROFILE/cores" --wildcards "*/mednafen_psx_libretro.info" "*/mednafen_psx_hw_libretro.info"
+echo "✓ Beetle PSX cores (nightly) extracted"
 
 # --- Dolphin Sys (codehandler.bin etc.; the core requires the folder) ---
 TMP_DIR="$(mktemp -d)"
