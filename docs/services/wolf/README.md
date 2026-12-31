@@ -110,7 +110,8 @@ Wolf-UI, WolfRetroarch and WolfES-DE are created by Wolf itself through the Dock
 
 - **Moonlight has to request 60 fps** (both the PC and the TV client). At 30 fps the game runs in slow motion and the audio is poor.
 - **LRPS2 (PS2) with Renderer on Auto gives a black screen with audio.** It has to be OpenGL, and the option only takes effect when the content is reopened.
-- Internal resolution: PS2 at 2x (GPU ~36%; 4x reached 83-94%, no headroom) and GameCube at 2x (3x took the GPU to ~43%). Measured at 1080p60 HEVC, where the encoder (VCN) stays at ~29-36% regardless of the game.
+- Internal resolution: PS2 at 2x (GPU ~36%; 4x reached 83-94%, no headroom) and GameCube at 3x (GPU ~43%). Measured at 1080p60 HEVC, where the encoder (VCN) stays at ~29-36% regardless of the game.
+- **GameCube stays on OpenGL (`video_driver = "gl"`).** On 2026-12-30 RetroArch 1.22.2 with Vulkan crashed on start in 2 of 7 test runs of Mario Kart (segfault in `retroarch`, both at 3x), and used no less CPU than OpenGL. Try again on a new RetroArch release.
 - Performance overlay: `Ctrl+Alt+Shift+S` on the PC client; on Moonlight Android it is "Show performance overlay" in the settings. UniFi's DPI does not see this traffic (the TV and urahara are on the same subnet, so it never reaches the gateway).
 - Pairing: Wolf logs `Insert pin at http://192.168.15.215:47989/pin/#<secret>`; open that URL and type the PIN Moonlight shows. It is also published as `wolf.lan.thalespm.me` (`cross-host.yml`). Wolf rewrites `config.toml` when pairing.
 - Wolf's app containers show up in Komodo but disappear on their own when the session closes.
