@@ -15,12 +15,13 @@ Already tried with no effect: RetroArch `audio_latency` 64 to 128 (back to 64 on
 Next: compare with the PC client, then on the TV try a cable, the controller over
 USB, 5 GHz, and Wi-Fi scanning for location off, one at a time.
 
-## The games disk runs at USB 2.0 and has no SMART monitoring (2026-12-31)
+## The games disk has no SMART metrics (2026-12-31)
 
-`games-4tb` negotiates 480 Mb/s although its adapter (VL817) is USB 3: try another
-port or cable (`lsusb -t` must show 5000M). Its SMART data is no longer collected,
-because polling it hung the disk. After the port change, test `smartctl -A -H -d sat
-/dev/sda` in a loop with no game open before collecting it again, and then rarely.
+`games-4tb` hung and reset its USB port when SMART was polled on a USB 2.0 port, so
+`smartctl-exporter` no longer reads it. On 2026-12-31 it moved to a 10 Gb/s port
+(`usb 2-2`): 8 `smartctl -H -A -d sat` runs under load and the `smartd` checks of the
+next two hours caused no reset. Missing: a long game on the new port. If
+`journalctl -k | grep "usb 2-2: reset"` stays empty, collect SMART again, rarely.
 
 ## Wolf v2026.12 with zero-copy still needs the full test (2026-12-30)
 
