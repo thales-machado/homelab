@@ -142,6 +142,10 @@ Blamed before and cleared by those tests: zero-copy DMABuf, the age of Wolf's co
 
 Zero-copy was off (`WOLF_USE_ZERO_COPY=FALSE`) from 2026-11-11 to 2026-12-30 because of that theory, and is back to Wolf's default, on. If the stream opens with no picture or Wolf logs `not negotiated`, put the variable back in `wolf.yaml`.
 
+### A game that freezes for a minute and comes back: the USB disk
+
+Different from the deadlock above: it recovers by itself after about 60 s. The games are on `games-4tb`, a USB disk, and `smartctl-exporter` asked for its SMART data every minute. Its adapter (VIA VL817, USB `2109:0715`) sometimes never answers; the disk takes one command at a time, so every read waits until the kernel gives up after 60 s and resets it (`journalctl -k | grep 'usb 1-3: reset'`, 29 times on 2026-12-30). Caught live on 2026-12-31 at 10:46: `smartctl` stuck since 10:45:23, Dolphin's `DVD thread` in state `D` (`blk_mq_get_tag`), reset at 10:46:24 and the game went on. The freeze of 2026-12-30 13:14:44 matches the reset of 13:15:51. Since then the exporter only sees the NVMe. The disk itself is healthy (no reallocated or pending sectors, no CRC errors).
+
 ### Controller dead when a session opens
 
 A DualSense can reach the app with only its `hidraw` node: Wolf waits a fixed 50 ms after creating the virtual pad, and the `/dev/input` nodes can take longer. Seen on 2026-12-30. Turn the controller off and on, without closing Moonlight.

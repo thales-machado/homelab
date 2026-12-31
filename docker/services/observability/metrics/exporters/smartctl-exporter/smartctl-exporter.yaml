@@ -8,7 +8,13 @@ services:
     cpus: 0.20
     mem_limit: 64m
     pids_limit: 32
-    privileged: true
+    # Not privileged, so it sees only the NVMe. Polling urahara's USB disk every
+    # minute hung its adapter about 29 times a day (docs/services/wolf/README.md).
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_RAWIO
+      - SYS_ADMIN
     devices:
       - /dev/nvme0:/dev/nvme0
     networks:
