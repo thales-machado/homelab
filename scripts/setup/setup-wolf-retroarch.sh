@@ -67,8 +67,11 @@ CORES=(
 # Run-Ahead doubles the cost). Names = corename from the .info.
 CORE_DIRS_2D=("Snes9x" "Mesen" "FCEUmm" "Nestopia" "Genesis Plus GX" "PicoDrive" "Gambatte" "mGBA")
 CORE_DIRS_SHADER_ONLY=("FinalBurn Neo")
+# Consoles played with the stick: made playable on a SNES controller.
+CORE_DIRS_STICK=("Mupen64Plus-Next" "dolphin-emu")
 CFG_SRC="$REPO_DIR/docker/services/media-player/wolf/config/retroarch"
 CORE_OVR_SRC="$REPO_DIR/docker/services/media-player/wolf/config/core-overrides"
+PAD_SRC="$REPO_DIR/docker/services/media-player/wolf/config"
 
 as_app() { sudo install -d -o "$APP_UID" -g "$APP_GID" "$@"; }
 
@@ -242,6 +245,15 @@ for dir in "${CORE_DIRS_2D[@]}" "${CORE_DIRS_SHADER_ONLY[@]}"; do
   sudo install -o "$APP_UID" -g "$APP_GID" -m 644 \
     "$CORE_OVR_SRC/crt-shader.glslp" "$PROFILE/config/$dir/$dir.glslp"
 done
+for dir in "${CORE_DIRS_STICK[@]}"; do
+  merge_opts "$CORE_OVR_SRC/cores-stick.cfg" "$PROFILE/config/$dir/$dir.cfg"
+  as_app "$PROFILE/config/remaps" "$PROFILE/config/remaps/$dir"
+  sudo install -o "$APP_UID" -g "$APP_GID" -m 644 \
+    "$PAD_SRC/remaps/$dir.rmp" "$PROFILE/config/remaps/$dir/$dir.rmp"
+done
+as_app "$PROFILE/autoconfig" "$PROFILE/autoconfig/udev"
+sudo install -o "$APP_UID" -g "$APP_GID" -m 644 \
+  "$PAD_SRC/autoconfig/Wolf_X-Box_One_virtual_pad.cfg" "$PROFILE/autoconfig/udev/"
 echo "✓ per-core overrides applied"
 
 sudo chown -R "$APP_UID:$APP_GID" "$WOLF_DIR/profile-data/user/WolfRetroarch"
