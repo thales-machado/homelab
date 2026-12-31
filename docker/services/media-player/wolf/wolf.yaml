@@ -1,8 +1,7 @@
 services:
   wolf:
-    # TEST: beta of 2026-12-22 (77e6276), newer compositor against the session
-    # freeze. Back to v2026.12: wolf README, "Beta test".
-    image: ghcr.io/games-on-whales/wolf@sha256:0b0455751c24ca8076c0731860d44cd98bd5574730884cba149500b4170b2cff
+    # v2026.12. An update needs a stream test (docs/services/wolf/updating.md).
+    image: ghcr.io/games-on-whales/wolf@sha256:1e90e85a0527ea399e239efc9a1331d7fd702045c8540ec8cf0c816fdf090aa8 # renovate: stable
     container_name: wolf
     restart: unless-stopped
     cpus: 1.00
@@ -16,8 +15,6 @@ services:
     environment:
       - TZ=${TZ}
       - WOLF_RENDER_NODE=/dev/dri/renderD128
-      # Beta test only: upstream asked for debug logs of the freeze.
-      - WOLF_LOG_LEVEL=DEBUG
       # Zero-copy off: no proven benefit (the freeze it was meant to fix came
       # from the Dolphin core, wolf README). Test alone before removing.
       - WOLF_USE_ZERO_COPY=FALSE

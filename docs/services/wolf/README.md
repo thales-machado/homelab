@@ -135,16 +135,6 @@ Blamed before and cleared by those tests: zero-copy DMABuf, the age of Wolf's co
 
 `WOLF_USE_ZERO_COPY=FALSE` came from the zero-copy theory and has no proven benefit. It costs one buffer copy per frame. Test it on its own before removing it.
 
-### Beta test (since 2026-12-30)
-
-`wolf.yaml` pins the `beta` of 2026-12-22 (`77e6276`) with `WOLF_LOG_LEVEL=DEBUG`. It was a test against the freeze above, which turned out not to be Wolf's, so it goes back to v2026.12 once the new Dolphin core passes a long session. `wolf-image-check` reports `wolf:stable` as different while this lasts. Do not run `setup-wolf-config.sh` meanwhile: it was written for the v7 file and is untested on v8.
-
-The beta migrates `config.toml` from v7 to v8, which v2026.12 may not read. To go back:
-
-1. Close every session and `docker stop wolf`.
-2. `sudo cp -p /opt/apps/wolf/cfg/config.toml.bak-20261230-pre-beta /opt/apps/wolf/cfg/config.toml` (a client paired during the test has to pair again).
-3. Put `sha256:1e90e85a0527ea399e239efc9a1331d7fd702045c8540ec8cf0c816fdf090aa8` (v2026.12) back in `wolf.yaml` followed by `# renovate: stable`, remove `WOLF_LOG_LEVEL` and push.
-
 ### Controller dead when a session opens
 
 A DualSense can reach the app with only its `hidraw` node: Wolf waits a fixed 50 ms after creating the virtual pad, and the `/dev/input` nodes can take longer. Seen on 2026-12-30. Turn the controller off and on, without closing Moonlight.
